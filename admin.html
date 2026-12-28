@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — VÉRA Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        vera: {
+                            bg: '#faf9f7',
+                            ink: '#1a1a1a',
+                            muted: '#6e6a63',
+                            line: '#e6e2dc',
+                            stone: '#f2efe9'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #faf9f7;
+            color: #1a1a1a;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex">
+
+    <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden lg:hidden"></div>
+
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-vera-line flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        <!-- Brand Header -->
+        <div class="h-16 px-6 border-b border-vera-line flex items-center justify-between">
+            <div>
+                <span class="font-serif text-xl tracking-[0.16em] uppercase font-medium">VÉRA</span>
+                <span class="block text-[9px] uppercase tracking-[0.3em] text-vera-muted">Admin Studio</span>
+            </div>
+            <button id="close-sidebar-btn" class="lg:hidden p-1.5 text-vera-muted hover:text-vera-ink" aria-label="Tutup Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Menu Links -->
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+            <button data-tab="overview" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium uppercase tracking-[0.12em] bg-vera-ink text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+                Ringkasan
+            </button>
+            <button data-tab="products" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium uppercase tracking-[0.12em] text-vera-muted hover:bg-vera-stone hover:text-vera-ink transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>
+                </svg>
+                Produk
+                <span id="nav-product-count" class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-vera-stone text-vera-ink">8</span>
+            </button>
+            <button data-tab="orders" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium uppercase tracking-[0.12em] text-vera-muted hover:bg-vera-stone hover:text-vera-ink transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                    <path stroke-linecap="round" d="M3 6h18"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                Pesanan
+                <span id="nav-order-count" class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-vera-stone text-vera-ink">5</span>
+            </button>
+            <button data-tab="settings" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium uppercase tracking-[0.12em] text-vera-muted hover:bg-vera-stone hover:text-vera-ink transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                Pengaturan
+            </button>
+        </nav>
+
+        <!-- Bottom Admin Info -->
+        <div class="p-4 border-t border-vera-line">
+            <a href="index.html" target="_blank" class="w-full mb-3 flex items-center justify-center gap-2 px-3 py-2 border border-vera-line rounded-sm text-[11px] uppercase tracking-[0.15em] text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">
+                Lihat Toko
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M10 14 21 3"></path>
+                </svg>
+            </a>
+            <div class="flex items-center gap-3 px-2">
+                <div class="w-8 h-8 rounded-full bg-vera-ink text-white text-xs font-medium flex items-center justify-center">AD</div>
+                <div class="min-w-0">
+                    <p class="text-xs font-medium truncate">Admin Utama</p>
+                    <p class="text-[10px] text-vera-muted truncate">admin@verastudio.id</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- Topbar -->
+        <header class="sticky top-0 z-30 h-16 bg-[#faf9f7]/95 backdrop-blur-md border-b border-vera-line px-4 sm:px-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button id="open-sidebar-btn" class="lg:hidden p-2 -ml-2 text-vera-ink hover:bg-vera-stone rounded-sm" aria-label="Buka Menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <h1 id="page-title" class="font-serif text-xl sm:text-2xl">Ringkasan Toko</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="quick-add-product-btn" class="px-4 py-2 bg-vera-ink text-white text-[11px] uppercase tracking-[0.15em] font-medium rounded-sm hover:opacity-85 transition flex items-center gap-2">
+                    <span>+ Tambah Produk</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Views -->
+        <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+
+            <!-- ========== TAB 1: OVERVIEW ========== -->
+            <section id="tab-overview" class="tab-panel space-y-8 fade-in">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <div class="bg-white border border-vera-line rounded-sm p-5">
+                        <p class="text-[11px] uppercase tracking-[0.18em] text-vera-muted mb-2">Total Pendapatan</p>
+                        <p id="kpi-revenue" class="font-serif text-2xl sm:text-3xl">Rp 0</p>
+                        <p class="text-[11px] text-emerald-700 mt-2">+14.2% dari bulan lalu</p>
+                    </div>
+                    <div class="bg-white border border-vera-line rounded-sm p-5">
+                        <p class="text-[11px] uppercase tracking-[0.18em] text-vera-muted mb-2">Total Pesanan</p>
+                        <p id="kpi-orders" class="font-serif text-2xl sm:text-3xl">0</p>
+                        <p id="kpi-pending" class="text-[11px] text-vera-muted mt-2">0 menunggu konfirmasi</p>
+                    </div>
+                    <div class="bg-white border border-vera-line rounded-sm p-5">
+                        <p class="text-[11px] uppercase tracking-[0.18em] text-vera-muted mb-2">Produk Aktif</p>
+                        <p id="kpi-products" class="font-serif text-2xl sm:text-3xl">0</p>
+                        <p id="kpi-low-stock" class="text-[11px] text-amber-700 mt-2">0 stok menipis (&lt; 5)</p>
+                    </div>
+                    <div class="bg-white border border-vera-line rounded-sm p-5">
+                        <p class="text-[11px] uppercase tracking-[0.18em] text-vera-muted mb-2">Rata-rata Keranjang</p>
+                        <p id="kpi-aov" class="font-serif text-2xl sm:text-3xl">Rp 0</p>
+                        <p class="text-[11px] text-vera-muted mt-2">Per transaksi selesai</p>
+                    </div>
+                </div>
+
+                <!-- Revenue Chart & Recent Orders -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Simple Bar Chart -->
+                    <div class="lg:col-span-7 bg-white border border-vera-line rounded-sm p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h2 class="font-serif text-lg">Penjualan 7 Hari Terakhir</h2>
+                                <p class="text-[11px] text-vera-muted">Simulasi performa mingguan</p>
+                            </div>
+                            <span class="text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 bg-vera-stone rounded-sm">Minggu Ini</span>
+                        </div>
+                        <div class="h-52 flex items-end justify-between gap-2 sm:gap-4 pt-6 border-b border-vera-line">
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <span class="text-[10px] text-vera-muted">1.8jt</span>
+                                <div class="w-full bg-vera-stone hover:bg-vera-ink transition rounded-t-sm h-20"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <span class="text-[10px] text-vera-muted">3.2jt</span>
+                                <div class="w-full bg-vera-stone hover:bg-vera-ink transition rounded-t-sm h-32"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <span class="text-[10px] text-vera-muted">2.4jt</span>
+                                <div class="w-full bg-vera-stone hover:bg-vera-ink transition rounded-t-sm h-24"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <span class="text-[10px] text-vera-muted">4.1jt</span>
+                                <div class="w-full bg-vera-ink rounded-t-sm h-40"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <span class="text-[10px] text-vera-muted">2.9jt</span>
+                                <div class="w-full bg-vera-stone hover:bg-vera-ink transition rounded-t-sm h-28"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <span class="text-[10px] text-vera-muted">3.8jt</span>
+                                <div class="w-full bg-vera-stone hover:bg-vera-ink transition rounded-t-sm h-36"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <span class="text-[10px] text-vera-muted">3.5jt</span>
+                                <div class="w-full bg-vera-stone hover:bg-vera-ink transition rounded-t-sm h-32"></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-[10px] uppercase tracking-wider text-vera-muted mt-2 px-1">
+                            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders List -->
+                    <div class="lg:col-span-5 bg-white border border-vera-line rounded-sm p-6 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-serif text-lg">Pesanan Terbaru</h2>
+                            <button data-goto-tab="orders" class="text-[10px] uppercase tracking-[0.18em] text-vera-muted hover:text-vera-ink underline">Lihat Semua</button>
+                        </div>
+                        <div id="overview-recent-orders" class="divide-y divide-vera-line flex-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== TAB 2: PRODUCTS ========== -->
+            <section id="tab-products" class="tab-panel hidden space-y-6 fade-in">
+                <div class="bg-white border border-vera-line rounded-sm p-4 sm:p-5 flex flex-col md:flex-row gap-3 md:items-center justify-between">
+                    <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                        <input id="admin-product-search" type="text" placeholder="Cari nama produk..." class="w-full sm:w-64 border border-vera-line rounded-sm px-3.5 py-2 text-xs focus:outline-none focus:border-vera-ink">
+                        <select id="admin-product-filter" class="border border-vera-line rounded-sm px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-vera-ink">
+                            <option value="Semua">Semua Kategori</option>
+                            <option value="Outer">Outer</option>
+                            <option value="Atasan">Atasan</option>
+                            <option value="Bawahan">Bawahan</option>
+                            <option value="Aksesori">Aksesori</option>
+                        </select>
+                    </div>
+                    <button id="export-json-btn" class="px-4 py-2 border border-vera-line text-[11px] uppercase tracking-[0.15em] rounded-sm hover:border-vera-ink transition">
+                        Salin JSON Produk
+                    </button>
+                </div>
+
+                <div class="bg-white border border-vera-line rounded-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#faf9f7] border-b border-vera-line text-[10px] uppercase tracking-[0.18em] text-vera-muted">
+                                <tr>
+                                    <th class="px-5 py-3.5 font-medium">Produk</th>
+                                    <th class="px-4 py-3.5 font-medium">Kategori</th>
+                                    <th class="px-4 py-3.5 font-medium">Ukuran</th>
+                                    <th class="px-4 py-3.5 font-medium">Harga</th>
+                                    <th class="px-4 py-3.5 font-medium">Stok</th>
+                                    <th class="px-5 py-3.5 font-medium text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-products-tbody" class="divide-y divide-vera-line"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== TAB 3: ORDERS ========== -->
+            <section id="tab-orders" class="tab-panel hidden space-y-6 fade-in">
+                <div class="flex flex-wrap gap-2" id="order-status-filters">
+                    <button data-status="Semua" class="order-filter-btn px-4 py-2 text-[11px] uppercase tracking-[0.15em] rounded-full bg-vera-ink text-white transition">Semua</button>
+                    <button data-status="Menunggu Bayar" class="order-filter-btn px-4 py-2 text-[11px] uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink transition">Menunggu Bayar</button>
+                    <button data-status="Diproses" class="order-filter-btn px-4 py-2 text-[11px] uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink transition">Diproses</button>
+                    <button data-status="Dikirim" class="order-filter-btn px-4 py-2 text-[11px] uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink transition">Dikirim</button>
+                    <button data-status="Selesai" class="order-filter-btn px-4 py-2 text-[11px] uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink transition">Selesai</button>
+                </div>
+
+                <div class="bg-white border border-vera-line rounded-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#faf9f7] border-b border-vera-line text-[10px] uppercase tracking-[0.18em] text-vera-muted">
+                                <tr>
+                                    <th class="px-5 py-3.5 font-medium">ID Pesanan</th>
+                                    <th class="px-4 py-3.5 font-medium">Pelanggan</th>
+                                    <th class="px-4 py-3.5 font-medium">Kurir &amp; Bayar</th>
+                                    <th class="px-4 py-3.5 font-medium">Total</th>
+                                    <th class="px-4 py-3.5 font-medium">Status</th>
+                                    <th class="px-5 py-3.5 font-medium text-right">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-tbody" class="divide-y divide-vera-line"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== TAB 4: SETTINGS ========== -->
+            <section id="tab-settings" class="tab-panel hidden fade-in">
+                <div class="max-w-2xl bg-white border border-vera-line rounded-sm p-6 sm:p-8 space-y-6">
+                    <div>
+                        <h2 class="font-serif text-xl mb-1">Pengaturan Toko</h2>
+                        <p class="text-xs text-vera-muted">Konfigurasi dasar yang nantinya dapat dihubungkan ke `index.html` atau backend.</p>
+                    </div>
+                    <form id="settings-form" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Nama Toko</label>
+                            <input id="set-store-name" type="text" value="VÉRA Studio" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Nomor WhatsApp Admin</label>
+                                <input id="set-wa" type="tel" value="081298765432" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Email Notifikasi</label>
+                                <input id="set-email" type="email" value="admin@verastudio.id" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                            <div>
+                                <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ongkir Reguler (Rp)</label>
+                                <input type="number" value="15000" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ongkir Ekspres (Rp)</label>
+                                <input type="number" value="30000" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ongkir Instan (Rp)</label>
+                                <input type="number" value="45000" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                            </div>
+                        </div>
+                        <div class="pt-4">
+                            <button type="submit" class="px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] rounded-sm hover:opacity-90 transition">Simpan Pengaturan</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH / EDIT PRODUK ==================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div id="product-modal-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="relative z-10 bg-white w-full max-w-lg rounded-sm shadow-2xl overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-vera-line flex items-center justify-between">
+                <h3 id="product-modal-title" class="font-serif text-xl">Tambah Produk Baru</h3>
+                <button id="close-product-modal" class="p-1.5 hover:bg-vera-stone rounded-full">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="product-form" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="pm-id">
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Nama Produk *</label>
+                    <input id="pm-name" type="text" required placeholder="Contoh: Cardigan Wol Ribbed" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Kategori *</label>
+                        <select id="pm-category" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-vera-ink">
+                            <option value="Outer">Outer</option>
+                            <option value="Atasan">Atasan</option>
+                            <option value="Bawahan">Bawahan</option>
+                            <option value="Aksesori">Aksesori</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Harga (Rp) *</label>
+                        <input id="pm-price" type="number" min="0" required placeholder="650000" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Stok *</label>
+                        <input id="pm-stock" type="number" min="0" required placeholder="12" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ukuran (pisahkan koma) *</label>
+                        <input id="pm-sizes" type="text" required value="S, M, L, XL" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">URL Gambar</label>
+                    <input id="pm-image" type="url" placeholder="https://..." class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Deskripsi</label>
+                    <textarea id="pm-desc" rows="2" placeholder="Deskripsi singkat material dan potongan..." class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" id="cancel-product-modal" class="px-5 py-2.5 border border-vera-line text-xs uppercase tracking-[0.15em] rounded-sm hover:border-vera-ink">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 bg-vera-ink text-white text-xs uppercase tracking-[0.15em] rounded-sm hover:opacity-90">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DETAIL PESANAN ==================== -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div id="order-modal-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="relative z-10 bg-white w-full max-w-lg rounded-sm shadow-2xl overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-vera-line flex items-center justify-between">
+                <h3 id="om-title" class="font-serif text-xl">Detail Pesanan</h3>
+                <button id="close-order-modal" class="p-1.5 hover:bg-vera-stone rounded-full">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="om-body" class="p-6 space-y-4 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-vera-ink text-white px-6 py-3 rounded-full text-xs tracking-wide shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+        <span id="toast-msg">Tersimpan</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        (function () {
+            // Data Produk awal (selaras dengan index.html)
+            let products = [
+                { id: 1, name: "Mantel Wol Merino Noire", category: "Outer", price: 1850000, stock: 8, sizes: ["S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=85", desc: "Mantel panjang berstruktur rapi dari campuran wol merino hangat." },
+                { id: 2, name: "Blazer Tailored Linen", category: "Outer", price: 1290000, stock: 4, sizes: ["XS", "S", "M", "L"], image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=85", desc: "Blazer boxy modern dengan siluet arsitektural." },
+                { id: 3, name: "Kemeja Linen Organik Ivory", category: "Atasan", price: 450000, stock: 19, sizes: ["XS", "S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=800&q=85", desc: "Kemeja santai berbahan 100% linen organik." },
+                { id: 4, name: "Knit Vest Ribbed Cream", category: "Atasan", price: 520000, stock: 3, sizes: ["S", "M", "L"], image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=85", desc: "Rompi rajut katun lembut bertekstur ribbed." },
+                { id: 5, name: "Celana Pleated Wide Oatmeal", category: "Bawahan", price: 780000, stock: 11, sizes: ["XS", "S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=85", desc: "Celana berpipa lebar dengan lipatan depan rapi." },
+                { id: 6, name: "Rok Midi Satin Champagne", category: "Bawahan", price: 690000, stock: 6, sizes: ["XS", "S", "M", "L"], image: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=800&q=85", desc: "Rok midi potongan bias cut dengan kilau lembut." },
+                { id: 7, name: "Tote Bag Kulit Espresso", category: "Aksesori", price: 1450000, stock: 2, sizes: ["One Size"], image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=85", desc: "Tas tote minimalis berbahan kulit nabati." },
+                { id: 8, name: "Kacamata Asetat Matte", category: "Aksesori", price: 590000, stock: 15, sizes: ["One Size"], image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=85", desc: "Kacamata hitam berbingkai asetat tipis dengan UV400." }
+            ];
+
+            // Data Pesanan Simulasi
+            let orders = [
+                {
+                    id: "#VR-84920", customer: "Raka Pratama", phone: "081234567890", address: "Jl. Senopati No. 12, Jakarta Selatan",
+                    courier: "Ekspres (Rp 30.000)", payment: "Transfer Bank / VA", status: "Diproses", shipping: 30000, date: "28 Des 2026",
+                    items: [{ name: "Mantel Wol Merino Noire", size: "L", qty: 1, price: 1850000 }]
+                },
+                {
+                    id: "#VR-84919", customer: "Nadia Larasati", phone: "081987654321", address: "Jl. Braga No. 45, Bandung",
+                    courier: "Reguler (Rp 15.000)", payment: "E-Wallet (QRIS)", status: "Menunggu Bayar", shipping: 15000, date: "28 Des 2026",
+                    items: [{ name: "Blazer Tailored Linen", size: "M", qty: 1, price: 1290000 }, { name: "Kemeja Linen Organik Ivory", size: "M", qty: 1, price: 450000 }]
+                },
+                {
+                    id: "#VR-84915", customer: "Dimas Wijaya", phone: "085611223344", address: "Jl. Kemang Raya No. 8, Jakarta Selatan",
+                    courier: "Instan (Rp 45.000)", payment: "Transfer Bank / VA", status: "Dikirim", shipping: 45000, date: "27 Des 2026",
+                    items: [{ name: "Tote Bag Kulit Espresso", size: "One Size", qty: 1, price: 1450000 }]
+                },
+                {
+                    id: "#VR-84910", customer: "Clara Sutanto", phone: "081344556677", address: "Jl. Darmo Permai No. 21, Surabaya",
+                    courier: "Reguler (Rp 15.000)", payment: "COD", status: "Selesai", shipping: 15000, date: "26 Des 2026",
+                    items: [{ name: "Celana Pleated Wide Oatmeal", size: "S", qty: 2, price: 780000 }]
+                },
+                {
+                    id: "#VR-84904", customer: "Bagas Adi", phone: "087855667788", address: "Jl. Malioboro No. 10, Yogyakarta",
+                    courier: "Ekspres (Rp 30.000)", payment: "E-Wallet (QRIS)", status: "Selesai", shipping: 30000, date: "25 Des 2026",
+                    items: [{ name: "Rok Midi Satin Champagne", size: "M", qty: 1, price: 690000 }, { name: "Kacamata Asetat Matte", size: "One Size", qty: 1, price: 590000 }]
+                }
+            ];
+
+            let activeOrderFilter = "Semua";
+
+            function formatRp(num) {
+                return "Rp " + Number(num).toLocaleString("id-ID");
+            }
+
+            function orderTotal(o) {
+                return o.items.reduce((s, it) => s + it.price * it.qty, 0) + o.shipping;
+            }
+
+            function statusBadgeClass(status) {
+                if (status === "Menunggu Bayar") return "bg-amber-50 text-amber-800 border-amber-200";
+                if (status === "Diproses") return "bg-blue-50 text-blue-800 border-blue-200";
+                if (status === "Dikirim") return "bg-purple-50 text-purple-800 border-purple-200";
+                return "bg-emerald-50 text-emerald-800 border-emerald-200";
+            }
+
+            let toastTimer = null;
+            function showToast(msg) {
+                const t = document.getElementById("toast");
+                document.getElementById("toast-msg").textContent = msg;
+                t.classList.remove("opacity-0", "pointer-events-none");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => t.classList.add("opacity-0", "pointer-events-none"), 2400);
+            }
+
+            // Tab Navigation
+            const tabTitles = {
+                overview: "Ringkasan Toko",
+                products: "Kelola Produk",
+                orders: "Kelola Pesanan",
+                settings: "Pengaturan Toko"
+            };
+
+            function switchTab(tab) {
+                document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+                document.getElementById("tab-" + tab).classList.remove("hidden");
+                document.getElementById("page-title").textContent = tabTitles[tab] || "Admin";
+                document.querySelectorAll(".nav-tab").forEach(btn => {
+                    const active = btn.dataset.tab === tab;
+                    btn.classList.toggle("bg-vera-ink", active);
+                    btn.classList.toggle("text-white", active);
+                    btn.classList.toggle("text-vera-muted", !active);
+                });
+                closeMobileSidebar();
+            }
+
+            document.querySelectorAll(".nav-tab").forEach(btn => {
+                btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+            });
+            document.querySelectorAll("[data-goto-tab]").forEach(btn => {
+                btn.addEventListener("click", () => switchTab(btn.dataset.gotoTab));
+            });
+
+            // Mobile Sidebar
+            const sidebar = document.getElementById("sidebar");
+            const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+            function openMobileSidebar() {
+                sidebar.classList.remove("-translate-x-full");
+                sidebarBackdrop.classList.remove("hidden");
+            }
+            function closeMobileSidebar() {
+                sidebar.classList.add("-translate-x-full");
+                sidebarBackdrop.classList.add("hidden");
+            }
+            document.getElementById("open-sidebar-btn").addEventListener("click", openMobileSidebar);
+            document.getElementById("close-sidebar-btn").addEventListener("click", closeMobileSidebar);
+            sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+            // Render KPIs & Overview
+            function renderOverview() {
+                const revenue = orders.reduce((s, o) => s + orderTotal(o), 0);
+                const pendingCount = orders.filter(o => o.status === "Menunggu Bayar" || o.status === "Diproses").length;
+                const lowStockCount = products.filter(p => p.stock < 5).length;
+                const aov = orders.length ? Math.round(revenue / orders.length) : 0;
+
+                document.getElementById("kpi-revenue").textContent = formatRp(revenue);
+                document.getElementById("kpi-orders").textContent = orders.length;
+                document.getElementById("kpi-pending").textContent = `${pendingCount} perlu diproses`;
+                document.getElementById("kpi-products").textContent = products.length;
+                document.getElementById("kpi-low-stock").textContent = `${lowStockCount} stok menipis (< 5)`;
+                document.getElementById("kpi-aov").textContent = formatRp(aov);
+                document.getElementById("nav-product-count").textContent = products.length;
+                document.getElementById("nav-order-count").textContent = orders.length;
+
+                document.getElementById("overview-recent-orders").innerHTML = orders.slice(0, 4).map(o => `
+                    <div class="py-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-medium truncate">${o.customer} <span class="text-vera-muted font-mono">${o.id}</span></p>
+                            <p class="text-[11px] text-vera-muted">${o.date} &middot; ${formatRp(orderTotal(o))}</p>
+                        </div>
+                        <span class="flex-shrink-0 text-[10px] px-2 py-0.5 rounded-full border ${statusBadgeClass(o.status)}">${o.status}</span>
+                    </div>
+                `).join("");
+            }
+
+            // Render Products Table
+            function renderProductsTable() {
+                const q = document.getElementById("admin-product-search").value.trim().toLowerCase();
+                const cat = document.getElementById("admin-product-filter").value;
+                const filtered = products.filter(p => {
+                    const matchQ = p.name.toLowerCase().includes(q);
+                    const matchC = cat === "Semua" || p.category === cat;
+                    return matchQ && matchC;
+                });
+
+                document.getElementById("admin-products-tbody").innerHTML = filtered.map(p => `
+                    <tr class="hover:bg-[#faf9f7] transition">
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <img src="${p.image}" onerror="this.src='https://placehold.co/80x100/e6e2dc/1a1a1a?text=V'" alt="${p.name}" class="w-10 h-12 object-cover rounded-sm bg-vera-stone flex-shrink-0">
+                                <span class="font-medium text-vera-ink">${p.name}</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3.5 text-vera-muted">${p.category}</td>
+                        <td class="px-4 py-3.5 text-vera-muted">${p.sizes.join(", ")}</td>
+                        <td class="px-4 py-3.5 font-medium">${formatRp(p.price)}</td>
+                        <td class="px-4 py-3.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${p.stock < 5 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}">${p.stock} pcs</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                            <button data-edit-product="${p.id}" class="text-[11px] uppercase tracking-wider text-vera-ink hover:underline">Edit</button>
+                            <button data-del-product="${p.id}" class="text-[11px] uppercase tracking-wider text-red-600 hover:underline">Hapus</button>
+                        </td>
+                    </tr>
+                `).join("") || `<tr><td colspan="6" class="px-5 py-10 text-center text-vera-muted">Tidak ada produk yang cocok.</td></tr>`;
+            }
+
+            document.getElementById("admin-product-search").addEventListener("input", renderProductsTable);
+            document.getElementById("admin-product-filter").addEventListener("change", renderProductsTable);
+
+            // Product Modal Logic
+            const productModal = document.getElementById("product-modal");
+            const productForm = document.getElementById("product-form");
+
+            function openProductModal(product = null) {
+                document.getElementById("product-modal-title").textContent = product ? "Edit Produk" : "Tambah Produk Baru";
+                document.getElementById("pm-id").value = product ? product.id : "";
+                document.getElementById("pm-name").value = product ? product.name : "";
+                document.getElementById("pm-category").value = product ? product.category : "Outer";
+                document.getElementById("pm-price").value = product ? product.price : "";
+                document.getElementById("pm-stock").value = product ? product.stock : "10";
+                document.getElementById("pm-sizes").value = product ? product.sizes.join(", ") : "S, M, L, XL";
+                document.getElementById("pm-image").value = product ? product.image : "";
+                document.getElementById("pm-desc").value = product ? product.desc : "";
+                productModal.classList.remove("hidden");
+                productModal.classList.add("flex");
+            }
+
+            function closeProductModal() {
+                productModal.classList.add("hidden");
+                productModal.classList.remove("flex");
+            }
+
+            document.getElementById("quick-add-product-btn").addEventListener("click", () => openProductModal(null));
+            document.getElementById("close-product-modal").addEventListener("click", closeProductModal);
+            document.getElementById("cancel-product-modal").addEventListener("click", closeProductModal);
+            document.getElementById("product-modal-backdrop").addEventListener("click", closeProductModal);
+
+            productForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const idVal = document.getElementById("pm-id").value;
+                const sizesArr = document.getElementById("pm-sizes").value.split(",").map(s => s.trim()).filter(Boolean);
+                const payload = {
+                    name: document.getElementById("pm-name").value.trim(),
+                    category: document.getElementById("pm-category").value,
+                    price: Number(document.getElementById("pm-price").value),
+                    stock: Number(document.getElementById("pm-stock").value),
+                    sizes: sizesArr.length ? sizesArr : ["One Size"],
+                    image: document.getElementById("pm-image").value.trim() || "https://placehold.co/600x800/e6e2dc/1a1a1a?text=VERA",
+                    desc: document.getElementById("pm-desc").value.trim()
+                };
+
+                if (idVal) {
+                    const idx = products.findIndex(p => p.id === Number(idVal));
+                    if (idx !== -1) products[idx] = { ...products[idx], ...payload };
+                    showToast("Produk berhasil diperbarui.");
+                } else {
+                    const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                    products.unshift({ id: newId, ...payload });
+                    showToast("Produk baru ditambahkan.");
+                }
+                closeProductModal();
+                renderProductsTable();
+                renderOverview();
+            });
+
+            document.getElementById("admin-products-tbody").addEventListener("click", (e) => {
+                const editBtn = e.target.closest("[data-edit-product]");
+                if (editBtn) {
+                    const p = products.find(it => it.id === Number(editBtn.dataset.editProduct));
+                    if (p) openProductModal(p);
+                    return;
+                }
+                const delBtn = e.target.closest("[data-del-product]");
+                if (delBtn) {
+                    const id = Number(delBtn.dataset.delProduct);
+                    products = products.filter(it => it.id !== id);
+                    renderProductsTable();
+                    renderOverview();
+                    showToast("Produk dihapus.");
+                }
+            });
+
+            // Copy JSON Produk (for easy pasting into index.html)
+            document.getElementById("export-json-btn").addEventListener("click", () => {
+                const temp = document.createElement("textarea");
+                temp.value = JSON.stringify(products, null, 2);
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand("copy");
+                document.body.removeChild(temp);
+                showToast("JSON produk disalin ke clipboard!");
+            });
+
+            // Render Orders Table
+            function renderOrdersTable() {
+                const filtered = orders.filter(o => activeOrderFilter === "Semua" || o.status === activeOrderFilter);
+                document.getElementById("admin-orders-tbody").innerHTML = filtered.map(o => `
+                    <tr class="hover:bg-[#faf9f7] transition">
+                        <td class="px-5 py-3.5 font-mono font-medium">${o.id}<span class="block text-[10px] font-sans text-vera-muted">${o.date}</span></td>
+                        <td class="px-4 py-3.5"><span class="font-medium">${o.customer}</span><span class="block text-[10px] text-vera-muted">${o.phone}</span></td>
+                        <td class="px-4 py-3.5 text-vera-muted">${o.courier}<span class="block text-[10px]">${o.payment}</span></td>
+                        <td class="px-4 py-3.5 font-medium">${formatRp(orderTotal(o))}</td>
+                        <td class="px-4 py-3.5">
+                            <select data-order-status="${o.id}" class="text-[11px] border rounded-sm px-2 py-1 focus:outline-none cursor-pointer ${statusBadgeClass(o.status)}">
+                                ${["Menunggu Bayar", "Diproses", "Dikirim", "Selesai"].map(st => `<option value="${st}" ${st === o.status ? "selected" : ""}>${st}</option>`).join("")}
+                            </select>
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <button data-view-order="${o.id}" class="text-[11px] uppercase tracking-wider text-vera-ink hover:underline">Detail</button>
+                        </td>
+                    </tr>
+                `).join("") || `<tr><td colspan="6" class="px-5 py-10 text-center text-vera-muted">Tidak ada pesanan dengan status ini.</td></tr>`;
+            }
+
+            document.querySelectorAll(".order-filter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".order-filter-btn").forEach(b => {
+                        b.classList.remove("bg-vera-ink", "text-white");
+                        b.classList.add("border", "border-vera-line", "text-vera-muted");
+                    });
+                    btn.classList.add("bg-vera-ink", "text-white");
+                    btn.classList.remove("border", "border-vera-line", "text-vera-muted");
+                    activeOrderFilter = btn.dataset.status;
+                    renderOrdersTable();
+                });
+            });
+
+            document.getElementById("admin-orders-tbody").addEventListener("change", (e) => {
+                const sel = e.target.closest("[data-order-status]");
+                if (!sel) return;
+                const order = orders.find(o => o.id === sel.dataset.orderStatus);
+                if (order) {
+                    order.status = sel.value;
+                    renderOrdersTable();
+                    renderOverview();
+                    showToast(`Status ${order.id} diubah ke ${order.status}`);
+                }
+            });
+
+            // Order Detail Modal
+            const orderModal = document.getElementById("order-modal");
+            document.getElementById("admin-orders-tbody").addEventListener("click", (e) => {
+                const btn = e.target.closest("[data-view-order]");
+                if (!btn) return;
+                const o = orders.find(it => it.id === btn.dataset.viewOrder);
+                if (!o) return;
+                document.getElementById("om-title").textContent = `Pesanan ${o.id}`;
+                document.getElementById("om-body").innerHTML = `
+                    <div class="grid grid-cols-2 gap-3 pb-3 border-b border-vera-line">
+                        <div><p class="text-vera-muted text-[10px] uppercase">Penerima</p><p class="font-medium">${o.customer}</p><p class="text-vera-muted">${o.phone}</p></div>
+                        <div><p class="text-vera-muted text-[10px] uppercase">Status</p><span class="inline-block mt-1 px-2.5 py-0.5 rounded-full border text-[10px] ${statusBadgeClass(o.status)}">${o.status}</span></div>
+                        <div class="col-span-2"><p class="text-vera-muted text-[10px] uppercase">Alamat</p><p>${o.address}</p></div>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-[10px] uppercase tracking-wider text-vera-muted">Item Pesanan</p>
+                        ${o.items.map(it => `<div class="flex justify-between"><span>${it.name} (Size ${it.size} &times; ${it.qty})</span><span class="font-medium">${formatRp(it.price * it.qty)}</span></div>`).join("")}
+                        <div class="flex justify-between text-vera-muted pt-2 border-t border-vera-line"><span>Ongkos Kirim (${o.courier})</span><span>${formatRp(o.shipping)}</span></div>
+                        <div class="flex justify-between font-semibold text-sm pt-2 border-t border-vera-line"><span>Total</span><span class="font-serif">${formatRp(orderTotal(o))}</span></div>
+                    </div>
+                `;
+                orderModal.classList.remove("hidden");
+                orderModal.classList.add("flex");
+            });
+
+            function closeOrderModal() {
+                orderModal.classList.add("hidden");
+                orderModal.classList.remove("flex");
+            }
+            document.getElementById("close-order-modal").addEventListener("click", closeOrderModal);
+            document.getElementById("order-modal-backdrop").addEventListener("click", closeOrderModal);
+
+            // Settings Form
+            document.getElementById("settings-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                showToast("Pengaturan toko berhasil disimpan.");
+            });
+
+            // Initial Render
+            renderOverview();
+            renderProductsTable();
+            renderOrdersTable();
+        })();
+    </script>
+</body>
+</html>
