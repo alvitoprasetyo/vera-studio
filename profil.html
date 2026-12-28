@@ -3,45 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil — VÉRA Studio</title>
+    <title>Profil | VÉRA Studio</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Playfair Display & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
-                    colors: {
-                        vera: {
-                            bg: '#faf9f7',
-                            ink: '#1a1a1a',
-                            muted: '#6e6a63',
-                            line: '#e6e2dc',
-                            stone: '#f2efe9'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="css/vera.css">
 </head>
 <body class="font-sans antialiased bg-vera-bg text-vera-ink min-h-screen">
 
     <header class="border-b border-vera-line">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
             <a href="index.html" class="font-serif text-xl sm:text-2xl tracking-[0.18em] uppercase font-medium">
-                VÉRA <span class="font-sans text-[10px] tracking-[0.35em] font-light ml-1 hidden sm:inline">Studio</span>
+                VÉRA <span class="font-sans text-xs tracking-[0.35em] font-light ml-1 hidden sm:inline">Studio</span>
             </a>
             <div class="flex items-center gap-4">
-                <a href="index.html" class="py-2 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Kembali ke toko</a>
+                <a href="index.html" class="py-3 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Kembali ke toko</a>
                 <div data-lang-switch class="flex shrink-0"></div>
             </div>
         </div>
@@ -64,7 +42,7 @@
             </div>
         </dl>
 
-        <a href="pesanan.html" class="inline-block mt-8 px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition">Pesanan Saya</a>
+        <a href="pesanan.html" class="inline-block mt-8 px-6 py-3.5 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition">Pesanan Saya</a>
 
         <form id="address-form" method="post" class="mt-12">
             <h2 class="font-serif text-2xl">Alamat</h2>
@@ -72,24 +50,24 @@
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div class="sm:col-span-2">
                     <label for="address" class="block text-xs text-vera-muted mb-1.5">Alamat lengkap</label>
-                    <textarea id="address" name="address" rows="2" autocomplete="street-address" required placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink"></textarea>
+                    <textarea id="address" name="address" rows="2" autocomplete="street-address" required placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink"></textarea>
                 </div>
                 <div>
                     <label for="city" class="block text-xs text-vera-muted mb-1.5">Kota</label>
-                    <input id="city" name="city" type="text" autocomplete="address-level2" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    <input id="city" name="city" type="text" autocomplete="address-level2" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                 </div>
                 <div>
                     <label for="postalCode" class="block text-xs text-vera-muted mb-1.5">Kode pos</label>
-                    <input id="postalCode" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" maxlength="5" title="Kode pos terdiri dari 5 angka" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    <input id="postalCode" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" maxlength="5" title="Kode pos terdiri dari 5 angka" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                 </div>
             </div>
             <div class="mt-6 flex flex-wrap items-center gap-4">
-                <button type="submit" class="px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition">Simpan alamat</button>
+                <button type="submit" class="px-6 py-3.5 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition">Simpan alamat</button>
                 <p id="address-status" role="status" class="text-xs"></p>
             </div>
         </form>
 
-        <a id="logout" href="login.html" class="inline-block mt-12 px-6 py-2.5 border border-vera-ink rounded-sm text-xs uppercase tracking-[0.2em] hover:bg-vera-ink hover:text-white transition">Keluar</a>
+        <a id="logout" href="login.html" class="inline-block mt-12 px-6 py-3.5 border border-vera-ink rounded-sm text-xs uppercase tracking-[0.12em] hover:bg-vera-ink hover:text-white transition">Keluar</a>
     </main>
 
     <script src="js/bahasa.js"></script>
@@ -131,7 +109,7 @@
                 if (!account) return location.replace("login.html");
                 $("profile-name").textContent = account.name;
                 $("profile-email").textContent = account.email;
-                $("profile-role").textContent = account.role === "admin" ? "Admin" : "Buyer";
+                $("profile-role").textContent = account.role === "admin" ? "Admin" : "Pembeli";
                 form.reset();
                 const saved = await VeraAuth.savedAddress();
                 if (saved) Object.entries(saved).forEach(([field, value]) => { form.elements[field].value = value; });

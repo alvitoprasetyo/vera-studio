@@ -41,6 +41,11 @@
         return String(value).replace(/[&<>"']/g, c => ENTITIES[c]);
     }
 
+    // Database menyimpan Male, Female, dan Kids; yang tampil di halaman bahasa Indonesia.
+    const GENDERS = { Male: "Pria", Female: "Wanita", Kids: "Anak" };
+    const genderLabel = gender => GENDERS[gender] || gender;
+    const needsAction = order => order.status === UNPAID || order.status === "Diproses";
+
     // ----- Produk: 3 layer, produk > varian (warna) > size -----
     const skusOf = product => product.variants.flatMap(v => v.sizes.map(s => ({ color: v.color, size: s.size, stock: s.stock })));
     const sizesOf = product => [...new Set(skusOf(product).map(s => s.size))];
@@ -121,7 +126,7 @@
         return {
             revenue,
             orderCount: state.orders.length,
-            pendingCount: state.orders.filter(o => o.status === UNPAID || o.status === "Diproses").length,
+            pendingCount: state.orders.filter(needsAction).length,
             productCount: state.products.length,
             lowStockCount: state.products.filter(p => totalStock(p) > 0 && totalStock(p) < 5).length,
             soldOutCount: state.products.filter(p => totalStock(p) === 0).length,
@@ -290,5 +295,5 @@
         };
     }
 
-    globalThis.VeraStore = { STATUSES, createStore, formatRp, escapeHtml, sizeLabel, skusOf, sizesOf, stockOf, totalStock, findSize, topProducts, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart, summarize, needsTracking, orderSteps, matchesOrder, toProduct, toOrder };
+    globalThis.VeraStore = { STATUSES, createStore, formatRp, escapeHtml, genderLabel, needsAction, sizeLabel, skusOf, sizesOf, stockOf, totalStock, findSize, topProducts, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart, summarize, needsTracking, orderSteps, matchesOrder, toProduct, toOrder };
 })();

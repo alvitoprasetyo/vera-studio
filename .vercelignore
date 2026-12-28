@@ -1,4 +1,5 @@
 docs
+anti-slop
 test
 *.md
 supabase

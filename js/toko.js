@@ -1,38 +1,38 @@
 // Perilaku toko bersama untuk index.html dan katalog.html.
 (function () {
-    const { createStore, formatRp, escapeHtml, sizeLabel, skusOf, sizesOf, stockOf, totalStock, findSize, topProducts, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart } = VeraStore;
+    const { createStore, formatRp, escapeHtml, genderLabel, sizeLabel, skusOf, sizesOf, stockOf, totalStock, findSize, topProducts, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart } = VeraStore;
     // Quick View, keranjang, checkout, dan toast dipakai index.html dan katalog.html.
     document.body.insertAdjacentHTML("beforeend", `
     <!-- ==================== 4. QUICK VIEW MODAL ==================== -->
     <div id="quickview-modal" role="dialog" aria-modal="true" aria-labelledby="qv-title" tabindex="-1" class="outline-none fixed inset-0 z-50 hidden items-center justify-center p-4">
         <div id="qv-backdrop" class="absolute inset-0 bg-black/55 backdrop-blur-sm"></div>
         <div class="relative z-10 bg-white w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-sm shadow-2xl grid grid-cols-1 md:grid-cols-2 fade-in">
-            <button id="qv-close-btn" class="absolute top-3 right-3 z-20 p-2 bg-white/90 rounded-full hover:bg-vera-ink hover:text-white transition" aria-label="Tutup">
+            <button id="qv-close-btn" class="absolute top-3 right-3 z-20 w-11 h-11 flex items-center justify-center bg-white/90 rounded-full hover:bg-vera-ink hover:text-white transition" aria-label="Tutup">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
                 </svg>
             </button>
             <div class="bg-vera-stone aspect-[3/4] md:aspect-auto">
-                <img id="qv-img" src="" alt="" class="w-full h-full object-cover">
+                <img id="qv-img" width="600" height="800" alt="" class="w-full h-full object-cover">
             </div>
             <div class="p-6 sm:p-8 flex flex-col justify-between">
                 <div>
-                    <p id="qv-category" class="text-[11px] uppercase tracking-[0.25em] text-vera-muted mb-2"></p>
-                    <h3 id="qv-title" class="font-serif text-2xl mb-2"></h3>
+                    <p id="qv-category" class="text-xs text-vera-muted mb-2"></p>
+                    <h2 id="qv-title" class="font-serif text-2xl mb-2"></h2>
                     <p id="qv-price" class="text-lg font-medium mb-4"></p>
                     <p id="qv-desc" class="text-sm text-vera-muted font-light leading-relaxed mb-6"></p>
 
                     <div class="mb-5">
-                        <p class="text-[11px] uppercase tracking-[0.2em] font-medium mb-2.5">1. Pilih Varian</p>
+                        <p class="text-xs font-medium mb-2.5">1. Pilih Varian</p>
                         <div id="qv-colors" role="group" aria-label="Pilih varian" class="flex flex-wrap gap-2"></div>
                     </div>
                     <div id="qv-size-step" class="mb-6">
-                        <p class="text-[11px] uppercase tracking-[0.2em] font-medium mb-2.5">2. Pilih Size <span id="qv-size-of" class="text-vera-muted normal-case tracking-normal"></span></p>
-                        <div id="qv-sizes" role="group" aria-label="Pilih size" class="flex flex-wrap gap-2"></div>
+                        <p class="text-xs font-medium mb-2.5">2. Pilih Ukuran <span id="qv-size-of" class="text-vera-muted"></span></p>
+                        <div id="qv-sizes" role="group" aria-label="Pilih ukuran" class="flex flex-wrap gap-2"></div>
                     </div>
                     <p id="qv-stock" role="status" class="mb-6 text-xs text-vera-muted"></p>
                 </div>
-                <button id="qv-add-btn" class="w-full py-3.5 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                <button id="qv-add-btn" class="w-full py-3.5 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
                     Tambah ke Keranjang
                 </button>
             </div>
@@ -41,13 +41,13 @@
 
     <!-- ==================== 5. SLIDE-OVER SHOPPING CART DRAWER ==================== -->
     <div id="cart-backdrop" data-backdrop class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden transition-opacity"></div>
-    <aside id="cart-drawer" data-drawer inert role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1" class="outline-none fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <aside id="cart-drawer" data-drawer inert role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1" class="outline-none fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white transform translate-x-full transition-transform duration-300 flex flex-col">
         <div class="px-6 py-5 border-b border-vera-line flex items-center justify-between">
             <div>
-                <h3 id="cart-title" class="font-serif text-xl">Keranjang Belanja</h3>
-                <p id="cart-count-text" class="text-[11px] uppercase tracking-[0.2em] text-vera-muted">0 item</p>
+                <h2 id="cart-title" class="font-serif text-xl">Keranjang Belanja</h2>
+                <p id="cart-count-text" class="text-xs text-vera-muted">0 item</p>
             </div>
-            <button id="close-cart-btn" class="p-2 hover:bg-vera-stone rounded-full transition" aria-label="Tutup Keranjang">
+            <button id="close-cart-btn" class="w-11 h-11 flex items-center justify-center hover:bg-vera-stone rounded-full transition" aria-label="Tutup Keranjang">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
                 </svg>
@@ -59,10 +59,10 @@
         <div class="p-6 border-t border-vera-line bg-[#faf9f7]">
             <p id="cart-notice" data-notice role="status" class="hidden mb-4 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-sm px-3.5 py-2.5"></p>
             <div class="flex justify-between items-center mb-5">
-                <span class="text-xs uppercase tracking-[0.2em] font-semibold">Subtotal</span>
+                <span class="text-sm font-semibold">Subtotal</span>
                 <span id="cart-subtotal" class="font-serif text-xl font-medium">Rp 0</span>
             </div>
-            <button id="proceed-checkout-btn" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <button id="proceed-checkout-btn" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
                 Lanjut ke Checkout
             </button>
         </div>
@@ -74,8 +74,8 @@
         <div class="relative z-10 bg-white w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden rounded-sm shadow-2xl fade-in">
             <!-- Header (Fixed at top of modal) -->
             <div class="flex-shrink-0 bg-white border-b border-vera-line px-6 py-4 flex items-center justify-between">
-                <h3 id="checkout-title" class="font-serif text-xl sm:text-2xl">Checkout Pesanan</h3>
-                <button id="close-checkout-btn" class="p-2 hover:bg-vera-stone rounded-full transition" aria-label="Tutup Checkout">
+                <h2 id="checkout-title" class="font-serif text-xl sm:text-2xl">Checkout Pesanan</h2>
+                <button id="close-checkout-btn" class="w-11 h-11 flex items-center justify-center hover:bg-vera-stone rounded-full transition" aria-label="Tutup Checkout">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
                     </svg>
@@ -88,45 +88,45 @@
                 <div class="md:col-span-7 p-6 sm:p-8 space-y-8 border-b md:border-b-0 md:border-r border-vera-line md:overflow-y-auto md:max-h-[calc(90vh-73px)]">
                     <!-- Recipient Details -->
                     <div>
-                        <h4 class="text-xs uppercase tracking-[0.22em] font-semibold mb-4">1. Data Penerima</h4>
+                        <h3 class="text-sm font-semibold mb-4">1. Data Penerima</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="sm:col-span-2">
-                                <label for="co-name" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Nama Lengkap *</label>
-                                <input id="co-name" type="text" required placeholder="Contoh: Raka Pratama" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                                <label for="co-name" class="block text-xs text-vera-muted mb-1">Nama Lengkap *</label>
+                                <input id="co-name" type="text" required placeholder="Contoh: Raka Pratama" class="w-full border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                             </div>
                             <div>
-                                <label for="co-phone" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Nomor WhatsApp *</label>
-                                <input id="co-phone" type="tel" required placeholder="081234567890" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                                <label for="co-phone" class="block text-xs text-vera-muted mb-1">Nomor WhatsApp *</label>
+                                <input id="co-phone" type="tel" required placeholder="081234567890" class="w-full border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                             </div>
                             <div>
-                                <label for="co-email" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Email *</label>
-                                <input id="co-email" type="email" required placeholder="nama@email.com" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                                <label for="co-email" class="block text-xs text-vera-muted mb-1">Email *</label>
+                                <input id="co-email" type="email" required placeholder="nama@email.com" class="w-full border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                             </div>
                             <div class="sm:col-span-2">
-                                <label for="co-address" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Alamat Lengkap *</label>
-                                <textarea id="co-address" rows="2" required placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink"></textarea>
+                                <label for="co-address" class="block text-xs text-vera-muted mb-1">Alamat Lengkap *</label>
+                                <textarea id="co-address" rows="2" required placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan" class="w-full border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink"></textarea>
                             </div>
                             <div>
-                                <label for="co-city" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Kota *</label>
-                                <input id="co-city" type="text" required placeholder="Jakarta Selatan" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                                <label for="co-city" class="block text-xs text-vera-muted mb-1">Kota *</label>
+                                <input id="co-city" type="text" required placeholder="Jakarta Selatan" class="w-full border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                             </div>
                             <div>
-                                <label for="co-postal" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Kode Pos *</label>
-                                <input id="co-postal" type="text" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" maxlength="5" title="Kode pos terdiri dari 5 angka" placeholder="12120" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                                <label for="co-postal" class="block text-xs text-vera-muted mb-1">Kode Pos *</label>
+                                <input id="co-postal" type="text" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" maxlength="5" title="Kode pos terdiri dari 5 angka" placeholder="12120" class="w-full border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                             </div>
                         </div>
                     </div>
 
                     <!-- Courier Radio Cards -->
                     <div>
-                        <h4 class="text-xs uppercase tracking-[0.22em] font-semibold mb-4">2. Pilih Kurir Pengiriman</h4>
-                        <p id="shipping-status" aria-live="polite" class="text-[11px] text-vera-muted mb-3"></p>
+                        <h3 class="text-sm font-semibold mb-4">2. Pilih Kurir Pengiriman</h3>
+                        <p id="shipping-status" aria-live="polite" class="text-xs text-vera-muted mb-3"></p>
                         <div id="shipping-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                     </div>
 
                     <!-- Payment Method Radio Cards -->
                     <div>
-                        <h4 class="text-xs uppercase tracking-[0.22em] font-semibold mb-4">3. Metode Pembayaran</h4>
+                        <h3 class="text-sm font-semibold mb-4">3. Metode Pembayaran</h3>
                         <div class="space-y-2.5">
                             <label class="border border-vera-line rounded-sm p-3.5 cursor-pointer hover:border-vera-ink transition flex items-center justify-between has-[:checked]:border-vera-ink has-[:checked]:bg-vera-stone">
                                 <div class="flex items-center gap-3">
@@ -152,16 +152,16 @@
 
                 <!-- Right Column: Order Summary (Stays fixed/sticky on desktop) -->
                 <div class="md:col-span-5 p-6 sm:p-8 bg-[#faf9f7] flex flex-col md:h-[calc(90vh-73px)] md:overflow-y-auto">
-                    <h4 class="flex-shrink-0 text-xs uppercase tracking-[0.22em] font-semibold mb-4">Ringkasan Pesanan</h4>
+                    <h3 class="flex-shrink-0 text-sm font-semibold mb-4">Ringkasan Pesanan</h3>
                     <div id="checkout-items-summary" class="flex-1 min-h-0 md:min-h-[5rem] overflow-y-auto space-y-4 pr-1 mb-4"></div>
 
                     <div class="flex-shrink-0 border-t border-vera-line py-4">
-                        <label for="co-voucher" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Kode Voucher</label>
+                        <label for="co-voucher" class="block text-xs text-vera-muted mb-1">Kode Voucher</label>
                         <div class="flex gap-2">
-                            <input id="co-voucher" type="text" autocomplete="off" maxlength="20" placeholder="Masukkan kode" class="flex-1 min-w-0 bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm uppercase placeholder:normal-case focus:outline-none focus:border-vera-ink">
-                            <button type="button" id="co-voucher-btn" class="px-5 py-2.5 border border-vera-ink rounded-sm text-xs uppercase tracking-[0.15em] hover:bg-vera-ink hover:text-white transition">Pakai</button>
+                            <input id="co-voucher" type="text" autocomplete="off" maxlength="20" placeholder="Masukkan kode" class="flex-1 min-w-0 bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm uppercase placeholder:normal-case focus:outline-none focus:border-vera-ink">
+                            <button type="button" id="co-voucher-btn" class="px-5 py-2.5 border border-vera-ink rounded-sm text-xs uppercase tracking-[0.12em] hover:bg-vera-ink hover:text-white transition">Pakai</button>
                         </div>
-                        <p id="co-voucher-status" role="status" class="mt-2 text-[11px] empty:hidden"></p>
+                        <p id="co-voucher-status" role="status" class="mt-2 text-xs empty:hidden"></p>
                         <div id="co-voucher-list" class="mt-2 flex flex-wrap gap-2 empty:hidden"></div>
                     </div>
 
@@ -185,8 +185,8 @@
                     </div>
 
                     <p id="checkout-notice" data-notice role="status" class="hidden flex-shrink-0 mt-4 max-h-24 overflow-y-auto text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-sm px-3.5 py-2.5"></p>
-                    <p class="flex-shrink-0 mt-4 text-[11px] text-vera-muted">Toko ini demo: tidak ada barang yang dikirim atau uang yang ditagih. Data yang kamu isi tersimpan di server dan bisa dilihat pengunjung lain lewat akun admin contoh, jadi jangan pakai data asli.</p>
-                    <button id="checkout-submit-btn" type="submit" class="flex-shrink-0 mt-6 w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    <p class="flex-shrink-0 mt-4 text-xs text-vera-muted">Toko ini demo: tidak ada barang yang dikirim atau uang yang ditagih. Data yang kamu isi tersimpan di server dan bisa dilihat pengunjung lain lewat akun admin contoh, jadi jangan pakai data asli. <a href="privasi.html" target="_blank" class="text-vera-ink underline underline-offset-4">Privasi dan Syarat</a></p>
+                    <button id="checkout-submit-btn" type="submit" class="flex-shrink-0 mt-6 w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
                         Konfirmasi &amp; Bayar
                     </button>
                 </div>
@@ -199,8 +199,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"></path>
                     </svg>
                 </div>
-                <p class="text-[11px] uppercase tracking-[0.3em] text-vera-muted mb-2">Pesanan Berhasil</p>
-                <h3 class="font-serif text-3xl mb-3">Terima Kasih Telah Berbelanja</h3>
+                <p class="text-xs text-vera-muted mb-2">Pesanan Berhasil</p>
+                <h2 class="font-serif text-3xl mb-3">Terima Kasih Telah Berbelanja</h2>
                 <p id="success-note" class="text-sm text-vera-muted font-light mb-8"></p>
 
                 <div class="bg-[#faf9f7] border border-vera-line rounded-sm p-6 text-left text-xs space-y-3 mb-8">
@@ -221,7 +221,7 @@
                         <span id="success-payment" class="font-medium text-right">-</span>
                     </div>
                     <div class="pt-3 border-t border-vera-line">
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-vera-muted mb-2">Item Pesanan</p>
+                        <p class="text-xs text-vera-muted mb-2">Item Pesanan</p>
                         <div id="success-items-list" class="space-y-1.5"></div>
                     </div>
                     <div id="success-discount-row" class="flex justify-between text-emerald-700">
@@ -238,7 +238,7 @@
                     </div>
                 </div>
 
-                <button id="back-to-shop-btn" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition">
+                <button id="back-to-shop-btn" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition">
                     Kembali Belanja
                 </button>
                 <a id="success-track" href="pesanan.html" class="inline-block mt-5 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Pantau pesanan ini</a>
@@ -247,7 +247,7 @@
     </div>
 
     <!-- ==================== 9. TOAST NOTIFICATION ==================== -->
-    <div id="toast" role="status" class="max-w-[calc(100vw-2rem)] w-max fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-vera-ink text-white px-6 py-3 rounded-full text-xs tracking-wide shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <div id="toast" role="status" class="max-w-[calc(100vw-2rem)] w-max fixed bottom-40 lg:bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-vera-ink text-white px-6 py-3 rounded-full text-xs tracking-wide shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"></path>
         </svg>
@@ -328,13 +328,14 @@
     function showToast(msg) {
         const toast = $("toast");
         $("toast-message").textContent = msg;
-        toast.classList.remove("opacity-0", "pointer-events-none");
+        toast.classList.remove("opacity-0");
         toast.classList.add("opacity-100");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-            toast.classList.add("opacity-0", "pointer-events-none");
-            toast.classList.remove("opacity-100");
-        }, 2600);
+        toastTimer = setTimeout(hideToast, 2600);
+    }
+    function hideToast() {
+        $("toast").classList.add("opacity-0");
+        $("toast").classList.remove("opacity-100");
     }
 
     // Tetap tampil sampai pengunjung bertindak; perubahan biasanya datang saat tab ini di belakang.
@@ -352,7 +353,7 @@
         $("brand-main").textContent = first;
         $("brand-rest").textContent = rest.join(" ");
         document.querySelectorAll("[data-store-name]").forEach(el => { el.textContent = name; });
-        document.title = isCatalog ? `Katalog — ${name}` : `${name} — Modern Minimalist Fashion`;
+        document.title = isCatalog ? `Katalog | ${name}` : `${name} | Fashion Minimalis Modern`;
     }
 
     function catalogProducts() {
@@ -361,7 +362,7 @@
         const list = state.products.filter(p =>
             (filters.gender === "Semua" || p.gender === filters.gender) &&
             (filters.category === "Semua" || p.category === filters.category) &&
-            [p.name, p.category, p.gender, VeraLang.en(p.name), VeraLang.en(p.category)].some(text => text.toLowerCase().includes(query)));
+            [p.name, p.category, p.gender, genderLabel(p.gender), VeraLang.en(p.name), VeraLang.en(p.category)].some(text => text.toLowerCase().includes(query)));
 
         if (sortOrder === "newest") list.sort((a, b) => b.id - a.id);
         if (sortOrder === "price-asc") list.sort((a, b) => a.price - b.price);
@@ -383,14 +384,14 @@
                 return `
                 <article class="product-card flex flex-col min-w-0">
                     <div class="relative aspect-[3/4] bg-vera-stone overflow-hidden rounded-sm mb-4 cursor-pointer" data-qv="${p.id}">
-                        <img src="${escapeHtml(p.image)}" ${IMG_FALLBACK} loading="lazy" alt="${escapeHtml(p.name)}" class="product-img w-full h-full object-cover ${soldOut ? "opacity-60" : ""}">
-                        ${soldOut ? '<span class="absolute top-3 left-3 bg-white/90 text-vera-ink text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-sm">Stok habis</span>' : ""}
+                        <img src="${escapeHtml(p.image)}" ${IMG_FALLBACK} loading="lazy" width="600" height="800" alt="${escapeHtml(p.name)}" class="product-img w-full h-full object-cover ${soldOut ? "opacity-60" : ""}">
+                        ${soldOut ? '<span class="absolute top-3 left-3 bg-white/90 text-vera-ink text-xs px-2.5 py-1 rounded-sm">Stok habis</span>' : ""}
                     </div>
-                    <p class="text-[10px] uppercase tracking-[0.2em] text-vera-muted mb-1">${escapeHtml(p.gender)} &middot; ${escapeHtml(p.category)}</p>
+                    <p class="text-xs text-vera-muted mb-1">${escapeHtml(genderLabel(p.gender))} &middot; ${escapeHtml(p.category)}</p>
                     <h3 class="font-serif text-base mb-1 cursor-pointer hover:underline break-words" data-qv="${p.id}">${escapeHtml(p.name)}</h3>
                     <p class="text-sm font-medium mb-1">${formatRp(p.price)}</p>
-                    <p class="text-[11px] text-vera-muted mb-3">${p.variants.length} varian &middot; ${escapeHtml(sizeLabel(sizesOf(p)))}</p>
-                    <button type="button" data-qv="${p.id}" ${soldOut ? "disabled" : ""} aria-label="${soldOut ? "Stok habis," : "Pilih varian"} ${escapeHtml(p.name)}" class="disabled:opacity-40 disabled:pointer-events-none mt-auto min-h-[2.75rem] border border-vera-ink text-[10px] uppercase tracking-[0.15em] hover:bg-vera-ink hover:text-white transition rounded-sm">${soldOut ? "Stok Habis" : "Pilih Varian"}</button>
+                    <p class="text-xs text-vera-muted mb-3">${p.variants.length} varian &middot; ${escapeHtml(sizeLabel(sizesOf(p)))}</p>
+                    <button type="button" data-qv="${p.id}" ${soldOut ? "disabled" : ""} aria-label="${soldOut ? "Stok habis," : "Pilih varian"} ${escapeHtml(p.name)}" class="disabled:opacity-40 disabled:pointer-events-none mt-auto min-h-[2.75rem] border border-vera-ink text-xs uppercase tracking-[0.12em] hover:bg-vera-ink hover:text-white transition rounded-sm">${soldOut ? "Stok Habis" : "Pilih Varian"}</button>
                 </article>
                 `;
             }).join("");
@@ -443,6 +444,21 @@
         $("search-bar-container").classList.add("hidden");
     });
 
+    // Menu HP
+    const menuBtn = $("menu-btn");
+    const isMenuOpen = () => menuBtn.getAttribute("aria-expanded") === "true";
+    function setMenu(open) {
+        $("mobile-menu").classList.toggle("hidden", !open);
+        menuBtn.setAttribute("aria-expanded", open);
+    }
+    menuBtn.addEventListener("click", () => setMenu(!isMenuOpen()));
+    $("mobile-menu").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", e => {
+        if (e.key !== "Escape" || !isMenuOpen()) return;
+        setMenu(false);
+        menuBtn.focus();
+    });
+
     // Quick View Modal
     const qvModal = $("quickview-modal");
     function openQuickView(id) {
@@ -463,7 +479,7 @@
             img.src = p.image;
         }
         img.alt = p.name;
-        $("qv-category").textContent = `${p.gender} · ${p.category}`;
+        $("qv-category").textContent = `${genderLabel(p.gender)} · ${p.category}`;
         $("qv-title").textContent = p.name;
         $("qv-price").textContent = formatRp(p.price);
         $("qv-desc").textContent = p.desc;
@@ -472,7 +488,7 @@
         const variant = p.variants.find(v => v.color === color);
         const soldOut = totalStock(p) <= 0;
         $("qv-add-btn").disabled = !size;
-        $("qv-add-btn").textContent = soldOut ? "Stok habis" : !color ? "Pilih varian dulu" : !size ? "Pilih size dulu" : "Tambah ke Keranjang";
+        $("qv-add-btn").textContent = soldOut ? "Stok habis" : !color ? "Pilih varian dulu" : !size ? "Pilih ukuran dulu" : "Tambah ke Keranjang";
         $("qv-stock").textContent = soldOut ? "Semua varian sedang habis." : size ? `Stok ${color}, ${size}: ${findSize(p, color, size).stock}` : "";
         $("qv-size-step").classList.toggle("hidden", !variant);
         $("qv-size-of").textContent = variant ? `untuk ${color}` : "";
@@ -551,23 +567,23 @@
                 }).join("");
                 return `
                 <div class="flex gap-4 pb-5 border-b border-vera-line">
-                    <img src="${escapeHtml(item.image)}" ${IMG_FALLBACK} alt="" class="w-16 h-20 object-cover rounded-sm bg-vera-stone flex-shrink-0">
+                    <img src="${escapeHtml(item.image)}" ${IMG_FALLBACK} alt="" width="64" height="80" class="w-16 h-20 object-cover rounded-sm bg-vera-stone flex-shrink-0">
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between gap-2">
-                            <h4 class="font-serif text-sm leading-snug min-w-0 break-words">${name}</h4>
-                            <button data-remove="${idx}" aria-label="Hapus ${name}" class="text-xs text-vera-muted hover:text-red-600">Hapus</button>
+                            <h3 class="font-serif text-sm leading-snug min-w-0 break-words">${name}</h3>
+                            <button data-remove="${idx}" aria-label="Hapus ${name}" class="self-start -mt-3 -mr-2 min-h-[2.75rem] min-w-[2.75rem] px-2 text-xs text-vera-muted hover:text-red-600">Hapus</button>
                         </div>
                         <div class="flex items-center gap-2 mt-1">
-                            <span class="text-[11px] text-vera-muted">Varian:</span>
-                            <select data-cart-variant="${idx}" aria-label="Varian dan size ${name}" class="min-w-0 text-[11px] font-medium border border-vera-line rounded-sm px-1.5 py-0.5 bg-white focus:outline-none focus:border-vera-ink cursor-pointer">
+                            <span class="text-xs text-vera-muted">Varian:</span>
+                            <select data-cart-variant="${idx}" aria-label="Varian dan ukuran ${name}" class="min-w-0 min-h-[2.75rem] text-xs font-medium border border-vera-line rounded-sm px-2 bg-white focus:outline-none focus:border-vera-ink cursor-pointer">
                                 ${variantOptions}
                             </select>
                         </div>
                         <div class="flex items-center justify-between mt-3">
                             <div class="flex items-center border border-vera-line rounded-sm">
-                                <button data-dec="${idx}" aria-label="Kurangi ${name}" class="px-2.5 py-1 text-xs hover:bg-vera-stone">−</button>
+                                <button data-dec="${idx}" aria-label="Kurangi ${name}" class="w-11 h-11 text-sm hover:bg-vera-stone">−</button>
                                 <span class="px-2.5 py-1 text-xs">${item.qty}</span>
-                                <button data-inc="${idx}" aria-label="Tambah ${name}" class="px-2.5 py-1 text-xs hover:bg-vera-stone">+</button>
+                                <button data-inc="${idx}" aria-label="Tambah ${name}" class="w-11 h-11 text-sm hover:bg-vera-stone">+</button>
                             </div>
                             <span class="text-xs font-semibold">${formatRp(item.price * item.qty)}</span>
                         </div>
@@ -624,11 +640,14 @@
     function openCart() {
         cartBackdrop.classList.remove("hidden");
         cartDrawer.classList.remove("translate-x-full");
+        cartDrawer.classList.add("shadow-2xl");
         VeraDialog.open(cartDrawer, closeCart);
     }
     function closeCart() {
         cartBackdrop.classList.add("hidden");
         cartDrawer.classList.add("translate-x-full");
+        // Bayangan drawer yang tertutup masih terlihat di tepi layar.
+        cartDrawer.classList.remove("shadow-2xl");
         VeraDialog.close(cartDrawer);
     }
     $("open-cart-btn").addEventListener("click", openCart);
@@ -661,7 +680,7 @@
                     <span class="text-xs font-semibold">${escapeHtml(o.courier)}</span>
                     <input type="radio" name="courier" value="${i}" ${i === selectedShipping ? "checked" : ""} class="accent-[#1a1a1a]">
                 </span>
-                <span class="text-[11px] text-vera-muted">${escapeHtml(o.eta)}</span>
+                <span class="text-xs text-vera-muted">${escapeHtml(o.eta)}</span>
                 <span class="text-xs font-medium mt-1">${formatRp(o.price)}</span>
             </label>
         `).join("");
@@ -737,7 +756,7 @@
         $("co-discount").textContent = active ? `−${formatRp(voucher.discount)}` : "";
         VeraDialog.keepFocus(() => {
             $("co-voucher-list").innerHTML = active ? "" : state.vouchers.filter(v => v.active).map(v => `
-                <button type="button" data-voucher="${escapeHtml(v.code)}" class="px-3 py-1.5 border border-dashed border-vera-muted rounded-sm text-[11px] hover:border-vera-ink transition"><b>${escapeHtml(v.code)}</b> diskon ${v.percent}%${v.minSpend ? `, min. ${formatRp(v.minSpend)}` : ""}</button>
+                <button type="button" data-voucher="${escapeHtml(v.code)}" class="px-3 min-h-[2.75rem] border border-dashed border-vera-muted rounded-sm text-xs hover:border-vera-ink transition"><b>${escapeHtml(v.code)}</b> diskon ${v.percent}%${v.minSpend ? `, min. ${formatRp(v.minSpend)}` : ""}</button>
             `).join("");
         });
     }
@@ -777,10 +796,10 @@
 
         $("checkout-items-summary").innerHTML = cart.map(item => `
             <div class="flex items-center gap-3">
-                <img src="${escapeHtml(item.image)}" ${IMG_FALLBACK} alt="" class="w-12 h-16 object-cover rounded-sm bg-vera-stone">
+                <img src="${escapeHtml(item.image)}" ${IMG_FALLBACK} alt="" width="48" height="64" class="w-12 h-16 object-cover rounded-sm bg-vera-stone">
                 <div class="flex-1 min-w-0">
                     <p class="font-serif text-xs truncate">${escapeHtml(item.name)}</p>
-                    <p class="text-[11px] text-vera-muted"><span class="text-vera-ink font-medium">${escapeHtml(item.color)}, ${escapeHtml(item.size)}</span> &middot; Qty: ${item.qty}</p>
+                    <p class="text-xs text-vera-muted"><span class="text-vera-ink font-medium">${escapeHtml(item.color)}, ${escapeHtml(item.size)}</span> &middot; Jumlah: ${item.qty}</p>
                 </div>
                 <span class="text-xs font-medium">${formatRp(item.price * item.qty)}</span>
             </div>
@@ -801,6 +820,7 @@
 
     $("proceed-checkout-btn").addEventListener("click", () => {
         closeCart();
+        hideToast();
         checkoutForm.classList.remove("hidden");
         successView.classList.add("hidden");
         checkoutModal.classList.replace("hidden", "flex");
@@ -889,7 +909,7 @@
         $("success-recipient").textContent = `${order.customer} (${order.city}, ${order.postalCode})`;
         $("success-payment").textContent = order.payment;
         $("success-items-list").innerHTML = order.items.map(item => `
-            <div class="flex justify-between gap-2 text-[11px]">
+            <div class="flex justify-between gap-2 text-xs">
                 <span class="text-vera-ink min-w-0 break-words">${escapeHtml(item.name)} <span class="text-vera-muted">(${escapeHtml(item.color)}, ${escapeHtml(item.size)} &times; ${item.qty})</span></span>
                 <span class="font-medium flex-shrink-0">${formatRp(item.price * item.qty)}</span>
             </div>
@@ -906,14 +926,6 @@
     }
 
     $("back-to-shop-btn").addEventListener("click", closeCheckoutModal);
-
-    // Newsletter Form
-    $("newsletter-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const emailInput = $("newsletter-email");
-        showToast(`Terima kasih! ${emailInput.value} telah terdaftar.`);
-        emailInput.value = "";
-    });
 
     // Menyamakan halaman dengan data terbaru, misalnya setelah produk diubah di admin.
     function syncFromStore() {
@@ -950,6 +962,8 @@
             if (!loaded) showLoadError();
             return;
         }
+        // Pemuatan ini didahului yang lebih baru, dan data pertama belum tiba.
+        if (!store.getState().settings) return;
         loaded = true;
         syncFromStore();
     }
@@ -958,7 +972,7 @@
         $("product-grid").innerHTML = `
             <div role="alert" class="col-span-full py-16 text-center text-sm text-vera-muted">
                 <p>Produk belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.</p>
-                <button type="button" data-reload class="mt-4 px-6 py-3 border border-vera-ink text-vera-ink text-xs uppercase tracking-[0.2em] rounded-sm hover:bg-vera-ink hover:text-white transition">Coba lagi</button>
+                <button type="button" data-reload class="mt-4 px-6 py-3 border border-vera-ink text-vera-ink text-xs uppercase tracking-[0.12em] rounded-sm hover:bg-vera-ink hover:text-white transition">Coba lagi</button>
             </div>`;
         if (isCatalog) $("product-count").textContent = "";
     }

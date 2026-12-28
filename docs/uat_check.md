@@ -24,23 +24,23 @@
 | **UAT-02** | Toggle Pencarian | Klik ikon kaca pembesar di navbar, ketik "Mantel", lalu tekan Enter | Dari beranda, `katalog.html` terbuka dengan hasil sesuai kata kunci. Di katalog, produk tersaring saat mengetik | `[x]` | PASS |
 | **UAT-03** | Empty State Pencarian | Di katalog, ketik kata kunci acak yang tidak ada (misal: "Sepatu") | Muncul pesan *"Produk tidak ditemukan"* dan tombol **Reset Filter** berfungsi | `[x]` | PASS |
 | **UAT-04** | Hero Banner CTA | Klik tombol **Lihat Koleksi** pada hero banner | Halaman `katalog.html` terbuka | `[x]` | PASS |
-| **UAT-05** | Form Newsletter | Masukkan email valid di footer dan klik **Daftar** | Muncul notifikasi toast konfirmasi pendaftaran dan kolom email kembali kosong | `[x]` | PASS |
+| **UAT-05** | Privasi dan Syarat | Klik **Privasi dan Syarat** di footer | Halaman `privasi.html` terbuka | `[x]` | PASS |
 
 ## 2. Top Produk & Katalog (`index.html`, `katalog.html`)
 
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **UAT-06** | Filter Kategori | Klik filter `Male`, `Female`, `Kids`, lalu gabungkan dengan `Outer`, `Atasan`, `Bawahan`, `Dress`, atau `Aksesori` | Jumlah produk dan tampilan grid berubah sesuai kategori yang dipilih | `[x]` | PASS |
+| **UAT-06** | Filter Kategori | Klik filter `Pria`, `Wanita`, `Anak`, lalu gabungkan dengan `Outer`, `Atasan`, `Bawahan`, `Dress`, atau `Aksesori` | Jumlah produk dan tampilan grid berubah sesuai kategori yang dipilih | `[x]` | PASS |
 | **UAT-07** | Pengurutan Harga | Pilih **Harga Terendah** dan **Harga Tertinggi** pada dropdown sort | Urutan produk berubah otomatis sesuai harga | `[x]` | PASS |
 | **UAT-08** | Top Produk di Beranda | Buka `index.html`, lalu klik **See more products** | Beranda hanya menampilkan 8 produk terlaris; tombol membuka katalog berisi semua produk | `[x]` | PASS |
-| **UAT-09** | Produk One Size | Buka produk `Aksesori` (Tote Bag / Kacamata), lalu pilih varian | Size `One Size` langsung terpilih | `[x]` | PASS |
+| **UAT-09** | Produk One Size | Buka produk `Aksesori` (Tote Bag / Kacamata), lalu pilih varian | Ukuran `One Size` langsung terpilih | `[x]` | PASS |
 
 ## 3. Quick View Modal (`index.html`, `katalog.html`)
 
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **UAT-10** | Produk, Varian, Size | Klik foto produk / **Pilih Varian**, lalu klik satu varian | Awalnya hanya varian yang tampil; size milik varian itu muncul setelah varian diklik, dan yang habis dicoret | `[x]` | PASS |
-| **UAT-11** | Tambah dari Quick View | Pilih varian dan size, lalu klik **Tambah ke Keranjang** | Tombol baru aktif setelah size dipilih; produk masuk ke keranjang dengan varian dan size itu, modal tertutup, dan muncul toast notifikasi | `[x]` | PASS |
+| **UAT-10** | Produk, Varian, Ukuran | Klik foto produk / **Pilih Varian**, lalu klik satu varian | Awalnya hanya varian yang tampil; ukuran milik varian itu muncul setelah varian diklik, dan yang habis dicoret | `[x]` | PASS |
+| **UAT-11** | Tambah dari Quick View | Pilih varian dan ukuran, lalu klik **Tambah ke Keranjang** | Tombol baru aktif setelah ukuran dipilih; produk masuk ke keranjang dengan varian dan ukuran itu, modal tertutup, dan muncul toast notifikasi | `[x]` | PASS |
 
 ## 4. Slide-over Keranjang Belanja (`index.html`)
 
@@ -67,7 +67,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **UAT-21** | Navigasi Tab & Sidebar | Pindah antar tab `Ringkasan`, `Produk`, `Pesanan`, `Pengaturan` (dan toggle sidebar di mobile) | Konten tab berganti mulus, judul halaman berubah, dan sidebar mobile dapat dibuka/ditutup | `[x]` | PASS |
 | **UAT-22** | KPI & Grafik Ringkasan | Buka tab `Ringkasan` | Menampilkan Total Pendapatan, Total Pesanan, Produk Aktif, Stok Menipis, grafik 7 hari, dan 4 pesanan terbaru | `[x]` | PASS |
-| **UAT-23** | Tambah Produk Baru | Klik **+ Tambah Produk**, isi form, upload foto, buka varian untuk mengisi size dan stok, lalu klik **Simpan Produk** | Produk baru muncul di tabel produk, jumlah badge & KPI bertambah, dan muncul toast notifikasi | `[x]` | PASS |
+| **UAT-23** | Tambah Produk Baru | Klik **+ Tambah Produk**, isi form, upload foto, buka varian untuk mengisi ukuran dan stok, lalu klik **Simpan Produk** | Produk baru muncul di tabel produk, jumlah badge & KPI bertambah, dan muncul toast notifikasi | `[x]` | PASS |
 | **UAT-24** | Edit & Hapus Produk | Klik **Edit** untuk mengubah harga/stok, lalu uji tombol **Hapus** | Perubahan tersimpan di tabel & KPI stok menipis ter-update; produk yang dihapus hilang dari daftar | `[x]` | PASS |
 | **UAT-25** | Pencarian & Filter Produk | Cari nama produk, lalu filter kategori | Tabel terfilter sesuai kriteria | `[x]` | PASS |
 | **UAT-26** | Kelola & Ubah Status Pesanan | Filter status pesanan, ubah dropdown status dari `Diproses` ke `Dikirim` | Warna badge status berubah otomatis dan jumlah pesanan perlu diproses di tab `Ringkasan` ikut berubah | `[x]` | PASS |
@@ -103,7 +103,7 @@
 | **UAT-39** | Tarif Cadangan | Buat API gagal, kosong, atau tidak menjawab | Muncul *"Tarif perkiraan"* dan checkout tetap bisa selesai | `[x]` | PASS |
 | **UAT-41** | Data Bertahan | Ubah data di admin, lalu refresh halaman | Perubahan tetap ada | `[x]` | PASS |
 
-| **UAT-60** | Stok per Size | Buka tab `Stok`, ubah stok satu size, lalu lihat toko | Stok tampil per produk, varian, dan size; yang habis dicoret di toko | `[x]` | PASS |
+| **UAT-60** | Stok per Ukuran | Buka tab `Stok`, ubah stok satu ukuran, lalu lihat toko | Stok tampil per produk, varian, dan ukuran; yang habis dicoret di toko | `[x]` | PASS |
 | **UAT-61** | Voucher Pembeli | Pakai `HUTRI81` saat checkout, lalu coba kode asing | Subtotal terpotong 17% dan tercatat di pesanan; kode asing menampilkan pesan | `[x]` | PASS |
 | **UAT-62** | Voucher Penjual | Buat voucher di tab `Voucher`, lalu nonaktifkan `HUTRI81` saat checkout terbuka | Voucher baru muncul di daftar; potongan `HUTRI81` langsung hilang di checkout | `[x]` | PASS |
 | **UAT-63** | Ongkir per Wilayah | Isi kode pos `12190`, `40111`, `60226`, dan `99111` tanpa API | Tarif perkiraan berbeda untuk tiap wilayah | `[x]` | PASS |

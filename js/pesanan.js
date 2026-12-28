@@ -11,7 +11,7 @@
         Dikirim: "bg-purple-50 text-purple-800 border-purple-200",
         Selesai: "bg-emerald-50 text-emerald-800 border-emerald-200"
     };
-    const badge = status => `<span class="flex-shrink-0 inline-block px-2.5 py-0.5 rounded-full border text-[10px] ${BADGES[status]}">${escapeHtml(status)}</span>`;
+    const badge = status => `<span class="flex-shrink-0 inline-block px-2.5 py-0.5 rounded-full border text-xs ${BADGES[status]}">${escapeHtml(status)}</span>`;
 
     const steps = order => `
         <ol aria-label="Tahapan pesanan" class="space-y-3">
@@ -25,7 +25,7 @@
 
     const items = order => `
         <div class="space-y-2">
-            <p class="text-[10px] uppercase tracking-wider text-vera-muted">Item Pesanan</p>
+            <p class="text-xs text-vera-muted">Item Pesanan</p>
             ${order.items.map(it => `<div class="flex justify-between gap-3"><span class="min-w-0 break-words">${escapeHtml(it.name)} (${escapeHtml(it.color)}, ${escapeHtml(it.size)} &times; ${it.qty})</span><span class="font-medium whitespace-nowrap">${formatRp(it.price * it.qty)}</span></div>`).join("")}
             ${order.voucher ? `<div class="flex justify-between gap-3 text-emerald-700"><span>Voucher ${escapeHtml(order.voucher)}</span><span class="whitespace-nowrap">−${formatRp(order.discount)}</span></div>` : ""}
             <div class="flex justify-between gap-3 text-vera-muted pt-2 border-t border-vera-line"><span>Ongkos Kirim (${escapeHtml(order.courier)}, ${escapeHtml(order.eta)})</span><span class="whitespace-nowrap">${formatRp(order.shipping)}</span></div>

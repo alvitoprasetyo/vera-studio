@@ -2,6 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "css": "npx --yes tailwindcss@3.4.17 -i css/sumber.css -o css/vera.css --minify"
   }
 }

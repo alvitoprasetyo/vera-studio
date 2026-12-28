@@ -24,7 +24,7 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 | Komponen | Teknologi / Library | Sumber |
 | :--- | :--- | :--- |
 | **Struktur** | HTML5 Semantik | Native |
-| **Styling & Layout** | Tailwind CSS v3 | CDN (`https://cdn.tailwindcss.com`) |
+| **Styling & Layout** | Tailwind CSS v3 | File statis `css/vera.css`, dibuat dengan `npm run css` |
 | **Tipografi** | Google Fonts (`Playfair Display` & `Inter`) | Google Fonts CDN |
 | **Ikon** | Inline SVG | Native (tanpa dependensi eksternal) |
 | **Interaktivitas** | Vanilla JavaScript (ES6+, IIFE) | Native |
@@ -38,10 +38,12 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 * `index.html` — Beranda: hero, 8 produk terlaris yang masih ada stoknya, dan tautan ke katalog.
 * `katalog.html` — Semua produk dengan pencarian (`?q=`), filter, dan pengurutan.
 * `js/toko.js` — Perilaku kedua halaman itu, termasuk HTML Quick View, keranjang, checkout, dan halaman sukses.
-* `admin.html` — Admin: ringkasan, produk, stok per size, pesanan, voucher, dan pengaturan.
+* `admin.html` — Admin: ringkasan, produk, stok per ukuran, pesanan, voucher, dan pengaturan.
 * `login.html` — Masuk, daftar, dan lupa password.
 * `pesanan.html` — Pesanan Saya untuk yang sudah masuk, atau form lacak pesanan untuk tamu.
 * `profil.html` — Nama, email, jenis akun, dan alamat akun yang sedang masuk, serta tombol keluar.
+* `privasi.html`: Privasi dan Syarat.
+* `css/sumber.css`, `tailwind.config.js`: sumber gaya. `css/vera.css` adalah hasilnya, jangan diubah langsung.
 * `js/bahasa.js` — Kamus Inggris dan tombol ID | EN untuk semua halaman.
 * `js/config.js` — Alamat proyek Supabase dan kunci publiknya.
 * `js/auth.js` — Pendaftaran, masuk, peran, dan alamat akun.
@@ -58,7 +60,7 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 
 | Tabel | Isi | Yang bisa membaca | Yang bisa mengubah |
 | :--- | :--- | :--- | :--- |
-| `products`, `product_sizes` | Produk, dan stok per varian dan size | Semua | Admin |
+| `products`, `product_sizes` | Produk, dan stok per varian dan ukuran | Semua | Admin |
 | `vouchers` | Kode, persen, minimum belanja, aktif | Semua (yang aktif) | Admin |
 | `settings` | Nama toko, kontak, tarif ongkir cadangan | Semua | Admin |
 | `orders` | Penerima, kurir, resi, status, salinan nama dan harga barang | Pemilik pesanan, admin | Admin: status dan resi saja |
@@ -105,7 +107,7 @@ npm test
 Uji aturan akses: jalankan isi `supabase/tests/access.sql` di SQL Editor Supabase. Semua data ujinya dibatalkan otomatis; hasil yang benar adalah `semua lolos`.
 
 ### B. Mengelola Produk
-Ubah produk di tab **Produk** pada `admin.html`. Klik varian di form produk untuk mengatur size dan stoknya; stok juga bisa diubah cepat di tab **Stok**, dan kode promo di tab **Voucher**. Perubahan langsung tampil di toko untuk semua pengunjung.
+Ubah produk di tab **Produk** pada `admin.html`. Klik varian di form produk untuk mengatur ukuran dan stoknya; stok juga bisa diubah cepat di tab **Stok**, dan kode promo di tab **Voucher**. Perubahan langsung tampil di toko untuk semua pengunjung.
 
 Foto produk dikecilkan ke maksimal 800 px, lalu disimpan di Supabase Storage (`product-photos`). Foto lama tidak ikut terhapus saat diganti.
 
@@ -133,7 +135,7 @@ insert into public.admins select id from auth.users where email = 'EMAIL_ADMIN';
 Untuk mengaktifkan lupa password, pasang SMTP di Supabase, isi **Site URL** dan **Redirect URLs** dengan alamat `login.html`, lalu ubah `VERA_RESET_EMAIL` menjadi `true`.
 
 ### E. Mengubah Warna & Font Brand
-Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `katalog.html`, `admin.html`, `login.html`, `profil.html`, dan `pesanan.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
+Ubah warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) atau font di `tailwind.config.js`, lalu jalankan `npm run css`. Jalankan juga setiap kali kelas Tailwind di HTML atau JS berubah, dan ikutkan `css/vera.css` dalam commit.
 
 ### F. Menambah Terjemahan
 Tulis teks di halaman dalam bahasa Indonesia seperti biasa, lalu tambahkan pasangannya di `WORDS` pada `js/bahasa.js`. Teks yang berisi angka atau nama masuk ke `PATTERNS`. Teks tanpa pasangan tetap tampil dalam bahasa Indonesia, termasuk nama dan deskripsi produk yang baru dibuat atau diubah di admin.
@@ -149,14 +151,13 @@ Yang diterjemahkan hanya tampilan; database tetap menyimpan bahasa Indonesia. Ka
 * **Email tidak diverifikasi:** Orang bisa mendaftar dengan email yang bukan miliknya. Pesanan tidak ikut terbuka, karena kepemilikannya memakai ID akun.
 * **Admin memuat 1.000 pesanan terbaru:** Ringkasan tidak menghitung yang lebih lama.
 * **Paket gratis Supabase bisa dijeda** jika lama tidak dipakai. Aktifkan lagi lewat dashboard.
-* **Simulasi:** Pembayaran, newsletter, serta notifikasi email dan WhatsApp tidak benar-benar dikirim. Resi diketik manual.
+* **Simulasi:** Pembayaran serta notifikasi email dan WhatsApp tidak benar-benar dikirim. Resi diketik manual.
 * **API key hanya di server:** Jangan menaruh `BITESHIP_API_KEY` di file HTML atau file yang di-commit.
 * **Endpoint ongkir publik:** Tidak ada pembatasan jumlah permintaan. Pakai saldo Biteship kecil tanpa isi ulang otomatis.
-* **Koneksi internet diperlukan** untuk Tailwind CDN, Google Fonts, dan gambar Unsplash.
+* **Koneksi internet diperlukan** untuk Supabase, Google Fonts, dan gambar Unsplash.
 
 ## 7. Rencana Pengembangan Lanjutan (Roadmap)
 
 1. **Ongkir dihitung di server**, syarat sebelum pembayaran sungguhan.
 2. **SMTP** untuk lupa password dan notifikasi pesanan.
 3. **Payment gateway** seperti Midtrans atau Xendit.
-4. **Build Tailwind produksi** untuk menggantikan CDN.

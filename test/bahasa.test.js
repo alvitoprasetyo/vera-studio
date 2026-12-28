@@ -7,7 +7,9 @@ import "../js/store.js";
 const { en, t } = globalThis.VeraLang;
 
 test("semua produk contoh punya terjemahan nama dan deskripsi", () => {
-  const seed = readFileSync(new URL("../supabase/migrations/20261228075751_seed.sql", import.meta.url), "utf8");
+  const read = name => readFileSync(new URL(`../supabase/migrations/${name}`, import.meta.url), "utf8");
+  const [, newName, newDescription] = read("20261228090250_rename_joggers.sql").match(/name = '([^']+)', description = '([^']+)'/);
+  const seed = read("20261228075751_seed.sql").replace(/^\(5,'[^']+'(.*)'[^']+'\),$/m, `(5,'${newName}'$1'${newDescription}'),`);
   const products = [...seed.matchAll(/^\(\d+,'([^']+)','(?:Male|Female|Kids)',.*'([^']+)'\),?$/gm)];
   assert.equal(products.length, 50);
   products.forEach(([, name, description]) => {
@@ -18,7 +20,7 @@ test("semua produk contoh punya terjemahan nama dan deskripsi", () => {
 
 test("teks gabungan diterjemahkan per bagian", () => {
   const cases = {
-    "Female · Atasan": "Female · Tops",
+    "Wanita · Atasan": "Female · Tops",
     "1 varian · S–XL": "1 variant · S–XL",
     "1. Pilih Varian": "1. Choose Variant",
     "Hitam, S (habis)": "Black, S (sold out)",
@@ -26,7 +28,10 @@ test("teks gabungan diterjemahkan per bagian", () => {
     "Mantel Wol Merah (Merah, S) ditambahkan ke keranjang": "Red Wool Coat (Red, S) added to your bag",
     "Reguler (1–2 hari kerja)": "Regular (1–2 business days)",
     "diskon 17%, min. Rp 100.000": "17% off, min. Rp 100.000",
-    "Katalog — VÉRA Studio": "Catalog — VÉRA Studio",
+    "Katalog | VÉRA Studio": "Catalog | VÉRA Studio",
+    "3 ukuran, stok 12": "3 sizes, stock 12",
+    "6 menipis (< 5)": "6 low (< 5)",
+    "Hapus voucher HUTRI81? Ini tidak bisa dibatalkan.": "Delete voucher HUTRI81? This cannot be undone.",
     "1,9jt": "1.9M"
   };
   Object.entries(cases).forEach(([id, expected]) => assert.equal(en(id), expected));

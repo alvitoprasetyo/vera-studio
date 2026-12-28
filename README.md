@@ -1,6 +1,6 @@
 # VÉRA Studio
 
-Demo toko fashion dan panel admin yang berbagi satu database: pesanan dari toko langsung muncul di admin, dan pembeli bisa memantau statusnya dari perangkat mana pun. Dibuat dengan HTML, Tailwind CSS (CDN), JavaScript biasa, dan Supabase, tanpa build dan tanpa dependency npm.
+Demo toko fashion dan panel admin yang berbagi satu database: pesanan dari toko langsung muncul di admin, dan pembeli bisa memantau statusnya dari perangkat mana pun. Dibuat dengan HTML, Tailwind CSS, JavaScript biasa, dan Supabase, tanpa dependency npm. CSS-nya sudah jadi di `css/vera.css`; setelah mengubah kelas Tailwind, jalankan `npm run css`.
 
 ![Halaman toko VÉRA Studio](docs/images/toko.png)
 
@@ -10,8 +10,8 @@ Demo toko fashion dan panel admin yang berbagi satu database: pesanan dari toko 
 
 ## Fitur
 
-- **Toko:** top produk di beranda dan 50 produk di halaman katalog dengan pencarian dan filter. Pembeli membuka produk, memilih varian, lalu size, dan lanjut ke keranjang dan checkout.
-- **Admin:** ringkasan penjualan, pengelolaan produk bertingkat (produk, varian, size) dengan upload foto, stok per size, pesanan dengan pencarian dan nomor resi, voucher, serta pengaturan toko.
+- **Toko:** top produk di beranda dan 50 produk di halaman katalog dengan pencarian dan filter. Pembeli membuka produk, memilih varian, lalu ukuran, dan lanjut ke keranjang dan checkout.
+- **Admin:** ringkasan penjualan, pengelolaan produk bertingkat (produk, varian, ukuran) dengan upload foto, stok per ukuran, pesanan dengan pencarian dan nomor resi, voucher, serta pengaturan toko.
 - **Pantau pesanan:** pembeli melihat tahapan, waktu, dan resi di halaman Pesanan Saya, atau melacak tanpa akun dengan nomor pesanan dan WhatsApp.
 - **Data terhubung:** produk, stok, harga, dan pesanan sama di semua perangkat, dan perubahannya tampil tanpa refresh.
 - **Checkout aman dari rebutan stok:** harga, stok, dan voucher diperiksa ulang di database, jadi barang terakhir hanya terjual sekali.

@@ -122,3 +122,8 @@ test("harga dan stok yang berubah bersamaan sama-sama diberitahukan", () => {
   assert.match(notices.join(" "), /disesuaikan dengan stok/);
   assert.match(notices.join(" "), /Harga A berubah/);
 });
+
+test("gender tampil dalam bahasa Indonesia, dan hanya dua status yang perlu diproses", () => {
+  assert.deepEqual(["Male", "Female", "Kids", "Lain"].map(V.genderLabel), ["Pria", "Wanita", "Anak", "Lain"]);
+  assert.deepEqual(V.STATUSES.filter(status => V.needsAction({ status })), ["Menunggu Bayar", "Diproses"]);
+});

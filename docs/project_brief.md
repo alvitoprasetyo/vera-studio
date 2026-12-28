@@ -72,7 +72,7 @@ Karena klien belum memiliki *brand guideline* resmi, arah visual berikut digunak
 
 7. **Tampilan Konfirmasi Pesanan (*Order Success*):** Menampilkan nomor pesanan, estimasi tiba, ringkasan penerima, metode pembayaran, serta daftar item beserta ukurannya.
 
-8. **Newsletter & Footer:** Form pendaftaran email dengan notifikasi toast interaktif.
+8. **Footer:** Tautan ke katalog, pelacakan pesanan, serta halaman Privasi dan Syarat.
 
 ### B. Dashboard Admin Terpisah
 

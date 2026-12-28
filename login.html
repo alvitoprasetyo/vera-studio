@@ -3,41 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — VÉRA Studio</title>
+    <title>Masuk | VÉRA Studio</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Playfair Display & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
-                    colors: {
-                        vera: {
-                            bg: '#faf9f7',
-                            ink: '#1a1a1a',
-                            muted: '#6e6a63',
-                            line: '#e6e2dc',
-                            stone: '#f2efe9'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="css/vera.css">
 </head>
 <body class="font-sans antialiased bg-vera-bg text-vera-ink min-h-screen flex items-center justify-center px-4 pt-10 pb-24">
 
     <main class="w-full max-w-sm">
         <p class="font-serif text-2xl tracking-[0.18em] uppercase font-medium text-center">
-            VÉRA <span class="font-sans text-[10px] tracking-[0.35em] font-light ml-1">Studio</span>
+            VÉRA <span class="font-sans text-xs tracking-[0.35em] font-light ml-1">Studio</span>
         </p>
         <div data-lang-switch class="mt-4 flex justify-center"></div>
         <p id="notice" role="status" class="mt-6 text-center text-xs text-emerald-700"></p>
@@ -49,20 +27,20 @@
             </div>
             <dl class="bg-vera-stone border border-vera-line rounded-sm px-4 py-3 text-xs grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
                 <dt class="text-vera-muted">Admin</dt><dd class="select-all break-all">admin@verastudio.id</dd>
-                <dt class="text-vera-muted">Buyer</dt><dd class="select-all break-all">buyer@verastudio.id</dd>
+                <dt class="text-vera-muted">Pembeli</dt><dd class="select-all break-all">buyer@verastudio.id</dd>
                 <dt class="text-vera-muted">Password</dt><dd><span class="select-all">12345678</span> <span class="text-vera-muted">(keduanya)</span></dd>
             </dl>
             <div>
                 <label for="login-email" class="block text-xs text-vera-muted mb-1.5">Email</label>
-                <input id="login-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <input id="login-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
             </div>
             <div>
                 <label for="login-password" class="block text-xs text-vera-muted mb-1.5">Password</label>
-                <input id="login-password" name="password" type="password" autocomplete="current-password" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
             </div>
             <p id="forgot-link" hidden class="text-right text-xs"><button type="button" data-view="forgot" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Lupa password?</button></p>
             <p data-error role="alert" class="text-xs text-red-700"></p>
-            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Masuk</button>
+            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Masuk</button>
             <p class="text-center text-xs text-vera-muted">Belum punya akun? <button type="button" data-view="register" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Daftar</button></p>
         </form>
 
@@ -73,19 +51,20 @@
             </div>
             <div>
                 <label for="register-name" class="block text-xs text-vera-muted mb-1.5">Nama</label>
-                <input id="register-name" name="name" type="text" autocomplete="name" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <input id="register-name" name="name" type="text" autocomplete="name" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
             </div>
             <div>
                 <label for="register-email" class="block text-xs text-vera-muted mb-1.5">Email</label>
-                <input id="register-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <input id="register-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
             </div>
             <div>
                 <label for="register-password" class="block text-xs text-vera-muted mb-1.5">Password</label>
-                <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="register-password-hint" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="register-password-hint" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                 <p id="register-password-hint" class="mt-1.5 text-xs text-vera-muted">Minimal 8 karakter. Jangan pakai password yang kamu gunakan di tempat lain.</p>
             </div>
             <p data-error role="alert" class="text-xs text-red-700"></p>
-            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Daftar</button>
+            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Daftar</button>
+            <p class="text-center text-xs text-vera-muted">Data apa yang disimpan? Baca <a href="privasi.html" class="text-vera-ink underline underline-offset-4 hover:opacity-70">Privasi dan Syarat</a></p>
             <p class="text-center text-xs text-vera-muted">Sudah punya akun? <button type="button" data-view="login" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Masuk</button></p>
         </form>
 
@@ -96,10 +75,10 @@
             </div>
             <div>
                 <label for="forgot-email" class="block text-xs text-vera-muted mb-1.5">Email terdaftar</label>
-                <input id="forgot-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <input id="forgot-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
             </div>
             <p data-error role="alert" class="text-xs text-red-700"></p>
-            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Kirim link reset</button>
+            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Kirim link reset</button>
             <p class="text-center text-xs text-vera-muted"><button type="button" data-view="login" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Kembali ke Masuk</button></p>
         </form>
 
@@ -110,11 +89,11 @@
             </div>
             <div>
                 <label for="reset-password" class="block text-xs text-vera-muted mb-1.5">Password baru</label>
-                <input id="reset-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="reset-password-hint" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <input id="reset-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="reset-password-hint" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-3 text-sm focus:outline-none focus:border-vera-ink">
                 <p id="reset-password-hint" class="mt-1.5 text-xs text-vera-muted">Minimal 8 karakter.</p>
             </div>
             <p data-error role="alert" class="text-xs text-red-700"></p>
-            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Simpan password baru</button>
+            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.12em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Simpan password baru</button>
         </form>
     </main>
 
@@ -133,7 +112,7 @@
                     form.querySelector("[data-error]").textContent = "";
                 });
                 $("notice").textContent = notice;
-                document.title = $(id).querySelector("h1").textContent + " — VÉRA Studio";
+                document.title = $(id).querySelector("h1").textContent + " | VÉRA Studio";
                 $(id).querySelector("input").focus();
             }
 
