@@ -55,7 +55,7 @@
 
     <!-- ==================== DEMO BAR ==================== -->
     <div class="bg-vera-ink text-white text-[11px] text-center px-4 py-2">
-        Demo portfolio, tidak ada transaksi sungguhan.
+        Demo portfolio.
         <a href="admin.html" target="_blank" class="underline underline-offset-2 ml-1 hover:opacity-80 whitespace-nowrap">Buka admin</a>
     </div>
 
@@ -144,17 +144,26 @@
                 <p class="text-[11px] uppercase tracking-[0.3em] text-vera-muted mb-2">Kurasi Pilihan</p>
                 <h2 class="font-serif text-3xl sm:text-4xl font-normal">Katalog Terbaru</h2>
             </div>
-            <p id="product-count" class="text-xs uppercase tracking-[0.2em] text-vera-muted">Menampilkan 8 produk</p>
+            <p id="product-count" class="text-xs uppercase tracking-[0.2em] text-vera-muted">Menampilkan 50 produk</p>
         </div>
 
         <!-- Filter Pills & Sort Dropdown -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 mb-10 border-b border-vera-line">
-            <div class="flex flex-wrap gap-2" id="category-filters">
-                <button data-category="Semua" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full bg-vera-ink text-white transition">Semua</button>
-                <button data-category="Outer" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Outer</button>
-                <button data-category="Atasan" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Atasan</button>
-                <button data-category="Bawahan" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Bawahan</button>
-                <button data-category="Aksesori" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Aksesori</button>
+            <div class="space-y-3">
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Filter gender">
+                    <button data-filter="gender" data-value="Semua" aria-pressed="true" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full bg-vera-ink text-white transition">Semua</button>
+                    <button data-filter="gender" data-value="Male" aria-pressed="false" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Male</button>
+                    <button data-filter="gender" data-value="Female" aria-pressed="false" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Female</button>
+                    <button data-filter="gender" data-value="Kids" aria-pressed="false" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Kids</button>
+                </div>
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Filter kategori">
+                    <button data-filter="category" data-value="Semua" aria-pressed="true" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full bg-vera-ink text-white transition">Semua</button>
+                    <button data-filter="category" data-value="Outer" aria-pressed="false" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Outer</button>
+                    <button data-filter="category" data-value="Atasan" aria-pressed="false" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Atasan</button>
+                    <button data-filter="category" data-value="Bawahan" aria-pressed="false" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Bawahan</button>
+                    <button data-filter="category" data-value="Dress" aria-pressed="false" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Dress</button>
+                    <button data-filter="category" data-value="Aksesori" aria-pressed="false" class="filter-btn px-5 py-2 text-xs uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink hover:text-vera-ink transition">Aksesori</button>
+                </div>
             </div>
 
             <div class="relative w-full md:w-56">
@@ -251,9 +260,14 @@
                     <p id="qv-price" class="text-lg font-medium mb-4"></p>
                     <p id="qv-desc" class="text-sm text-vera-muted font-light leading-relaxed mb-6"></p>
 
+                    <div class="mb-5">
+                        <p class="text-[11px] uppercase tracking-[0.2em] font-medium mb-2.5">Pilih Warna: <span id="qv-selected-color-label" class="text-vera-muted"></span></p>
+                        <div id="qv-colors" class="flex flex-wrap gap-2"></div>
+                    </div>
                     <div class="mb-6">
                         <p class="text-[11px] uppercase tracking-[0.2em] font-medium mb-2.5">Pilih Ukuran: <span id="qv-selected-size-label" class="text-vera-muted">M</span></p>
                         <div id="qv-sizes" class="flex flex-wrap gap-2"></div>
+                        <p id="qv-stock" class="mt-3 text-[11px] text-vera-muted"></p>
                     </div>
                 </div>
                 <button id="qv-add-btn" class="w-full py-3.5 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
@@ -375,14 +389,28 @@
                 </div>
 
                 <!-- Right Column: Order Summary (Stays fixed/sticky on desktop) -->
-                <div class="md:col-span-5 p-6 sm:p-8 bg-[#faf9f7] flex flex-col md:h-[calc(90vh-73px)] md:overflow-hidden">
+                <div class="md:col-span-5 p-6 sm:p-8 bg-[#faf9f7] flex flex-col md:h-[calc(90vh-73px)] md:overflow-y-auto">
                     <h4 class="flex-shrink-0 text-xs uppercase tracking-[0.22em] font-semibold mb-4">Ringkasan Pesanan</h4>
-                    <div id="checkout-items-summary" class="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1 mb-4"></div>
+                    <div id="checkout-items-summary" class="flex-1 min-h-0 md:min-h-[5rem] overflow-y-auto space-y-4 pr-1 mb-4"></div>
+
+                    <div class="flex-shrink-0 border-t border-vera-line py-4">
+                        <label for="co-voucher" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Kode Voucher</label>
+                        <div class="flex gap-2">
+                            <input id="co-voucher" type="text" autocomplete="off" maxlength="20" placeholder="Masukkan kode" class="flex-1 min-w-0 bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm uppercase placeholder:normal-case focus:outline-none focus:border-vera-ink">
+                            <button type="button" id="co-voucher-btn" class="px-5 py-2.5 border border-vera-ink rounded-sm text-xs uppercase tracking-[0.15em] hover:bg-vera-ink hover:text-white transition">Pakai</button>
+                        </div>
+                        <p id="co-voucher-status" role="status" class="mt-2 text-[11px] empty:hidden"></p>
+                        <div id="co-voucher-list" class="mt-2 flex flex-wrap gap-2 empty:hidden"></div>
+                    </div>
 
                     <div class="flex-shrink-0 border-t border-vera-line pt-4 space-y-2.5 text-sm">
                         <div class="flex justify-between text-vera-muted">
                             <span>Subtotal</span>
                             <span id="co-subtotal">Rp 0</span>
+                        </div>
+                        <div id="co-discount-row" class="hidden flex justify-between text-emerald-700">
+                            <span id="co-discount-label"></span>
+                            <span id="co-discount"></span>
                         </div>
                         <div class="flex justify-between text-vera-muted">
                             <span>Ongkos Kirim</span>
@@ -433,6 +461,14 @@
                         <p class="text-[10px] uppercase tracking-[0.2em] text-vera-muted mb-2">Item Pesanan</p>
                         <div id="success-items-list" class="space-y-1.5"></div>
                     </div>
+                    <div id="success-discount-row" class="flex justify-between text-emerald-700">
+                        <span id="success-discount-label"></span>
+                        <span id="success-discount" class="font-medium"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-vera-muted">Ongkos Kirim</span>
+                        <span id="success-shipping" class="font-medium"></span>
+                    </div>
                     <div class="flex justify-between pt-3 border-t border-vera-line text-sm">
                         <span class="font-semibold">Total Pembayaran</span>
                         <span id="success-total" class="font-serif font-semibold">Rp 0</span>
@@ -461,16 +497,16 @@
     <script src="js/auth.js"></script>
     <script>
         (function () {
-            const { KEY, createStore, browserStorage, formatRp, escapeHtml, sizeLabel, orderTotal, reconcileCart } = VeraStore;
+            const { KEY, createStore, browserStorage, formatRp, escapeHtml, sizeLabel, colorsOf, sizesOf, totalStock, findVariant, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart } = VeraStore;
             const store = createStore(browserStorage());
             const $ = id => document.getElementById(id);
             const IMG_FALLBACK = `onerror="this.onerror=null;this.src='https://placehold.co/600x800/e6e2dc/1a1a1a?text=VERA'"`;
 
             let state = store.getState();
-            let activeCategory = "Semua";
+            const filters = { gender: "Semua", category: "Semua" };
             let searchQuery = "";
             let sortOrder = "newest";
-            const CART_KEY = "vera-cart";
+            const CART_KEY = "vera-cart-v2";
             let cart = readCart();
             let currentQVId = null;
             let shippingOptions = [];
@@ -480,7 +516,8 @@
             let shippingKey = null;
             let shippingRequest = null;
             let usingFallback = false;
-            const selectedSizes = {};
+            let voucherCode = null;
+            const selection = {};
 
             // Per tab, supaya isi tas tetap ada setelah membuka profil atau login.
             function readCart() {
@@ -504,9 +541,40 @@
                 return state.products.find(p => p.id === id);
             }
 
-            function sizeOf(product) {
-                if (product.sizes.includes(selectedSizes[product.id])) return selectedSizes[product.id];
-                return product.sizes.includes("M") ? "M" : product.sizes[0];
+            // Varian yang sedang dipilih di kartu dan Quick View. Pilihan yang habis diganti ke yang masih ada.
+            function selectedVariant(product) {
+                const { color, size } = selection[product.id] || {};
+                const { variants } = product;
+                const available = variants.filter(v => v.stock > 0);
+                const pool = available.length ? available : variants;
+                return pool.find(v => v.color === color && v.size === size)
+                    || pool.find(v => v.color === color && v.size === "M")
+                    || pool.find(v => v.color === color)
+                    || pool.find(v => v.size === size)
+                    || pool.find(v => v.size === "M")
+                    || pool[0];
+            }
+
+            function pills(attribute, values, selected, isAvailable, sizeClass, extra = "") {
+                return values.map(value => `
+                    <button type="button" ${attribute}="${escapeHtml(value)}" ${extra} aria-pressed="${value === selected}" ${isAvailable(value) ? "" : 'disabled title="Stok habis"'} class="${sizeClass} font-medium rounded-sm border transition ${
+                        value === selected ? "bg-vera-ink text-white border-vera-ink" : "bg-white text-vera-muted border-vera-line hover:border-vera-ink hover:text-vera-ink"
+                    } disabled:line-through disabled:opacity-40 disabled:pointer-events-none">${escapeHtml(value)}</button>
+                `).join("");
+            }
+
+            // Warna dan ukuran yang stoknya habis tetap terlihat, tetapi dicoret dan tidak bisa dipilih.
+            function variantPills(p, prefix, sizeClass, extra) {
+                const v = selectedVariant(p);
+                return {
+                    colors: pills(`data-${prefix}-color`, colorsOf(p), v.color, color => p.variants.some(it => it.color === color && it.stock > 0), sizeClass, extra),
+                    sizes: pills(`data-${prefix}-size`, sizesOf(p), v.size, size => findVariant(p, v.color, size)?.stock > 0, sizeClass, extra)
+                };
+            }
+
+            function selectVariant(id, change) {
+                const { color, size } = selectedVariant(findProduct(id));
+                selection[id] = { color, size, ...change };
             }
 
             let toastTimer = null;
@@ -543,8 +611,9 @@
             function renderProducts() {
                 const query = searchQuery.trim().toLowerCase();
                 const list = state.products.filter(p =>
-                    (activeCategory === "Semua" || p.category === activeCategory) &&
-                    (p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)));
+                    (filters.gender === "Semua" || p.gender === filters.gender) &&
+                    (filters.category === "Semua" || p.category === filters.category) &&
+                    [p.name, p.category, p.gender].some(text => text.toLowerCase().includes(query)));
 
                 if (sortOrder === "price-asc") list.sort((a, b) => a.price - b.price);
                 if (sortOrder === "price-desc") list.sort((a, b) => b.price - a.price);
@@ -554,33 +623,29 @@
 
                 VeraDialog.keepFocus(() => {
                     $("product-grid").innerHTML = list.map(p => {
-                        const currentSize = sizeOf(p);
-                        const soldOut = p.stock <= 0;
-                        const sizePills = p.sizes.map(s => `
-                            <button type="button" data-card-size="${escapeHtml(s)}" data-pid="${p.id}" aria-pressed="${currentSize === s}" class="px-2.5 py-1 text-[10px] font-medium rounded-sm border transition ${
-                                currentSize === s
-                                    ? "bg-vera-ink text-white border-vera-ink"
-                                    : "bg-white text-vera-muted border-vera-line hover:border-vera-ink hover:text-vera-ink"
-                            }">${escapeHtml(s)}</button>
-                        `).join("");
+                        const v = selectedVariant(p);
+                        const soldOut = totalStock(p) <= 0;
+                        const { colors, sizes } = variantPills(p, "card", "px-2.5 py-1 text-[10px]", `data-pid="${p.id}"`);
 
                         return `
                         <article class="product-card flex flex-col min-w-0">
                             <div class="relative aspect-[3/4] bg-vera-stone overflow-hidden rounded-sm mb-4 cursor-pointer" data-qv="${p.id}">
-                                <img src="${escapeHtml(p.image)}" ${IMG_FALLBACK} alt="${escapeHtml(p.name)}" class="product-img w-full h-full object-cover ${soldOut ? "opacity-60" : ""}">
-                                <span class="absolute top-3 left-3 bg-white/90 text-vera-ink text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-sm">${soldOut ? "Stok habis" : escapeHtml(sizeLabel(p.sizes))}</span>
+                                <img src="${escapeHtml(p.image)}" ${IMG_FALLBACK} loading="lazy" alt="${escapeHtml(p.name)}" class="product-img w-full h-full object-cover ${soldOut ? "opacity-60" : ""}">
+                                <span class="absolute top-3 left-3 bg-white/90 text-vera-ink text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-sm">${soldOut ? "Stok habis" : escapeHtml(sizeLabel(sizesOf(p)))}</span>
                                 <div class="absolute inset-x-3 bottom-3 opacity-0 hover:opacity-100 transition-opacity flex justify-center">
                                     <span class="bg-white/95 text-vera-ink text-[10px] uppercase tracking-[0.2em] px-4 py-2 rounded-full shadow">Quick View</span>
                                 </div>
                             </div>
-                            <p class="text-[10px] uppercase tracking-[0.2em] text-vera-muted mb-1">${escapeHtml(p.category)}</p>
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-vera-muted mb-1">${escapeHtml(p.gender)} &middot; ${escapeHtml(p.category)}</p>
                             <h3 class="font-serif text-base mb-1 cursor-pointer hover:underline break-words" data-qv="${p.id}">${escapeHtml(p.name)}</h3>
                             <p class="text-sm font-medium mb-3">${formatRp(p.price)}</p>
                             <div class="mb-3">
-                                <p class="text-[10px] uppercase tracking-[0.15em] text-vera-muted mb-1.5">Ukuran: <span class="text-vera-ink font-medium">${escapeHtml(currentSize)}</span></p>
-                                <div class="flex flex-wrap gap-1.5">
-                                    ${sizePills}
-                                </div>
+                                <p class="text-[10px] uppercase tracking-[0.15em] text-vera-muted mb-1.5">Warna: <span class="text-vera-ink font-medium">${escapeHtml(v.color)}</span></p>
+                                <div class="flex flex-wrap gap-1.5">${colors}</div>
+                            </div>
+                            <div class="mb-3">
+                                <p class="text-[10px] uppercase tracking-[0.15em] text-vera-muted mb-1.5">Ukuran: <span class="text-vera-ink font-medium">${escapeHtml(v.size)}</span></p>
+                                <div class="flex flex-wrap gap-1.5">${sizes}</div>
                             </div>
                             <div class="mt-auto grid grid-cols-2 gap-2">
                                 <button data-qv="${p.id}" class="py-2.5 border border-vera-line text-[10px] uppercase tracking-[0.15em] hover:border-vera-ink transition rounded-sm">Quick View</button>
@@ -594,9 +659,10 @@
 
             // Event Delegation for Product Grid
             $("product-grid").addEventListener("click", (e) => {
-                const sizeBtn = e.target.closest("[data-card-size]");
-                if (sizeBtn) {
-                    selectedSizes[sizeBtn.dataset.pid] = sizeBtn.dataset.cardSize;
+                const pill = e.target.closest("[data-pid]");
+                if (pill) {
+                    const { pid, cardColor, cardSize } = pill.dataset;
+                    selectVariant(Number(pid), cardColor ? { color: cardColor } : { size: cardSize });
                     renderProducts();
                     return;
                 }
@@ -609,18 +675,19 @@
                 if (addBtn) addToCart(Number(addBtn.dataset.add));
             });
 
-            // Category Filters
-            document.querySelectorAll(".filter-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    document.querySelectorAll(".filter-btn").forEach(b => {
-                        b.classList.remove("bg-vera-ink", "text-white");
-                        b.classList.add("border", "border-vera-line", "text-vera-muted");
-                    });
-                    btn.classList.add("bg-vera-ink", "text-white");
-                    btn.classList.remove("border", "border-vera-line", "text-vera-muted");
-                    activeCategory = btn.dataset.category;
-                    renderProducts();
+            // Filter gender dan kategori
+            function setFilter(group, value) {
+                filters[group] = value;
+                document.querySelectorAll(`[data-filter="${group}"]`).forEach(btn => {
+                    const active = btn.dataset.value === value;
+                    btn.setAttribute("aria-pressed", active);
+                    ["bg-vera-ink", "text-white"].forEach(c => btn.classList.toggle(c, active));
+                    ["border", "border-vera-line", "text-vera-muted", "hover:border-vera-ink", "hover:text-vera-ink"].forEach(c => btn.classList.toggle(c, !active));
                 });
+                renderProducts();
+            }
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", () => setFilter(btn.dataset.filter, btn.dataset.value));
             });
 
             // Sort & Search
@@ -647,7 +714,8 @@
             $("reset-filters-btn").addEventListener("click", () => {
                 searchQuery = "";
                 $("search-input").value = "";
-                document.querySelector('.filter-btn[data-category="Semua"]').click();
+                setFilter("gender", "Semua");
+                setFilter("category", "Semua");
             });
 
             // Quick View Modal
@@ -669,27 +737,29 @@
                     img.src = p.image;
                 }
                 img.alt = p.name;
-                $("qv-category").textContent = p.category;
+                $("qv-category").textContent = `${p.gender} · ${p.category}`;
                 $("qv-title").textContent = p.name;
                 $("qv-price").textContent = formatRp(p.price);
                 $("qv-desc").textContent = p.desc;
-                $("qv-add-btn").disabled = p.stock <= 0;
-                $("qv-add-btn").textContent = p.stock <= 0 ? "Stok habis" : "Tambah ke Keranjang";
-                const selected = sizeOf(p);
-                $("qv-selected-size-label").textContent = selected;
+                const v = selectedVariant(p);
+                const soldOut = totalStock(p) <= 0;
+                $("qv-add-btn").disabled = soldOut;
+                $("qv-add-btn").textContent = soldOut ? "Stok habis" : "Tambah ke Keranjang";
+                $("qv-selected-color-label").textContent = v.color;
+                $("qv-selected-size-label").textContent = v.size;
+                $("qv-stock").textContent = soldOut ? "Semua warna dan ukuran sedang habis." : `Stok ${v.color}, ${v.size}: ${v.stock}`;
                 VeraDialog.keepFocus(() => {
-                    $("qv-sizes").innerHTML = p.sizes.map(s => `
-                        <button type="button" data-size="${escapeHtml(s)}" aria-pressed="${selected === s}" class="min-w-[2.75rem] px-3 h-10 text-xs font-medium rounded-sm border transition ${
-                            selected === s ? "bg-vera-ink text-white border-vera-ink" : "border-vera-line hover:border-vera-ink"
-                        }">${escapeHtml(s)}</button>
-                    `).join("");
+                    const { colors, sizes } = variantPills(p, "qv", "min-w-[2.75rem] px-3 h-10 text-xs");
+                    $("qv-colors").innerHTML = colors;
+                    $("qv-sizes").innerHTML = sizes;
                 });
             }
 
-            $("qv-sizes").addEventListener("click", (e) => {
-                const btn = e.target.closest("[data-size]");
-                if (!btn) return;
-                selectedSizes[currentQVId] = btn.dataset.size;
+            qvModal.addEventListener("click", (e) => {
+                const pill = e.target.closest("[data-qv-color], [data-qv-size]");
+                if (!pill) return;
+                const { qvColor, qvSize } = pill.dataset;
+                selectVariant(currentQVId, qvColor ? { color: qvColor } : { size: qvSize });
                 renderQuickView();
                 renderProducts();
             });
@@ -707,29 +777,29 @@
             $("qv-backdrop").addEventListener("click", closeQuickView);
 
             // Cart Functions
-            function hasStockFor(product) {
-                const inCart = cart.reduce((sum, item) => sum + (item.id === product.id ? item.qty : 0), 0);
-                if (inCart < product.stock) return true;
-                showToast(`Stok tersisa ${product.stock}`);
+            function hasStockFor(product, { color, size }) {
+                const line = cart.find(item => item.id === product.id && item.color === color && item.size === size);
+                const { stock } = findVariant(product, color, size);
+                if ((line ? line.qty : 0) < stock) return true;
+                showToast(`Stok ${color}, ${size} tersisa ${stock}`);
                 return false;
             }
 
             function addToCart(productId) {
                 const p = findProduct(productId);
-                if (!p || !hasStockFor(p)) return false;
-                const size = sizeOf(p);
-                const existing = cart.find(item => item.id === p.id && item.size === size);
+                if (!p) return false;
+                const { color, size } = selectedVariant(p);
+                if (!hasStockFor(p, { color, size })) return false;
+                const existing = cart.find(item => item.id === p.id && item.color === color && item.size === size);
                 if (existing) existing.qty += 1;
-                else cart.push({ id: p.id, name: p.name, price: p.price, image: p.image, size, qty: 1 });
+                else cart.push({ id: p.id, name: p.name, price: p.price, image: p.image, color, size, qty: 1 });
                 setNotices([]);
                 updateCartUI();
-                showToast(`${p.name} (${size}) ditambahkan ke keranjang`);
+                showToast(`${p.name} (${color}, ${size}) ditambahkan ke keranjang`);
                 return true;
             }
 
-            function getSubtotal() {
-                return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-            }
+            const getSubtotal = () => subtotalOf(cart);
 
             function updateCartUI() {
                 saveCart();
@@ -747,7 +817,10 @@
                 VeraDialog.keepFocus(() => {
                     list.innerHTML = cart.map((item, idx) => {
                         const name = escapeHtml(item.name);
-                        const sizeOptions = findProduct(item.id).sizes.map(s => `<option value="${escapeHtml(s)}" ${s === item.size ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+                        const variantOptions = findProduct(item.id).variants.map((v, i) => {
+                            const current = v.color === item.color && v.size === item.size;
+                            return `<option value="${i}" ${current ? "selected" : ""} ${v.stock > 0 || current ? "" : "disabled"}>${escapeHtml(v.color)}, ${escapeHtml(v.size)}${v.stock > 0 ? "" : " (habis)"}</option>`;
+                        }).join("");
                         return `
                         <div class="flex gap-4 pb-5 border-b border-vera-line">
                             <img src="${escapeHtml(item.image)}" ${IMG_FALLBACK} alt="" class="w-16 h-20 object-cover rounded-sm bg-vera-stone flex-shrink-0">
@@ -757,9 +830,9 @@
                                     <button data-remove="${idx}" aria-label="Hapus ${name}" class="text-xs text-vera-muted hover:text-red-600">Hapus</button>
                                 </div>
                                 <div class="flex items-center gap-2 mt-1">
-                                    <span class="text-[11px] text-vera-muted">Ukuran:</span>
-                                    <select data-cart-size="${idx}" aria-label="Ukuran ${name}" class="text-[11px] font-medium border border-vera-line rounded-sm px-1.5 py-0.5 bg-white focus:outline-none focus:border-vera-ink cursor-pointer">
-                                        ${sizeOptions}
+                                    <span class="text-[11px] text-vera-muted">Varian:</span>
+                                    <select data-cart-variant="${idx}" aria-label="Warna dan ukuran ${name}" class="min-w-0 text-[11px] font-medium border border-vera-line rounded-sm px-1.5 py-0.5 bg-white focus:outline-none focus:border-vera-ink cursor-pointer">
+                                        ${variantOptions}
                                     </select>
                                 </div>
                                 <div class="flex items-center justify-between mt-3">
@@ -778,21 +851,24 @@
             }
 
             $("cart-items-list").addEventListener("change", (e) => {
-                const sizeSelect = e.target.closest("[data-cart-size]");
-                if (!sizeSelect) return;
-                const idx = Number(sizeSelect.dataset.cartSize);
-                const newSize = sizeSelect.value;
+                const select = e.target.closest("[data-cart-variant]");
+                if (!select) return;
+                const idx = Number(select.dataset.cartVariant);
                 const currentItem = cart[idx];
-                const duplicate = cart.find((it, i) => i !== idx && it.id === currentItem.id && it.size === newSize);
+                const { color, size } = findProduct(currentItem.id).variants[select.value];
+                const duplicate = cart.find((it, i) => i !== idx && it.id === currentItem.id && it.color === color && it.size === size);
                 if (duplicate) {
                     duplicate.qty += currentItem.qty;
                     cart.splice(idx, 1);
                 } else {
-                    currentItem.size = newSize;
+                    Object.assign(currentItem, { color, size });
                 }
-                setNotices([]);
+                // Stok varian baru bisa lebih sedikit dari jumlah yang sudah dipilih.
+                const checked = reconcileCart(cart, state.products);
+                cart = checked.cart;
+                setNotices(checked.notices);
                 updateCartUI();
-                showToast(`Ukuran diubah ke ${newSize}`);
+                showToast(`Varian diubah ke ${color}, ${size}`);
             });
 
             $("cart-items-list").addEventListener("click", (e) => {
@@ -801,7 +877,7 @@
                 const rem = e.target.closest("[data-remove]");
                 if (inc) {
                     const item = cart[Number(inc.dataset.inc)];
-                    if (hasStockFor(findProduct(item.id))) item.qty += 1;
+                    if (hasStockFor(findProduct(item.id), item)) item.qty += 1;
                 } else if (dec) {
                     const i = Number(dec.dataset.dec);
                     cart[i].qty -= 1;
@@ -840,14 +916,8 @@
                 return !checkoutModal.classList.contains("hidden") && !checkoutForm.classList.contains("hidden");
             }
 
-            function fallbackOptions() {
-                const { reguler, ekspres, instan } = state.settings.rates;
-                return [
-                    { courier: "Reguler", eta: "3–5 hari kerja", price: reguler },
-                    { courier: "Ekspres", eta: "1–2 hari kerja", price: ekspres },
-                    { courier: "Instan", eta: "Tiba hari ini", price: instan }
-                ];
-            }
+            const cartWeight = () => cart.reduce((sum, item) => sum + findProduct(item.id).weight * item.qty, 0);
+            const fallbackOptions = () => estimateShipping(state.settings.rates, $("co-postal").value.trim(), cartWeight());
 
             function renderShipping(options, message) {
                 shippingOptions = options;
@@ -872,7 +942,8 @@
 
             function showFallback() {
                 usingFallback = true;
-                renderShipping(fallbackOptions(), "Tarif perkiraan");
+                const options = fallbackOptions();
+                renderShipping(options, options.length ? "Tarif perkiraan berdasarkan wilayah dan berat" : "Kode pos tidak dikenal. Periksa lagi kode pos Anda.");
             }
 
             // shippingKey menandai permintaan terbaru; jawaban untuk key lain diabaikan.
@@ -880,7 +951,7 @@
                 const postalCode = $("co-postal").value.trim();
                 const key = /^\d{5}$/.test(postalCode) ? JSON.stringify({
                     destination_postal_code: postalCode,
-                    weight: cart.reduce((sum, item) => sum + findProduct(item.id).weight * item.qty, 0),
+                    weight: cartWeight(),
                     value: getSubtotal()
                 }) : null;
 
@@ -921,12 +992,59 @@
                 updateCheckoutSummary();
             });
 
+            // Voucher diperiksa ulang tiap render karena isi keranjang dan aturan admin bisa berubah.
+            function currentVoucher() {
+                return voucherCode ? checkVoucher(state.vouchers, voucherCode, getSubtotal()) : null;
+            }
+
+            function renderVoucher(voucher) {
+                const active = Boolean(voucher && voucher.ok);
+                $("co-voucher-status").textContent = !voucher ? "" : active ? `Voucher ${voucher.code} dipakai, hemat ${formatRp(voucher.discount)}.` : voucher.error;
+                $("co-voucher-status").classList.toggle("text-emerald-700", active);
+                $("co-voucher-status").classList.toggle("text-red-700", !active);
+                $("co-voucher-btn").textContent = active ? "Hapus" : "Pakai";
+                $("co-voucher").readOnly = active;
+                $("co-discount-row").classList.toggle("hidden", !active);
+                $("co-discount-label").textContent = active ? `Voucher ${voucher.code} (${voucher.percent}%)` : "";
+                $("co-discount").textContent = active ? `−${formatRp(voucher.discount)}` : "";
+                VeraDialog.keepFocus(() => {
+                    $("co-voucher-list").innerHTML = active ? "" : state.vouchers.filter(v => v.active).map(v => `
+                        <button type="button" data-voucher="${escapeHtml(v.code)}" class="px-3 py-1.5 border border-dashed border-vera-muted rounded-sm text-[11px] hover:border-vera-ink transition"><b>${escapeHtml(v.code)}</b> diskon ${v.percent}%${v.minSpend ? `, min. ${formatRp(v.minSpend)}` : ""}</button>
+                    `).join("");
+                });
+            }
+
+            function applyVoucher(code) {
+                voucherCode = code.trim() || null;
+                $("co-voucher").value = code.trim().toUpperCase();
+                setNotices([]);
+                updateCheckoutSummary();
+            }
+            $("co-voucher-btn").addEventListener("click", () => {
+                applyVoucher(currentVoucher()?.ok ? "" : $("co-voucher").value);
+            });
+            $("co-voucher").addEventListener("keydown", (e) => {
+                if (e.key !== "Enter") return;
+                // Tanpa ini Enter langsung mengirim pesanan.
+                e.preventDefault();
+                applyVoucher(e.target.value);
+            });
+            $("co-voucher-list").addEventListener("click", (e) => {
+                const btn = e.target.closest("[data-voucher]");
+                if (!btn) return;
+                applyVoucher(btn.dataset.voucher);
+                $("co-voucher-btn").focus();
+            });
+
             function updateCheckoutSummary() {
                 const subtotal = getSubtotal();
+                const voucher = currentVoucher();
+                renderVoucher(voucher);
+                const discount = voucher && voucher.ok ? voucher.discount : 0;
                 const option = shippingOptions[selectedShipping];
                 $("co-subtotal").textContent = formatRp(subtotal);
                 $("co-shipping").textContent = option ? formatRp(option.price) : "–";
-                $("co-total").textContent = formatRp(subtotal + (option ? option.price : 0));
+                $("co-total").textContent = formatRp(subtotal - discount + (option ? option.price : 0));
                 $("checkout-submit-btn").disabled = !option;
 
                 $("checkout-items-summary").innerHTML = cart.map(item => `
@@ -934,7 +1052,7 @@
                         <img src="${escapeHtml(item.image)}" ${IMG_FALLBACK} alt="" class="w-12 h-16 object-cover rounded-sm bg-vera-stone">
                         <div class="flex-1 min-w-0">
                             <p class="font-serif text-xs truncate">${escapeHtml(item.name)}</p>
-                            <p class="text-[11px] text-vera-muted">Ukuran: <span class="text-vera-ink font-medium">${escapeHtml(item.size)}</span> &middot; Qty: ${item.qty}</p>
+                            <p class="text-[11px] text-vera-muted"><span class="text-vera-ink font-medium">${escapeHtml(item.color)}, ${escapeHtml(item.size)}</span> &middot; Qty: ${item.qty}</p>
                         </div>
                         <span class="text-xs font-medium">${formatRp(item.price * item.qty)}</span>
                     </div>
@@ -948,7 +1066,7 @@
                 $("co-name").value ||= account.name;
                 $("co-email").value ||= account.email || "";
                 const saved = VeraAuth.savedAddress(VeraStore.browserStorage(), account.email);
-                const fields = { phone: $("co-phone"), address: $("co-address"), city: $("co-city"), postalCode: $("co-postal") };
+                const fields = { address: $("co-address"), city: $("co-city"), postalCode: $("co-postal") };
                 if (!saved || Object.values(fields).some(el => el.value.trim())) return;
                 Object.entries(fields).forEach(([field, el]) => { el.value = saved[field]; });
             }
@@ -977,6 +1095,7 @@
                 // Submit kedua bisa datang setelah pesanan pertama tersimpan.
                 if (!isCheckingOut() || !shippingOptions[selectedShipping]) return;
                 const value = id => $(id).value.trim();
+                const voucher = currentVoucher();
                 const result = store.placeOrder({
                     customer: {
                         name: value("co-name"), phone: value("co-phone"), email: value("co-email"),
@@ -984,14 +1103,17 @@
                     },
                     cart,
                     shipping: shippingOptions[selectedShipping],
-                    payment: document.querySelector('input[name="payment"]:checked').value
+                    payment: document.querySelector('input[name="payment"]:checked').value,
+                    voucher: voucher && voucher.ok ? voucher : null
                 });
                 if (!result.ok) {
+                    setNotices(result.notices);
                     syncFromStore();
                     return;
                 }
                 cart = [];
                 chosenCourier = null;
+                voucherCode = null;
                 setNotices([]);
                 showSuccess(result.order);
                 state = store.getState();
@@ -1009,10 +1131,14 @@
                 $("success-payment").textContent = order.payment;
                 $("success-items-list").innerHTML = order.items.map(item => `
                     <div class="flex justify-between gap-2 text-[11px]">
-                        <span class="text-vera-ink min-w-0 break-words">${escapeHtml(item.name)} <span class="text-vera-muted">(Ukuran: ${escapeHtml(item.size)} &times; ${item.qty})</span></span>
+                        <span class="text-vera-ink min-w-0 break-words">${escapeHtml(item.name)} <span class="text-vera-muted">(${escapeHtml(item.color)}, ${escapeHtml(item.size)} &times; ${item.qty})</span></span>
                         <span class="font-medium flex-shrink-0">${formatRp(item.price * item.qty)}</span>
                     </div>
                 `).join("");
+                $("success-discount-row").classList.toggle("hidden", !order.voucher);
+                $("success-discount-label").textContent = `Voucher ${order.voucher}`;
+                $("success-discount").textContent = `−${formatRp(order.discount)}`;
+                $("success-shipping").textContent = formatRp(order.shipping);
                 $("success-total").textContent = formatRp(orderTotal(order));
                 checkoutForm.classList.add("hidden");
                 successView.classList.remove("hidden");
@@ -1064,7 +1190,10 @@
             window.addEventListener("pageshow", () => {
                 const account = VeraAuth.session(VeraAuth.tabStorage());
                 // Browser bisa memulihkan isi form lama, misalnya milik akun yang sudah keluar.
-                if (!isCheckingOut()) checkoutForm.reset();
+                if (!isCheckingOut()) {
+                    checkoutForm.reset();
+                    voucherCode = null;
+                }
                 $("account-link").textContent = account ? "Profil" : "Masuk";
                 $("account-link").href = account ? "profil.html" : "login.html";
             });

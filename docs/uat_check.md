@@ -28,7 +28,7 @@
 
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **UAT-06** | Filter Kategori | Klik filter `Outer`, `Atasan`, `Bawahan`, `Aksesori`, lalu `Semua` | Jumlah produk dan tampilan grid berubah sesuai kategori yang dipilih | `[x]` | PASS |
+| **UAT-06** | Filter Kategori | Klik filter `Male`, `Female`, `Kids`, lalu gabungkan dengan `Outer`, `Atasan`, `Bawahan`, `Dress`, atau `Aksesori` | Jumlah produk dan tampilan grid berubah sesuai kategori yang dipilih | `[x]` | PASS |
 | **UAT-07** | Pengurutan Harga | Pilih **Harga Terendah** dan **Harga Tertinggi** pada dropdown sort | Urutan produk berubah otomatis sesuai harga | `[x]` | PASS |
 | **UAT-08** | Pilih Ukuran di Kartu | Klik tombol ukuran (misal `L`) langsung pada kartu produk | Tombol `L` aktif (berwarna gelap) dan label `Ukuran:` ikut berubah menjadi `L` | `[x]` | PASS |
 | **UAT-09** | Produk One Size | Lihat kartu produk kategori `Aksesori` (Tote Bag / Kacamata) | Hanya menampilkan ukuran `One Size` secara rapi | `[x]` | PASS |
@@ -80,7 +80,7 @@
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **UAT-30** | Keamanan API Key | Periksa *Inspect Element / Network Tab* di browser | `BITESHIP_API_KEY` tidak terekspos di kode `index.html` (disimpan di `.env` backend) | `[ ]` | Menunggu deployment backend |
-| **UAT-31** | Cek Ongkir Real-Time | Kirim request `POST /api/cek-ongkir` dengan `destination_postal_code` valid (misal `40111`) | API mengembalikan daftar kurir (`JNE`, `J&T`, `SiCepat`, `AnterAja`) beserta harga & estimasi durasi | `[ ]` | Menunggu deployment backend |
+| **UAT-31** | Cek Ongkir Real-Time | Kirim request `POST /api/cek-ongkir` dengan `destination_postal_code` valid (misal `40111`) | API mengembalikan daftar kurir (`JNE`, `J&T`, `SiCepat`, `AnterAja`) beserta harga & estimasi durasi | `[ ]` | FAIL 28 Desember 2026: situs online menjawab `502`, Biteship menolak permintaan |
 | **UAT-32** | Validasi Kode Pos Kosong | Kirim request tanpa `destination_postal_code` | Backend merespons HTTP `400` dengan pesan *"Kode pos tujuan wajib diisi"* | `[ ]` | Menunggu deployment backend |
 
 ## 8. Pengujian Responsivitas
@@ -101,6 +101,11 @@
 | **UAT-39** | Tarif Cadangan | Buat API gagal, kosong, atau tidak menjawab | Muncul *"Tarif perkiraan"* dan checkout tetap bisa selesai | `[x]` | PASS |
 | **UAT-40** | Reset Data Demo | Klik **Reset data demo** di Pengaturan dan setujui | Produk, pesanan, dan pengaturan kembali ke awal | `[x]` | PASS |
 | **UAT-41** | Data Bertahan | Ubah data di admin, lalu refresh halaman | Perubahan tetap ada | `[x]` | PASS |
+
+| **UAT-60** | Stok per Varian | Buka tab `Stok`, ubah stok satu warna dan ukuran, lalu lihat toko | Stok tampil per produk, warna, dan ukuran; varian yang habis dicoret di toko | `[x]` | PASS |
+| **UAT-61** | Voucher Pembeli | Pakai `HUTRI81` saat checkout, lalu coba kode asing | Subtotal terpotong 17% dan tercatat di pesanan; kode asing menampilkan pesan | `[x]` | PASS |
+| **UAT-62** | Voucher Penjual | Buat voucher di tab `Voucher`, lalu nonaktifkan `HUTRI81` saat checkout terbuka | Voucher baru muncul di daftar; potongan `HUTRI81` langsung hilang di checkout | `[x]` | PASS |
+| **UAT-63** | Ongkir per Wilayah | Isi kode pos `12190`, `40111`, `60226`, dan `99111` tanpa API | Tarif perkiraan berbeda untuk tiap wilayah | `[x]` | PASS |
 
 ## 10. Login, Daftar & Lupa Password (`login.html`)
 
@@ -130,7 +135,7 @@
 ## 11. Catatan Temuan / Revisi
 
 * **UAT-34 sebelumnya gagal:** form newsletter melebar keluar layar di lebar 768px. Sudah diperbaiki dan diuji ulang.
-* Skenario ongkir diuji dengan jawaban API tiruan. **UAT-30 sampai UAT-32** menunggu deployment dan API key Biteship. Validasi dan kerahasiaan key di endpoint sudah lulus test otomatis (`npm test`).
+* Skenario ongkir diuji dengan jawaban API tiruan. **UAT-31** gagal di situs online karena Biteship menolak permintaan; **UAT-30** dan **UAT-32** belum diuji di sana. Validasi dan kerahasiaan key di endpoint sudah lulus test otomatis (`npm test`).
 * Belum diuji di Safari, Firefox, atau perangkat ponsel fisik. Ukuran ponsel dan tablet diuji lewat emulasi.
 
 ## 12. Persetujuan Akhir (Sign-Off)

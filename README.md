@@ -10,10 +10,11 @@ Demo toko fashion dan panel admin yang saling terhubung: checkout di toko, dan p
 
 ## Fitur
 
-- **Toko:** katalog dengan pencarian dan filter, Quick View, keranjang, dan checkout dengan pilihan kurir.
-- **Admin:** ringkasan penjualan, pengelolaan produk dan pesanan, serta pengaturan toko.
+- **Toko:** 50 produk Male, Female, dan Kids dengan pilihan warna dan ukuran, pencarian, filter, Quick View, keranjang, dan checkout.
+- **Admin:** ringkasan penjualan, pengelolaan produk, stok per warna dan ukuran, pesanan, voucher, serta pengaturan toko.
 - **Data terhubung:** perubahan di satu tab langsung tampil di tab lain, termasuk stok dan harga.
-- **Ongkir:** endpoint serverless ke API Biteship, dengan tarif cadangan jika API gagal atau belum dipasang.
+- **Voucher:** penjual membuat dan mengatur kode di admin, pembeli memakainya saat checkout. Contoh yang aktif: `HUTRI81` (diskon 17%).
+- **Ongkir:** endpoint serverless ke API Biteship. Jika API gagal, tarif dihitung dari wilayah kode pos dan berat.
 - **Akun demo:** masuk, daftar, dan lupa password dengan kotak masuk simulasi.
 
 ## Mencoba

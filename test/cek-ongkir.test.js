@@ -49,14 +49,16 @@ test("menolak input salah tanpa memanggil Biteship", async t => {
 test("kegagalan Biteship menjadi 502 tanpa membocorkan detail", async t => {
   const replies = [
     async () => { throw new Error("test-key"); },
-    async () => Response.json({ success: false, error: "test-key" }, { status: 400 }),
+    async () => Response.json({ success: false, error: "test-key", code: 40001010 }, { status: 400 }),
     async () => new Response("bukan json")
   ];
   const call = t.mock.method(globalThis, "fetch", () => replies.shift()());
-  for (let i = 0; i < 3; i++) {
+  for (const code of [undefined, 40001010, undefined]) {
     const res = await post(valid);
     assert.equal(res.status, 502);
-    assert.doesNotMatch(await res.text(), /test-key/);
+    const text = await res.text();
+    assert.doesNotMatch(text, /test-key/);
+    assert.equal(JSON.parse(text).code, code);
   }
   assert.equal(call.mock.callCount(), 3);
 });

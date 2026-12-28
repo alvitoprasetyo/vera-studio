@@ -26,7 +26,7 @@ test("pendaftar selalu Buyer, dan password tidak disimpan sebagai teks", async (
   const r = await A.register(s, { ...raka, role: "admin" });
   assert.deepEqual(r, { ok: true, account: { role: "buyer", name: "Raka", email: "raka@example.com" } });
   assert.ok(!s.getItem(A.ACCOUNTS_KEY).includes(raka.password));
-  assert.equal(s.getItem("vera-demo-v1"), null);
+  assert.equal(s.getItem("vera-demo-v2"), null);
   assert.deepEqual(await A.login(s, { email: "raka@example.com", password: raka.password }), r);
   assert.equal((await A.login(s, { ...raka, password: "rahasia-lain" })).ok, false);
 });
@@ -84,11 +84,11 @@ test("data akun rusak dianggap kosong", async () => {
 
 test("alamat tersimpan per akun dan divalidasi", () => {
   const s = memory();
-  const input = { phone: " 0812 ", address: "Jl. Senopati 12", city: "Jakarta", postalCode: "12190" };
+  const input = { address: " Jl. Senopati 12 ", city: "Jakarta", postalCode: "12190" };
   assert.equal(A.savedAddress(s, buyer.email), null);
   assert.equal(A.saveAddress(s, buyer.email, input).ok, true);
   assert.equal(A.saveAddress(s, admin.email, { ...input, city: "Bandung" }).ok, true);
-  assert.deepEqual(A.savedAddress(s, buyer.email), { ...input, phone: "0812" });
+  assert.deepEqual(A.savedAddress(s, buyer.email), { ...input, address: "Jl. Senopati 12" });
   assert.equal(A.saveAddress(s, buyer.email, { ...input, city: " " }).ok, false);
   assert.equal(A.saveAddress(s, buyer.email, { ...input, postalCode: "1219" }).ok, false);
   assert.equal(A.savedAddress(s, buyer.email).city, "Jakarta");

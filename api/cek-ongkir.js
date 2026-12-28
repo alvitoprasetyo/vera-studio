@@ -8,8 +8,8 @@ const isIntegerIn = (n, min, max) => Number.isInteger(n) && n >= min && n <= max
 async function readRates(response) {
     const { success, pricing, code } = await response.json();
     if (!response.ok || !success || !Array.isArray(pricing)) {
-        throw new Error(`Biteship menjawab ${response.status}, kode ${code}`);
-    };
+        throw Object.assign(new Error(`Biteship menjawab ${response.status}, kode ${code}`), { code });
+    }
     return pricing
         .filter(p => Number.isFinite(p.price))
         .sort((a, b) => a.price - b.price)
@@ -49,7 +49,9 @@ export default {
             return Response.json({ rates: await readRates(response) });
         } catch (error) {
             console.error("Cek ongkir gagal:", error.message);
-            return fail(502, "Layanan ongkir sedang tidak tersedia");
+            // Hanya kode angka Biteship yang diteruskan, supaya penyebabnya bisa dicek tanpa membuka log.
+            const code = Number.isInteger(error.code) ? error.code : undefined;
+            return Response.json({ error: "Layanan ongkir sedang tidak tersedia", code }, { status: 502 });
         }
     }
 };

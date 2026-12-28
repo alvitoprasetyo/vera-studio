@@ -89,7 +89,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>
                 </svg>
                 Produk
-                <span id="nav-product-count" class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-vera-stone text-vera-ink">8</span>
+                <span id="nav-product-count" class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-vera-stone text-vera-ink">50</span>
+            </button>
+            <button data-tab="stock" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium uppercase tracking-[0.12em] text-vera-muted hover:bg-vera-stone hover:text-vera-ink transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10"></path>
+                </svg>
+                Stok
             </button>
             <button data-tab="orders" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium uppercase tracking-[0.12em] text-vera-muted hover:bg-vera-stone hover:text-vera-ink transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -99,6 +105,12 @@
                 </svg>
                 Pesanan
                 <span id="nav-order-count" class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-vera-stone text-vera-ink">5</span>
+            </button>
+            <button data-tab="vouchers" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium uppercase tracking-[0.12em] text-vera-muted hover:bg-vera-stone hover:text-vera-ink transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4V7a1 1 0 0 1 1-1zM14 6v12"></path>
+                </svg>
+                Voucher
             </button>
             <button data-tab="settings" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium uppercase tracking-[0.12em] text-vera-muted hover:bg-vera-stone hover:text-vera-ink transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -168,7 +180,7 @@
                     <div class="bg-white border border-vera-line rounded-sm p-5">
                         <p class="text-[11px] uppercase tracking-[0.18em] text-vera-muted mb-2">Produk Aktif</p>
                         <p id="kpi-products" class="font-serif text-2xl 2xl:text-3xl">0</p>
-                        <p id="kpi-low-stock" class="text-[11px] text-amber-700 mt-2">0 stok menipis (&lt; 5)</p>
+                        <p id="kpi-low-stock" class="text-[11px] text-amber-700 mt-2">0 menipis (&lt; 5), 0 habis</p>
                     </div>
                     <div class="bg-white border border-vera-line rounded-sm p-5">
                         <p class="text-[11px] uppercase tracking-[0.18em] text-vera-muted mb-2">Rata-rata Keranjang</p>
@@ -201,11 +213,18 @@
                 <div class="bg-white border border-vera-line rounded-sm p-4 sm:p-5 flex flex-col md:flex-row gap-3 md:items-center justify-between">
                     <div class="flex flex-col sm:flex-row gap-3 flex-1">
                         <input id="admin-product-search" aria-label="Cari nama produk" type="text" placeholder="Cari nama produk..." class="w-full sm:w-64 border border-vera-line rounded-sm px-3.5 py-2 text-xs focus:outline-none focus:border-vera-ink">
+                        <select id="admin-product-gender" aria-label="Filter gender" class="border border-vera-line rounded-sm px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-vera-ink">
+                            <option value="Semua">Semua Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Kids">Kids</option>
+                        </select>
                         <select id="admin-product-filter" aria-label="Filter kategori" class="border border-vera-line rounded-sm px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-vera-ink">
                             <option value="Semua">Semua Kategori</option>
                             <option value="Outer">Outer</option>
                             <option value="Atasan">Atasan</option>
                             <option value="Bawahan">Bawahan</option>
+                            <option value="Dress">Dress</option>
                             <option value="Aksesori">Aksesori</option>
                         </select>
                     </div>
@@ -218,13 +237,49 @@
                                 <tr>
                                     <th class="px-5 py-3.5 font-medium">Produk</th>
                                     <th class="px-4 py-3.5 font-medium">Kategori</th>
-                                    <th class="px-4 py-3.5 font-medium">Ukuran</th>
+                                    <th class="px-4 py-3.5 font-medium">Warna &amp; Ukuran</th>
                                     <th class="px-4 py-3.5 font-medium">Harga</th>
-                                    <th class="px-4 py-3.5 font-medium">Stok</th>
+                                    <th class="px-4 py-3.5 font-medium">Total Stok</th>
                                     <th class="px-5 py-3.5 font-medium text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-products-tbody" class="divide-y divide-vera-line"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== TAB: STOK PER VARIAN ========== -->
+            <section id="tab-stock" class="tab-panel hidden space-y-6 fade-in">
+                <div class="bg-white border border-vera-line rounded-sm p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:items-center">
+                    <input id="stock-search" aria-label="Cari nama produk" type="text" placeholder="Cari nama produk..." class="w-full sm:w-64 border border-vera-line rounded-sm px-3.5 py-2 text-xs focus:outline-none focus:border-vera-ink">
+                    <select id="stock-gender" aria-label="Filter gender" class="border border-vera-line rounded-sm px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-vera-ink">
+                            <option value="Semua">Semua Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Kids">Kids</option>
+                    </select>
+                    <select id="stock-status" aria-label="Filter status stok" class="border border-vera-line rounded-sm px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-vera-ink">
+                        <option value="Semua">Semua Stok</option>
+                        <option value="Menipis">Menipis (1–4)</option>
+                        <option value="Habis">Habis</option>
+                    </select>
+                    <p id="stock-count" class="sm:ml-auto text-[11px] text-vera-muted"></p>
+                </div>
+
+                <div class="bg-white border border-vera-line rounded-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#faf9f7] border-b border-vera-line text-[10px] uppercase tracking-[0.18em] text-vera-muted">
+                                <tr>
+                                    <th class="px-5 py-3.5 font-medium">Produk</th>
+                                    <th class="px-4 py-3.5 font-medium">Varian Warna</th>
+                                    <th class="px-4 py-3.5 font-medium">Size</th>
+                                    <th class="px-4 py-3.5 font-medium">Stok</th>
+                                    <th class="px-4 py-3.5 font-medium">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stock-tbody"></tbody>
                         </table>
                     </div>
                 </div>
@@ -259,6 +314,44 @@
                 </div>
             </section>
 
+            <!-- ========== TAB: VOUCHER ========== -->
+            <section id="tab-vouchers" class="tab-panel hidden space-y-6 fade-in">
+                <form id="voucher-form" class="bg-white border border-vera-line rounded-sm p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label for="vc-code" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Kode Voucher *</label>
+                        <input id="vc-code" type="text" required maxlength="20" pattern="[A-Za-z0-9]+" title="Huruf dan angka saja, tanpa spasi" autocomplete="off" placeholder="HUTRI81" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink uppercase">
+                    </div>
+                    <div>
+                        <label for="vc-percent" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Diskon (%) *</label>
+                        <input id="vc-percent" type="number" min="1" max="100" required placeholder="10" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    </div>
+                    <div>
+                        <label for="vc-min" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Minimal Belanja (Rp)</label>
+                        <input id="vc-min" type="number" min="0" max="1000000000" placeholder="0" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    </div>
+                    <button type="submit" class="px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.15em] rounded-sm hover:opacity-90 transition">Simpan Voucher</button>
+                    <p class="sm:col-span-4 text-[11px] text-vera-muted">Voucher aktif langsung bisa dipakai pembeli saat checkout. Kode yang sudah ada akan diperbarui.</p>
+                </form>
+
+                <div class="bg-white border border-vera-line rounded-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#faf9f7] border-b border-vera-line text-[10px] uppercase tracking-[0.18em] text-vera-muted">
+                                <tr>
+                                    <th class="px-5 py-3.5 font-medium">Kode</th>
+                                    <th class="px-4 py-3.5 font-medium">Diskon</th>
+                                    <th class="px-4 py-3.5 font-medium">Minimal Belanja</th>
+                                    <th class="px-4 py-3.5 font-medium">Dipakai</th>
+                                    <th class="px-4 py-3.5 font-medium">Berlaku</th>
+                                    <th class="px-5 py-3.5 font-medium text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vouchers-tbody" class="divide-y divide-vera-line"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- ========== TAB 4: SETTINGS ========== -->
             <section id="tab-settings" class="tab-panel hidden fade-in">
                 <div class="max-w-2xl bg-white border border-vera-line rounded-sm p-6 sm:p-8 space-y-6">
@@ -284,24 +377,25 @@
                         <p id="contact-note" class="text-[11px] text-vera-muted">Hanya disimpan. Demo ini tidak mengirim notifikasi.</p>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 items-end">
                             <div>
-                                <label for="set-rate-reguler" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ongkir Cadangan Reguler (Rp)</label>
+                                <label for="set-rate-reguler" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Cadangan Reguler per kg (Rp)</label>
                                 <input id="set-rate-reguler" type="number" min="0" max="10000000" required class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                             </div>
                             <div>
-                                <label for="set-rate-ekspres" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ongkir Cadangan Ekspres (Rp)</label>
+                                <label for="set-rate-ekspres" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Cadangan Ekspres per kg (Rp)</label>
                                 <input id="set-rate-ekspres" type="number" min="0" max="10000000" required class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                             </div>
                             <div>
-                                <label for="set-rate-instan" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ongkir Cadangan Instan (Rp)</label>
+                                <label for="set-rate-instan" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Cadangan Instan per kg (Rp)</label>
                                 <input id="set-rate-instan" type="number" min="0" max="10000000" required class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                             </div>
                         </div>
+                        <p class="text-[11px] text-vera-muted">Tarif untuk Jabodetabek, dipakai saat API ongkir gagal. Wilayah lain dihitung lebih mahal sesuai jaraknya. Instan hanya untuk Jabodetabek.</p>
                         <div class="pt-4">
                             <button type="submit" class="px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] rounded-sm hover:opacity-90 transition">Simpan Pengaturan</button>
                         </div>
                     </form>
                     <div class="pt-6 border-t border-vera-line">
-                        <p class="text-xs text-vera-muted mb-3">Mengembalikan produk, pesanan, dan pengaturan ke kondisi awal di browser ini.</p>
+                        <p class="text-xs text-vera-muted mb-3">Mengembalikan produk, stok, pesanan, voucher, dan pengaturan ke kondisi awal di browser ini.</p>
                         <button type="button" id="reset-demo-btn" class="px-6 py-3 border border-red-200 text-red-700 text-xs uppercase tracking-[0.2em] rounded-sm hover:border-red-700 transition">Reset data demo</button>
                     </div>
                 </div>
@@ -333,6 +427,7 @@
                             <option value="Outer">Outer</option>
                             <option value="Atasan">Atasan</option>
                             <option value="Bawahan">Bawahan</option>
+                            <option value="Dress">Dress</option>
                             <option value="Aksesori">Aksesori</option>
                         </select>
                     </div>
@@ -341,15 +436,28 @@
                         <input id="pm-price" type="number" min="0" max="100000000" required placeholder="650000" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                     </div>
                 </div>
+                <div>
+                    <label for="pm-gender" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Gender *</label>
+                    <select id="pm-gender" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink bg-white">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Kids">Kids</option>
+                    </select>
+                </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label for="pm-stock" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Stok *</label>
-                        <input id="pm-stock" type="number" min="0" max="100000" required placeholder="12" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                        <label for="pm-colors" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Warna (pisahkan koma) *</label>
+                        <input id="pm-colors" type="text" required aria-describedby="pm-variant-note" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                     </div>
                     <div>
                         <label for="pm-sizes" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ukuran (pisahkan koma) *</label>
-                        <input id="pm-sizes" type="text" required value="S, M, L, XL" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                        <input id="pm-sizes" type="text" required aria-describedby="pm-variant-note" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                     </div>
+                </div>
+                <div>
+                    <label for="pm-stock" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Stok awal tiap varian baru *</label>
+                    <input id="pm-stock" type="number" min="0" max="100000" required aria-describedby="pm-variant-note" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    <p id="pm-variant-note" class="mt-1.5 text-[11px] text-vera-muted">Setiap warna dan ukuran punya stok sendiri. Stok varian yang sudah ada diubah di tab Stok. Menghapus atau mengganti nama warna dan ukuran juga menghapus stoknya.</p>
                 </div>
                 <div>
                     <label for="pm-weight" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Berat (gram) *</label>
@@ -397,7 +505,7 @@
     <script src="js/dialog.js"></script>
     <script>
         (function () {
-            const { KEY, createStore, browserStorage, formatRp, escapeHtml, orderTotal, summarize } = VeraStore;
+            const { KEY, createStore, browserStorage, formatRp, escapeHtml, colorsOf, sizesOf, totalStock, buildVariants, orderTotal, summarize } = VeraStore;
             const store = createStore(browserStorage());
             const $ = id => document.getElementById(id);
 
@@ -428,7 +536,9 @@
             const tabTitles = {
                 overview: "Ringkasan Toko",
                 products: "Kelola Produk",
+                stock: "Stok per Varian",
                 orders: "Kelola Pesanan",
+                vouchers: "Kode Voucher",
                 settings: "Pengaturan Toko"
             };
 
@@ -481,7 +591,7 @@
                 $("kpi-orders").textContent = s.orderCount;
                 $("kpi-pending").textContent = `${s.pendingCount} perlu diproses`;
                 $("kpi-products").textContent = s.productCount;
-                $("kpi-low-stock").textContent = `${s.lowStockCount} stok menipis (< 5)`;
+                $("kpi-low-stock").textContent = `${s.lowStockCount} menipis (< 5), ${s.soldOutCount} habis`;
                 $("kpi-aov").textContent = formatRp(s.averageOrder);
                 $("nav-product-count").textContent = s.productCount;
                 $("nav-order-count").textContent = s.orderCount;
@@ -508,26 +618,34 @@
                 `).join("");
             }
 
+            function stockBadge(stock) {
+                const [label, color] = stock === 0 ? ["Habis", "bg-red-50 text-red-800"]
+                    : stock < 5 ? ["Menipis", "bg-amber-50 text-amber-800"]
+                    : ["Tersedia", "bg-emerald-50 text-emerald-800"];
+                return { label, className: `px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${color}` };
+            }
+
             // Render Products Table
             function renderProductsTable(state) {
                 const q = $("admin-product-search").value.trim().toLowerCase();
                 const cat = $("admin-product-filter").value;
+                const gender = $("admin-product-gender").value;
                 const filtered = state.products.filter(p =>
-                    p.name.toLowerCase().includes(q) && (cat === "Semua" || p.category === cat));
+                    p.name.toLowerCase().includes(q) && (cat === "Semua" || p.category === cat) && (gender === "Semua" || p.gender === gender));
 
                 $("admin-products-tbody").innerHTML = filtered.map(p => `
                     <tr class="hover:bg-[#faf9f7] transition">
                         <td class="px-5 py-3.5">
                             <div class="flex items-center gap-3">
-                                <img src="${escapeHtml(p.image)}" onerror="this.onerror=null;this.src='https://placehold.co/80x100/e6e2dc/1a1a1a?text=V'" alt="" class="w-10 h-12 object-cover rounded-sm bg-vera-stone flex-shrink-0">
+                                <img src="${escapeHtml(p.image)}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/80x100/e6e2dc/1a1a1a?text=V'" alt="" class="w-10 h-12 object-cover rounded-sm bg-vera-stone flex-shrink-0">
                                 <span class="font-medium text-vera-ink">${escapeHtml(p.name)}</span>
                             </div>
                         </td>
-                        <td class="px-4 py-3.5 text-vera-muted">${escapeHtml(p.category)}</td>
-                        <td class="px-4 py-3.5 text-vera-muted">${escapeHtml(p.sizes.join(", "))}</td>
+                        <td class="px-4 py-3.5 text-vera-muted">${escapeHtml(p.category)}<span class="block text-[10px]">${escapeHtml(p.gender)}</span></td>
+                        <td class="px-4 py-3.5 text-vera-muted">${escapeHtml(colorsOf(p).join(", "))}<span class="block text-[10px]">${escapeHtml(sizesOf(p).join(", "))}</span></td>
                         <td class="px-4 py-3.5 font-medium">${formatRp(p.price)}</td>
                         <td class="px-4 py-3.5">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${p.stock < 5 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}">${p.stock} pcs</span>
+                            <span class="${stockBadge(totalStock(p)).className}">${totalStock(p) || "Habis"}${totalStock(p) ? " pcs" : ""}</span>
                         </td>
                         <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                             <button data-edit-product="${p.id}" class="text-[11px] uppercase tracking-wider text-vera-ink hover:underline">Edit</button>
@@ -540,6 +658,104 @@
             $("admin-product-search").addEventListener("input", () => renderProductsTable(store.getState()));
             $("admin-product-filter").addEventListener("change", () => renderProductsTable(store.getState()));
 
+            $("admin-product-gender").addEventListener("change", () => renderProductsTable(store.getState()));
+
+            // Stok per varian: produk, lalu warna, lalu ukuran
+            function renderStockTable(state) {
+                const q = $("stock-search").value.trim().toLowerCase();
+                const gender = $("stock-gender").value;
+                const status = $("stock-status").value;
+                let shown = 0;
+                $("stock-tbody").innerHTML = state.products.map(p => {
+                    if (!p.name.toLowerCase().includes(q) || (gender !== "Semua" && p.gender !== gender)) return "";
+                    const variants = p.variants.filter(v => status === "Semua" || stockBadge(v.stock).label === status);
+                    shown += variants.length;
+                    return variants.map((v, i) => {
+                        const firstOfColor = i === 0 || variants[i - 1].color !== v.color;
+                        const badge = stockBadge(v.stock);
+                        const label = escapeHtml(`Stok ${p.name}, ${v.color}, ${v.size}`);
+                        return `
+                        <tr class="${i === 0 ? "border-t border-vera-line" : ""}">
+                            ${i === 0 ? `<td rowspan="${variants.length}" class="px-5 py-3.5 align-top"><span class="font-medium text-vera-ink">${escapeHtml(p.name)}</span><span class="block text-[10px] text-vera-muted">${escapeHtml(p.gender)} &middot; ${escapeHtml(p.category)}</span></td>` : ""}
+                            ${firstOfColor ? `<td rowspan="${variants.filter(it => it.color === v.color).length}" class="px-4 py-3.5 align-top border-t border-vera-line">${escapeHtml(v.color)}</td>` : ""}
+                            <td class="px-4 py-1.5 border-t border-vera-line whitespace-nowrap">${escapeHtml(v.size)}</td>
+                            <td class="px-4 py-1.5 border-t border-vera-line"><input type="number" min="0" max="100000" step="1" required value="${v.stock}" data-stock-id="${p.id}" data-stock-color="${escapeHtml(v.color)}" data-stock-size="${escapeHtml(v.size)}" aria-label="${label}" class="w-20 border border-vera-line rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-vera-ink"></td>
+                            <td class="px-4 py-1.5 border-t border-vera-line"><span data-stock-badge class="${badge.className}">${badge.label}</span></td>
+                        </tr>`;
+                    }).join("");
+                }).join("") || '<tr><td colspan="5" class="px-5 py-10 text-center text-vera-muted">Tidak ada varian yang cocok.</td></tr>';
+                $("stock-count").textContent = `${shown} varian`;
+            }
+
+            $("stock-search").addEventListener("input", () => renderStockTable(store.getState()));
+            $("stock-gender").addEventListener("change", () => renderStockTable(store.getState()));
+            $("stock-status").addEventListener("change", () => renderStockTable(store.getState()));
+
+            $("stock-tbody").addEventListener("change", (e) => {
+                const input = e.target;
+                if (!input.reportValidity()) {
+                    input.value = input.defaultValue;
+                    return;
+                }
+                const { stockId, stockColor, stockSize } = input.dataset;
+                const stock = Number(input.value);
+                store.setStock(Number(stockId), stockColor, stockSize, stock);
+                input.defaultValue = stock;
+                // Tabel stok tidak dirender ulang supaya tombol Tab tetap pindah ke kolom berikutnya.
+                const badge = stockBadge(stock);
+                const el = input.closest("tr").querySelector("[data-stock-badge]");
+                el.className = badge.className;
+                el.textContent = badge.label;
+                const state = store.getState();
+                renderOverview(state);
+                renderProductsTable(state);
+                showToast(`Stok ${stockColor}, ${stockSize} disimpan.`);
+            });
+
+            // Voucher
+            function renderVouchers(state) {
+                $("vouchers-tbody").innerHTML = state.vouchers.map(v => `
+                    <tr>
+                        <td class="px-5 py-3.5 font-mono font-medium">${escapeHtml(v.code)}</td>
+                        <td class="px-4 py-3.5">${v.percent}%</td>
+                        <td class="px-4 py-3.5">${v.minSpend ? formatRp(v.minSpend) : "Tanpa minimal"}</td>
+                        <td class="px-4 py-3.5">${state.orders.filter(o => o.voucher === v.code).length} pesanan</td>
+                        <td class="px-4 py-3.5"><label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" data-voucher-active="${escapeHtml(v.code)}" aria-label="Voucher ${escapeHtml(v.code)} berlaku" ${v.active ? "checked" : ""} class="accent-[#1a1a1a]">${v.active ? "Aktif" : "Nonaktif"}</label></td>
+                        <td class="px-5 py-3.5 text-right"><button data-del-voucher="${escapeHtml(v.code)}" class="text-[11px] uppercase tracking-wider text-red-600 hover:underline">Hapus</button></td>
+                    </tr>
+                `).join("") || '<tr><td colspan="6" class="px-5 py-10 text-center text-vera-muted">Belum ada voucher.</td></tr>';
+            }
+
+            $("voucher-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                store.saveVoucher({
+                    code: $("vc-code").value,
+                    percent: Number($("vc-percent").value),
+                    minSpend: Number($("vc-min").value),
+                    active: true
+                });
+                e.target.reset();
+                renderAll();
+                showToast("Voucher disimpan dan berlaku.");
+            });
+
+            $("vouchers-tbody").addEventListener("change", (e) => {
+                const code = e.target.dataset.voucherActive;
+                const voucher = store.getState().vouchers.find(v => v.code === code);
+                if (!voucher) return;
+                store.saveVoucher({ ...voucher, active: e.target.checked });
+                renderAll();
+                showToast(`Voucher ${code} ${voucher.active ? "dinonaktifkan" : "diaktifkan"}.`);
+            });
+
+            $("vouchers-tbody").addEventListener("click", (e) => {
+                const btn = e.target.closest("[data-del-voucher]");
+                if (!btn) return;
+                store.deleteVoucher(btn.dataset.delVoucher);
+                renderAll();
+                showToast("Voucher dihapus.");
+            });
+
             // Product Modal Logic
             const productModal = $("product-modal");
 
@@ -549,9 +765,11 @@
                 $("pm-name").value = product ? product.name : "";
                 $("pm-category").value = product ? product.category : "Outer";
                 $("pm-price").value = product ? product.price : "";
-                $("pm-stock").value = product ? product.stock : "10";
+                $("pm-gender").value = product ? product.gender : "Female";
+                $("pm-stock").value = product ? "0" : "10";
+                $("pm-colors").value = product ? colorsOf(product).join(", ") : "Hitam";
                 $("pm-weight").value = product ? product.weight : "500";
-                $("pm-sizes").value = product ? product.sizes.join(", ") : "S, M, L, XL";
+                $("pm-sizes").value = product ? sizesOf(product).join(", ") : "S, M, L, XL";
                 $("pm-image").value = product ? product.image : "";
                 $("pm-desc").value = product ? product.desc : "";
                 productModal.classList.replace("hidden", "flex");
@@ -570,15 +788,20 @@
 
             $("product-form").addEventListener("submit", (e) => {
                 e.preventDefault();
-                const sizes = [...new Set($("pm-sizes").value.split(",").map(s => s.trim()).filter(Boolean))];
+                const list = id => [...new Set($(id).value.split(",").map(s => s.trim()).filter(Boolean))];
+                const colors = list("pm-colors");
+                const sizes = list("pm-sizes");
+                // Dibaca ulang karena stok bisa berkurang oleh pesanan saat form ini terbuka.
+                const saved = store.getState().products.find(p => p.id === editingId);
                 store.saveProduct({
                     ...(editingId && { id: editingId }),
                     name: $("pm-name").value.trim(),
                     category: $("pm-category").value,
                     price: Number($("pm-price").value),
-                    stock: Number($("pm-stock").value),
+                    gender: $("pm-gender").value,
                     weight: Number($("pm-weight").value),
-                    sizes: sizes.length ? sizes : ["One Size"],
+                    variants: buildVariants(colors.length ? colors : ["Default"], sizes.length ? sizes : ["One Size"],
+                        saved ? saved.variants : [], Number($("pm-stock").value)),
                     image: $("pm-image").value.trim() || "https://placehold.co/600x800/e6e2dc/1a1a1a?text=VERA",
                     desc: $("pm-desc").value.trim()
                 });
@@ -662,7 +885,8 @@
                     </div>
                     <div class="space-y-2">
                         <p class="text-[10px] uppercase tracking-wider text-vera-muted">Item Pesanan</p>
-                        ${o.items.map(it => `<div class="flex justify-between gap-3"><span>${escapeHtml(it.name)} (Size ${escapeHtml(it.size)} &times; ${it.qty})</span><span class="font-medium whitespace-nowrap">${formatRp(it.price * it.qty)}</span></div>`).join("")}
+                        ${o.items.map(it => `<div class="flex justify-between gap-3"><span>${escapeHtml(it.name)} (${escapeHtml(it.color)}, ${escapeHtml(it.size)} &times; ${it.qty})</span><span class="font-medium whitespace-nowrap">${formatRp(it.price * it.qty)}</span></div>`).join("")}
+                        ${o.voucher ? `<div class="flex justify-between gap-3 text-emerald-700"><span>Voucher ${escapeHtml(o.voucher)}</span><span class="whitespace-nowrap">−${formatRp(o.discount)}</span></div>` : ""}
                         <div class="flex justify-between gap-3 text-vera-muted pt-2 border-t border-vera-line"><span>Ongkos Kirim (${escapeHtml(o.courier)}, ${escapeHtml(o.eta)})</span><span class="whitespace-nowrap">${formatRp(o.shipping)}</span></div>
                         <div class="flex justify-between font-semibold text-sm pt-2 border-t border-vera-line"><span>Total</span><span class="font-serif">${formatRp(orderTotal(o))}</span></div>
                     </div>
@@ -717,6 +941,8 @@
                 VeraDialog.keepFocus(() => {
                     renderOverview(state);
                     renderProductsTable(state);
+                    renderStockTable(state);
+                    renderVouchers(state);
                     renderOrdersTable(state);
                 });
             }

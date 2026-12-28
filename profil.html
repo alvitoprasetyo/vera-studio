@@ -76,10 +76,6 @@
                     <label for="postalCode" class="block text-xs text-vera-muted mb-1.5">Kode pos</label>
                     <input id="postalCode" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" maxlength="5" title="Kode pos terdiri dari 5 angka" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                 </div>
-                <div>
-                    <label for="phone" class="block text-xs text-vera-muted mb-1.5">Nomor WhatsApp</label>
-                    <input id="phone" name="phone" type="tel" autocomplete="tel" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
-                </div>
             </div>
             <div class="mt-6 flex flex-wrap items-center gap-4">
                 <button type="submit" class="px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition">Simpan alamat</button>
@@ -120,7 +116,9 @@
             $("profile-email").textContent = account.email;
             $("profile-role").textContent = account.role === "admin" ? "Admin" : "Buyer";
             form.reset();
-            Object.entries(VeraAuth.savedAddress(storage, account.email) || {}).forEach(([field, value]) => { form.elements[field].value = value; });
+            const saved = VeraAuth.savedAddress(storage, account.email);
+            // Alamat lama bisa masih menyimpan nomor WhatsApp, jadi hanya kolom di form ini yang diisi.
+            if (saved) ["address", "city", "postalCode"].forEach(field => { form.elements[field].value = saved[field]; });
         });
     </script>
 </body>

@@ -118,7 +118,7 @@
 
     function saveAddress(storage, email, input) {
         const saved = {};
-        for (const field of ["phone", "address", "city", "postalCode"]) {
+        for (const field of ["address", "city", "postalCode"]) {
             saved[field] = input[field].trim();
             if (!saved[field]) return failed("Semua kolom alamat wajib diisi.");
         }

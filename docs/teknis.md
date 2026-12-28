@@ -4,7 +4,7 @@
 
 **Tipe Aplikasi:** Demo portfolio: Storefront (`index.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), Profil (`profil.html`), & Serverless API Route (`/api/cek-ongkir`)
 
-**Versi:** `2.1.0`
+**Versi:** `2.2.0`
 
 ## 1. Gambaran Umum & Arsitektur
 
@@ -17,7 +17,7 @@ Toko dan admin berbagi data yang tersimpan di browser pengunjung. Pesanan dari t
                                                                   API key hanya di sini
 ```
 
-Jika API ongkir gagal, toko memakai tarif cadangan dari Pengaturan admin.
+Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `js/store.js`): tarif per kg dari Pengaturan admin, dikali faktor wilayah dari angka pertama kode pos, dengan asal Jakarta. Instan hanya untuk Jabodetabek.
 
 ## 2. Stack Teknologi
 
@@ -36,11 +36,11 @@ Jika API ongkir gagal, toko memakai tarif cadangan dari Pengaturan admin.
 ## 3. Struktur File Proyek
 
 * `index.html` — Toko: katalog, Quick View, keranjang, checkout, dan halaman sukses.
-* `admin.html` — Admin: ringkasan, produk, pesanan, dan pengaturan.
+* `admin.html` — Admin: ringkasan, produk, stok per varian, pesanan, voucher, dan pengaturan.
 * `login.html` — Masuk, daftar, lupa password, kotak masuk demo, dan contekan akun demo.
 * `profil.html` — Nama, email, jenis akun, dan alamat akun yang sedang masuk, serta tombol keluar.
 * `js/auth.js` — Akun demo, pendaftaran, dan sesi per tab. Dipakai semua halaman.
-* `js/store.js` — Data awal, penyimpanan, dan aturan stok, pesanan, serta ringkasan. Dipakai toko dan admin.
+* `js/store.js` — Data awal, penyimpanan, dan aturan stok, voucher, ongkir perkiraan, pesanan, serta ringkasan. Dipakai toko dan admin.
 * `js/dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
 * `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
 * `test/` — Test otomatis untuk `js/store.js`, `js/auth.js`, dan endpoint.
@@ -48,17 +48,18 @@ Jika API ongkir gagal, toko memakai tarif cadangan dari Pengaturan admin.
 
 ## 4. Manajemen Data
 
-Data toko ada di satu kunci `localStorage`, `vera-demo-v1`:
+Data toko ada di satu kunci `localStorage`, `vera-demo-v2` (data versi lama `vera-demo-v1` tidak dipakai lagi):
 
-* `products` — `{ id, name, category, price, stock, weight, sizes, image, desc }`. Stok dihitung per produk, bukan per ukuran.
-* `orders` — Data penerima, kurir, ongkir, pembayaran, status, dan salinan nama serta harga item saat dibeli.
+* `products` — `{ id, name, gender, category, price, weight, image, desc, variants }`. `variants` berisi `{ color, size, stock }`, jadi stok dihitung per warna dan ukuran.
+* `vouchers` — `{ code, percent, minSpend, active }`. Diskon memotong subtotal, bukan ongkir.
+* `orders` — Data penerima, kurir, ongkir, voucher dan potongannya, pembayaran, status, dan salinan nama serta harga item saat dibeli.
 * `settings` — Nama toko, WhatsApp, email, dan tarif ongkir cadangan.
 
-Halaman tidak menulis ke `localStorage` secara langsung, tetapi lewat fungsi di `js/store.js`: `saveProduct`, `deleteProduct`, `setOrderStatus`, `saveSettings`, `placeOrder`, dan `reset`. Isi keranjang disimpan per tab di `sessionStorage` (kunci `vera-cart`), jadi bertahan saat refresh dan pindah halaman.
+Halaman tidak menulis ke `localStorage` secara langsung, tetapi lewat fungsi di `js/store.js`: `saveProduct`, `deleteProduct`, `setStock`, `saveVoucher`, `deleteVoucher`, `setOrderStatus`, `saveSettings`, `placeOrder`, dan `reset`. Isi keranjang disimpan per tab di `sessionStorage` (kunci `vera-cart-v2`), jadi bertahan saat refresh dan pindah halaman.
 
 Aturan utama:
 
-* Pesanan ditahan jika harga, stok, atau ukuran berubah sejak barang masuk keranjang.
+* Pesanan ditahan jika harga, stok, atau varian berubah sejak barang masuk keranjang, atau jika potongan voucher tidak lagi sama.
 * Transfer dan e-wallet mulai dari `Menunggu Bayar`; COD langsung `Diproses`.
 * Pendapatan tidak menghitung pesanan `Menunggu Bayar`.
 
@@ -89,10 +90,17 @@ npm test
 ```
 
 ### B. Mengelola Produk
-Ubah produk di tab **Produk** pada `admin.html`. Perubahan langsung tampil di toko pada browser yang sama. Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `js/store.js`, lalu klik **Reset data demo** di Pengaturan.
+Ubah produk di tab **Produk** pada `admin.html`. Stok tiap warna dan ukuran diubah di tab **Stok**, dan kode promo di tab **Voucher**. Perubahan langsung tampil di toko pada browser yang sama. Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `js/store.js`, lalu klik **Reset data demo** di Pengaturan.
 
 ### C. Mengaktifkan API Ongkir
-Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang.
+Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang. Untuk demo, pakai key **sandbox** (Mode Testing di dashboard Biteship): tarifnya asli dan tidak memakai kuota bulanan.
+
+Jika toko tetap menampilkan "Tarif perkiraan", buka jawaban `/api/cek-ongkir` di tab Network. `503` berarti environment variable belum lengkap. `502` berarti permintaan ke Biteship gagal; jika ada, `code` berisi [kode error Biteship](https://biteship.com/id/docs/api/rates/error):
+
+* `40000001` — API key salah.
+* `40001001` — kode pos tidak dikenal, termasuk `ORIGIN_POSTAL_CODE`.
+* `40001070` — ada kurir di `COURIERS` yang belum diaktifkan di dashboard.
+* `42200000` atau `40200000` — kuota bulanan atau saldo habis.
 
 ### D. Mengubah Warna & Font Brand
 Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `admin.html`, `login.html`, dan `profil.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
