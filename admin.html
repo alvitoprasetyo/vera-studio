@@ -237,7 +237,7 @@
                                 <tr>
                                     <th class="px-5 py-3.5 font-medium">Produk</th>
                                     <th class="px-4 py-3.5 font-medium">Kategori</th>
-                                    <th class="px-4 py-3.5 font-medium">Warna &amp; Ukuran</th>
+                                    <th class="px-4 py-3.5 font-medium">Varian &amp; Size</th>
                                     <th class="px-4 py-3.5 font-medium">Harga</th>
                                     <th class="px-4 py-3.5 font-medium">Total Stok</th>
                                     <th class="px-5 py-3.5 font-medium text-right">Aksi</th>
@@ -273,7 +273,7 @@
                             <thead class="bg-[#faf9f7] border-b border-vera-line text-[10px] uppercase tracking-[0.18em] text-vera-muted">
                                 <tr>
                                     <th class="px-5 py-3.5 font-medium">Produk</th>
-                                    <th class="px-4 py-3.5 font-medium">Varian Warna</th>
+                                    <th class="px-4 py-3.5 font-medium">Varian</th>
                                     <th class="px-4 py-3.5 font-medium">Size</th>
                                     <th class="px-4 py-3.5 font-medium">Stok</th>
                                     <th class="px-4 py-3.5 font-medium">Status</th>
@@ -444,28 +444,25 @@
                             <option value="Kids">Kids</option>
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label for="pm-colors" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Warna (pisahkan koma) *</label>
-                        <input id="pm-colors" type="text" required aria-describedby="pm-variant-note" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
-                    </div>
-                    <div>
-                        <label for="pm-sizes" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Ukuran (pisahkan koma) *</label>
-                        <input id="pm-sizes" type="text" required aria-describedby="pm-variant-note" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
-                    </div>
-                </div>
-                <div>
-                    <label for="pm-stock" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Stok awal tiap varian baru *</label>
-                    <input id="pm-stock" type="number" min="0" max="100000" required aria-describedby="pm-variant-note" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
-                    <p id="pm-variant-note" class="mt-1.5 text-[11px] text-vera-muted">Setiap warna dan ukuran punya stok sendiri. Stok varian yang sudah ada diubah di tab Stok. Menghapus atau mengganti nama warna dan ukuran juga menghapus stoknya.</p>
-                </div>
+                <fieldset>
+                    <legend class="text-[11px] uppercase tracking-wider text-vera-muted mb-1">Varian dan size *</legend>
+                    <p class="mb-2 text-[11px] text-vera-muted">Klik varian untuk membuka daftar size dan stoknya.</p>
+                    <div id="pm-variants" class="space-y-2"></div>
+                    <button type="button" id="pm-add-variant" class="mt-2 px-4 py-2 border border-vera-line text-[11px] uppercase tracking-[0.12em] rounded-sm hover:border-vera-ink transition">+ Tambah varian</button>
+                </fieldset>
                 <div>
                     <label for="pm-weight" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Berat (gram) *</label>
                     <input id="pm-weight" type="number" min="1" max="50000" required placeholder="500" class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                 </div>
                 <div>
-                    <label for="pm-image" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">URL Gambar</label>
-                    <input id="pm-image" type="url" placeholder="https://..." class="w-full border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                    <label for="pm-image" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Foto Produk</label>
+                    <div class="flex items-center gap-4">
+                        <img id="pm-preview" alt="Pratinjau foto produk" class="w-16 h-20 object-cover rounded-sm bg-vera-stone flex-shrink-0">
+                        <div class="min-w-0">
+                            <input id="pm-image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="pm-image-note" class="w-full text-xs file:mr-3 file:px-4 file:py-2 file:border file:border-solid file:border-vera-line file:rounded-sm file:bg-white file:text-xs file:cursor-pointer hover:file:border-vera-ink">
+                            <p id="pm-image-note" role="status" class="mt-1.5 text-[11px] text-vera-muted"></p>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <label for="pm-desc" class="block text-[11px] uppercase tracking-wider text-vera-muted mb-1">Deskripsi</label>
@@ -473,7 +470,7 @@
                 </div>
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" id="cancel-product-modal" class="px-5 py-2.5 border border-vera-line text-xs uppercase tracking-[0.15em] rounded-sm hover:border-vera-ink">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 bg-vera-ink text-white text-xs uppercase tracking-[0.15em] rounded-sm hover:opacity-90">Simpan Produk</button>
+                    <button type="submit" id="pm-save" class="px-6 py-2.5 bg-vera-ink text-white text-xs uppercase tracking-[0.15em] rounded-sm hover:opacity-90 disabled:opacity-40">Simpan Produk</button>
                 </div>
             </form>
         </div>
@@ -496,7 +493,7 @@
     </div>
 
     <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toast" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-vera-ink text-white px-6 py-3 rounded-full text-xs tracking-wide shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+    <div id="toast" role="status" class="max-w-[calc(100vw-2rem)] w-max fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-vera-ink text-white px-6 py-3 rounded-full text-xs tracking-wide shadow-xl opacity-0 pointer-events-none transition-all duration-300">
         <span id="toast-msg">Tersimpan</span>
     </div>
 
@@ -505,7 +502,7 @@
     <script src="js/dialog.js"></script>
     <script>
         (function () {
-            const { KEY, createStore, browserStorage, formatRp, escapeHtml, colorsOf, sizesOf, totalStock, buildVariants, orderTotal, summarize } = VeraStore;
+            const { KEY, createStore, browserStorage, formatRp, escapeHtml, skusOf, stockOf, totalStock, findSize, orderTotal, summarize } = VeraStore;
             const store = createStore(browserStorage());
             const $ = id => document.getElementById(id);
 
@@ -536,7 +533,7 @@
             const tabTitles = {
                 overview: "Ringkasan Toko",
                 products: "Kelola Produk",
-                stock: "Stok per Varian",
+                stock: "Stok per Size",
                 orders: "Kelola Pesanan",
                 vouchers: "Kode Voucher",
                 settings: "Pengaturan Toko"
@@ -642,7 +639,7 @@
                             </div>
                         </td>
                         <td class="px-4 py-3.5 text-vera-muted">${escapeHtml(p.category)}<span class="block text-[10px]">${escapeHtml(p.gender)}</span></td>
-                        <td class="px-4 py-3.5 text-vera-muted">${escapeHtml(colorsOf(p).join(", "))}<span class="block text-[10px]">${escapeHtml(sizesOf(p).join(", "))}</span></td>
+                        <td class="px-4 py-3.5 text-vera-muted">${p.variants.map(v => `<span class="block"><span class="text-vera-ink">${escapeHtml(v.color)}</span> <span class="text-[10px]">${escapeHtml(v.sizes.map(it => it.size).join(", "))}</span></span>`).join("")}</td>
                         <td class="px-4 py-3.5 font-medium">${formatRp(p.price)}</td>
                         <td class="px-4 py-3.5">
                             <span class="${stockBadge(totalStock(p)).className}">${totalStock(p) || "Habis"}${totalStock(p) ? " pcs" : ""}</span>
@@ -660,7 +657,7 @@
 
             $("admin-product-gender").addEventListener("change", () => renderProductsTable(store.getState()));
 
-            // Stok per varian: produk, lalu warna, lalu ukuran
+            // Stok per size: produk, lalu varian, lalu size
             function renderStockTable(state) {
                 const q = $("stock-search").value.trim().toLowerCase();
                 const gender = $("stock-gender").value;
@@ -668,7 +665,7 @@
                 let shown = 0;
                 $("stock-tbody").innerHTML = state.products.map(p => {
                     if (!p.name.toLowerCase().includes(q) || (gender !== "Semua" && p.gender !== gender)) return "";
-                    const variants = p.variants.filter(v => status === "Semua" || stockBadge(v.stock).label === status);
+                    const variants = skusOf(p).filter(v => status === "Semua" || stockBadge(v.stock).label === status);
                     shown += variants.length;
                     return variants.map((v, i) => {
                         const firstOfColor = i === 0 || variants[i - 1].color !== v.color;
@@ -683,8 +680,8 @@
                             <td class="px-4 py-1.5 border-t border-vera-line"><span data-stock-badge class="${badge.className}">${badge.label}</span></td>
                         </tr>`;
                     }).join("");
-                }).join("") || '<tr><td colspan="5" class="px-5 py-10 text-center text-vera-muted">Tidak ada varian yang cocok.</td></tr>';
-                $("stock-count").textContent = `${shown} varian`;
+                }).join("") || '<tr><td colspan="5" class="px-5 py-10 text-center text-vera-muted">Tidak ada stok yang cocok.</td></tr>';
+                $("stock-count").textContent = `${shown} size`;
             }
 
             $("stock-search").addEventListener("input", () => renderStockTable(store.getState()));
@@ -758,6 +755,146 @@
 
             // Product Modal Logic
             const productModal = $("product-modal");
+            const NO_PHOTO = "https://placehold.co/600x800/e6e2dc/1a1a1a?text=VERA";
+            const PHOTO_NOTE = "JPG, PNG, atau WebP. Foto dikecilkan otomatis.";
+            const FIELD = "border border-vera-line rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-vera-ink";
+            let photo = NO_PHOTO;
+
+            function setPhoto(src, note) {
+                photo = src;
+                $("pm-preview").src = src;
+                $("pm-image-note").textContent = note;
+            }
+
+            // Dikecilkan karena foto disimpan di localStorage yang hanya sekitar 5 MB.
+            async function shrinkPhoto(file) {
+                const bitmap = await createImageBitmap(file);
+                const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+                const context = canvas.getContext("2d");
+                context.fillStyle = "#fff";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                return canvas.toDataURL("image/jpeg", 0.8);
+            }
+
+            $("pm-image").addEventListener("change", async (e) => {
+                const input = e.target;
+                const file = input.files[0];
+                if (!file) return;
+                $("pm-save").disabled = true;
+                let result = null;
+                try {
+                    result = await shrinkPhoto(file);
+                } catch {
+                    // Bukan gambar atau filenya rusak: pesan ditampilkan di bawah.
+                }
+                // Form bisa sudah ditutup atau fotonya diganti selama proses ini.
+                if (input.files[0] !== file) return;
+                $("pm-save").disabled = false;
+                if (result) {
+                    setPhoto(result, file.name);
+                } else {
+                    input.value = "";
+                    $("pm-image-note").textContent = "File ini tidak bisa dibaca sebagai gambar. Pilih JPG, PNG, atau WebP.";
+                }
+            });
+
+            // Editor bertingkat: varian, lalu size dan stok di dalamnya. saved menandai baris yang sudah tersimpan.
+            function addSize(variantEl, { size, stock }, saved) {
+                variantEl.querySelector("[data-sizes]").insertAdjacentHTML("beforeend", `
+                    <div data-size-row ${saved ? `data-saved-size="${escapeHtml(size)}"` : ""} class="flex items-center gap-2">
+                        <input data-size-name aria-label="Nama size" required maxlength="20" pattern=".*\\S.*" placeholder="Size" value="${escapeHtml(size)}" class="flex-1 min-w-0 ${FIELD}">
+                        <input data-size-stock aria-label="Stok" type="number" min="0" max="100000" required value="${stock}" class="w-24 ${FIELD}">
+                        <button type="button" data-del-size aria-label="Hapus size" class="px-2 py-2 text-xs text-red-600 hover:underline">Hapus</button>
+                    </div>
+                `);
+            }
+
+            function addVariant({ color, sizes }, saved) {
+                $("pm-variants").insertAdjacentHTML("beforeend", `
+                    <details data-variant ${saved ? `data-saved-color="${escapeHtml(color)}"` : ""} class="border border-vera-line rounded-sm">
+                        <summary class="px-3.5 py-2.5 text-sm cursor-pointer hover:bg-vera-stone"><span data-variant-label class="font-medium"></span> <span data-variant-info class="text-[11px] text-vera-muted"></span></summary>
+                        <div class="px-3.5 pt-2 pb-3.5 space-y-3">
+                            <label class="block text-[11px] uppercase tracking-wider text-vera-muted">Nama varian
+                                <input data-variant-name required maxlength="40" pattern=".*\\S.*" placeholder="Contoh: Hitam" value="${escapeHtml(color)}" class="mt-1 w-full normal-case tracking-normal text-vera-ink ${FIELD}">
+                            </label>
+                            <div>
+                                <div class="flex gap-2 mb-1 text-[11px] uppercase tracking-wider text-vera-muted"><span class="flex-1">Size</span><span class="w-24">Stok</span><span class="w-[3.25rem]"></span></div>
+                                <div data-sizes class="space-y-2"></div>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <button type="button" data-add-size class="py-2 underline underline-offset-4">+ Tambah size</button>
+                                <button type="button" data-del-variant class="py-2 text-red-600 hover:underline">Hapus varian</button>
+                            </div>
+                        </div>
+                    </details>
+                `);
+                const el = $("pm-variants").lastElementChild;
+                sizes.forEach(s => addSize(el, s, saved));
+                return el;
+            }
+
+            // Judul tiap varian dan larangan nama kembar, dihitung ulang setiap ada perubahan.
+            function checkVariants() {
+                const flagDuplicates = (inputs, message) => {
+                    const names = inputs.map(el => el.value.trim().toLowerCase());
+                    inputs.forEach((el, i) => el.setCustomValidity(names[i] && names.indexOf(names[i]) !== i ? message : ""));
+                };
+                const variants = [...$("pm-variants").children];
+                flagDuplicates(variants.map(el => el.querySelector("[data-variant-name]")), "Nama varian ini sudah dipakai.");
+                variants.forEach(el => {
+                    const sizes = [...el.querySelectorAll("[data-size-name]")];
+                    const stock = [...el.querySelectorAll("[data-size-stock]")].reduce((sum, input) => sum + Number(input.value), 0);
+                    flagDuplicates(sizes, "Size ini sudah ada di varian ini.");
+                    el.querySelector("[data-variant-label]").textContent = el.querySelector("[data-variant-name]").value.trim() || "Varian baru";
+                    el.querySelector("[data-variant-info]").textContent = `${sizes.length} size, stok ${stock}`;
+                });
+            }
+
+            function readVariants(saved) {
+                return [...$("pm-variants").children].map(el => ({
+                    color: el.querySelector("[data-variant-name]").value.trim(),
+                    sizes: [...el.querySelectorAll("[data-size-row]")].map(row => {
+                        const input = row.querySelector("[data-size-stock]");
+                        // Stok yang tidak diubah di form diambil dari data terbaru, karena pesanan bisa masuk saat form terbuka.
+                        const current = saved && input.value === input.defaultValue && findSize(saved, el.dataset.savedColor, row.dataset.savedSize);
+                        return { size: row.querySelector("[data-size-name]").value.trim(), stock: current ? current.stock : Number(input.value) };
+                    })
+                }));
+            }
+
+            $("pm-variants").addEventListener("input", checkVariants);
+            // Kolom yang salah di dalam varian tertutup tidak bisa difokus browser, jadi variannya dibuka dulu.
+            $("pm-variants").addEventListener("invalid", e => { e.target.closest("details").open = true; }, true);
+            $("pm-variants").addEventListener("click", (e) => {
+                const variantEl = e.target.closest("[data-variant]");
+                if (e.target.closest("[data-add-size]")) {
+                    addSize(variantEl, { size: "", stock: 0 }, false);
+                    variantEl.querySelector("[data-size-row]:last-child [data-size-name]").focus();
+                } else if (e.target.closest("[data-del-size]")) {
+                    if (variantEl.querySelectorAll("[data-size-row]").length === 1) return showToast("Varian butuh minimal satu size.");
+                    e.target.closest("[data-size-row]").remove();
+                    variantEl.querySelector("[data-add-size]").focus();
+                } else if (e.target.closest("[data-del-variant]")) {
+                    if ($("pm-variants").children.length === 1) return showToast("Produk butuh minimal satu varian.");
+                    variantEl.remove();
+                    $("pm-add-variant").focus();
+                } else {
+                    return;
+                }
+                checkVariants();
+            });
+            $("pm-add-variant").addEventListener("click", () => {
+                // Size varian terakhir disalin karena biasanya sama; stoknya mulai dari 0.
+                const sizes = [...$("pm-variants").lastElementChild.querySelectorAll("[data-size-name]")].map(el => ({ size: el.value, stock: 0 }));
+                const el = addVariant({ color: "", sizes }, false);
+                el.open = true;
+                el.querySelector("[data-variant-name]").focus();
+                checkVariants();
+            });
 
             function openProductModal(product) {
                 editingId = product ? product.id : null;
@@ -766,11 +903,14 @@
                 $("pm-category").value = product ? product.category : "Outer";
                 $("pm-price").value = product ? product.price : "";
                 $("pm-gender").value = product ? product.gender : "Female";
-                $("pm-stock").value = product ? "0" : "10";
-                $("pm-colors").value = product ? colorsOf(product).join(", ") : "Hitam";
                 $("pm-weight").value = product ? product.weight : "500";
-                $("pm-sizes").value = product ? sizesOf(product).join(", ") : "S, M, L, XL";
-                $("pm-image").value = product ? product.image : "";
+                $("pm-variants").innerHTML = "";
+                (product ? product.variants : [{ color: "Hitam", sizes: ["S", "M", "L", "XL"].map(size => ({ size, stock: 10 })) }])
+                    .forEach(v => addVariant(v, Boolean(product)));
+                checkVariants();
+                $("pm-image").value = "";
+                $("pm-save").disabled = false;
+                setPhoto(product ? product.image : NO_PHOTO, PHOTO_NOTE);
                 $("pm-desc").value = product ? product.desc : "";
                 productModal.classList.replace("hidden", "flex");
                 VeraDialog.open(productModal, closeProductModal);
@@ -788,23 +928,22 @@
 
             $("product-form").addEventListener("submit", (e) => {
                 e.preventDefault();
-                const list = id => [...new Set($(id).value.split(",").map(s => s.trim()).filter(Boolean))];
-                const colors = list("pm-colors");
-                const sizes = list("pm-sizes");
-                // Dibaca ulang karena stok bisa berkurang oleh pesanan saat form ini terbuka.
                 const saved = store.getState().products.find(p => p.id === editingId);
-                store.saveProduct({
+                const ok = store.saveProduct({
                     ...(editingId && { id: editingId }),
                     name: $("pm-name").value.trim(),
                     category: $("pm-category").value,
                     price: Number($("pm-price").value),
                     gender: $("pm-gender").value,
                     weight: Number($("pm-weight").value),
-                    variants: buildVariants(colors.length ? colors : ["Default"], sizes.length ? sizes : ["One Size"],
-                        saved ? saved.variants : [], Number($("pm-stock").value)),
-                    image: $("pm-image").value.trim() || "https://placehold.co/600x800/e6e2dc/1a1a1a?text=VERA",
+                    variants: readVariants(saved),
+                    image: photo,
                     desc: $("pm-desc").value.trim()
                 });
+                if (!ok) {
+                    showToast("Penyimpanan browser penuh. Hapus produk berfoto yang tidak dipakai, lalu simpan lagi.");
+                    return;
+                }
                 showToast(editingId ? "Produk berhasil diperbarui." : "Produk baru ditambahkan.");
                 renderAll();
                 closeProductModal();

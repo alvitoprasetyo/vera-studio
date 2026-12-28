@@ -19,26 +19,26 @@
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **UAT-01** | Navigasi Sticky | Scroll halaman ke bawah menuju katalog & footer | Header tetap menempel (*sticky*) di bagian atas layar | `[x]` | PASS |
-| **UAT-02** | Toggle Pencarian | Klik ikon kaca pembesar di navbar, ketik "Mantel", lalu klik Tutup | Bar pencarian terbuka, katalog menyaring produk sesuai kata kunci, dan bar bisa ditutup | `[x]` | PASS |
-| **UAT-03** | Empty State Pencarian | Ketik kata kunci acak yang tidak ada (misal: "Sepatu") | Muncul pesan *"Produk tidak ditemukan"* dan tombol **Reset Filter** berfungsi | `[x]` | PASS |
-| **UAT-04** | Hero Banner CTA | Klik tombol **Lihat Koleksi** pada hero banner | Halaman menggulir halus (*smooth scroll*) menuju bagian katalog | `[x]` | PASS |
+| **UAT-02** | Toggle Pencarian | Klik ikon kaca pembesar di navbar, ketik "Mantel", lalu tekan Enter | Dari beranda, `katalog.html` terbuka dengan hasil sesuai kata kunci. Di katalog, produk tersaring saat mengetik | `[x]` | PASS |
+| **UAT-03** | Empty State Pencarian | Di katalog, ketik kata kunci acak yang tidak ada (misal: "Sepatu") | Muncul pesan *"Produk tidak ditemukan"* dan tombol **Reset Filter** berfungsi | `[x]` | PASS |
+| **UAT-04** | Hero Banner CTA | Klik tombol **Lihat Koleksi** pada hero banner | Halaman `katalog.html` terbuka | `[x]` | PASS |
 | **UAT-05** | Form Newsletter | Masukkan email valid di footer dan klik **Daftar** | Muncul notifikasi toast konfirmasi pendaftaran dan kolom email kembali kosong | `[x]` | PASS |
 
-## 2. Katalog Produk, Filter & Pemilihan Ukuran (`index.html`)
+## 2. Top Produk & Katalog (`index.html`, `katalog.html`)
 
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **UAT-06** | Filter Kategori | Klik filter `Male`, `Female`, `Kids`, lalu gabungkan dengan `Outer`, `Atasan`, `Bawahan`, `Dress`, atau `Aksesori` | Jumlah produk dan tampilan grid berubah sesuai kategori yang dipilih | `[x]` | PASS |
 | **UAT-07** | Pengurutan Harga | Pilih **Harga Terendah** dan **Harga Tertinggi** pada dropdown sort | Urutan produk berubah otomatis sesuai harga | `[x]` | PASS |
-| **UAT-08** | Pilih Ukuran di Kartu | Klik tombol ukuran (misal `L`) langsung pada kartu produk | Tombol `L` aktif (berwarna gelap) dan label `Ukuran:` ikut berubah menjadi `L` | `[x]` | PASS |
-| **UAT-09** | Produk One Size | Lihat kartu produk kategori `Aksesori` (Tote Bag / Kacamata) | Hanya menampilkan ukuran `One Size` secara rapi | `[x]` | PASS |
+| **UAT-08** | Top Produk di Beranda | Buka `index.html`, lalu klik **See more products** | Beranda hanya menampilkan 8 produk terlaris; tombol membuka katalog berisi semua produk | `[x]` | PASS |
+| **UAT-09** | Produk One Size | Buka produk `Aksesori` (Tote Bag / Kacamata), lalu pilih varian | Size `One Size` langsung terpilih | `[x]` | PASS |
 
-## 3. Quick View Modal (`index.html`)
+## 3. Quick View Modal (`index.html`, `katalog.html`)
 
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **UAT-10** | Buka & Sinkronisasi Size | Pilih ukuran `XL` di kartu produk, lalu klik foto produk / **Quick View** | Modal terbuka menampilkan foto, deskripsi, harga, dan ukuran `XL` sudah terpilih otomatis | `[x]` | PASS |
-| **UAT-11** | Tambah dari Quick View | Ubah ukuran di modal lalu klik **Tambah ke Keranjang** | Produk masuk ke keranjang dengan ukuran baru, modal tertutup, dan muncul toast notifikasi | `[x]` | PASS |
+| **UAT-10** | Produk, Varian, Size | Klik foto produk / **Pilih Varian**, lalu klik satu varian | Awalnya hanya varian yang tampil; size milik varian itu muncul setelah varian diklik, dan yang habis dicoret | `[x]` | PASS |
+| **UAT-11** | Tambah dari Quick View | Pilih varian dan size, lalu klik **Tambah ke Keranjang** | Tombol baru aktif setelah size dipilih; produk masuk ke keranjang dengan varian dan size itu, modal tertutup, dan muncul toast notifikasi | `[x]` | PASS |
 
 ## 4. Slide-over Keranjang Belanja (`index.html`)
 
@@ -65,7 +65,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **UAT-21** | Navigasi Tab & Sidebar | Pindah antar tab `Ringkasan`, `Produk`, `Pesanan`, `Pengaturan` (dan toggle sidebar di mobile) | Konten tab berganti mulus, judul halaman berubah, dan sidebar mobile dapat dibuka/ditutup | `[x]` | PASS |
 | **UAT-22** | KPI & Grafik Ringkasan | Buka tab `Ringkasan` | Menampilkan Total Pendapatan, Total Pesanan, Produk Aktif, Stok Menipis, grafik 7 hari, dan 4 pesanan terbaru | `[x]` | PASS |
-| **UAT-23** | Tambah Produk Baru | Klik **+ Tambah Produk**, isi form lengkap, lalu klik **Simpan Produk** | Produk baru muncul di tabel produk, jumlah badge & KPI bertambah, dan muncul toast notifikasi | `[x]` | PASS |
+| **UAT-23** | Tambah Produk Baru | Klik **+ Tambah Produk**, isi form, upload foto, buka varian untuk mengisi size dan stok, lalu klik **Simpan Produk** | Produk baru muncul di tabel produk, jumlah badge & KPI bertambah, dan muncul toast notifikasi | `[x]` | PASS |
 | **UAT-24** | Edit & Hapus Produk | Klik **Edit** untuk mengubah harga/stok, lalu uji tombol **Hapus** | Perubahan tersimpan di tabel & KPI stok menipis ter-update; produk yang dihapus hilang dari daftar | `[x]` | PASS |
 | **UAT-25** | Pencarian & Filter Produk | Cari nama produk, lalu filter kategori | Tabel terfilter sesuai kriteria | `[x]` | PASS |
 | **UAT-26** | Kelola & Ubah Status Pesanan | Filter status pesanan, ubah dropdown status dari `Diproses` ke `Dikirim` | Warna badge status berubah otomatis dan jumlah pesanan perlu diproses di tab `Ringkasan` ikut berubah | `[x]` | PASS |
@@ -102,7 +102,7 @@
 | **UAT-40** | Reset Data Demo | Klik **Reset data demo** di Pengaturan dan setujui | Produk, pesanan, dan pengaturan kembali ke awal | `[x]` | PASS |
 | **UAT-41** | Data Bertahan | Ubah data di admin, lalu refresh halaman | Perubahan tetap ada | `[x]` | PASS |
 
-| **UAT-60** | Stok per Varian | Buka tab `Stok`, ubah stok satu warna dan ukuran, lalu lihat toko | Stok tampil per produk, warna, dan ukuran; varian yang habis dicoret di toko | `[x]` | PASS |
+| **UAT-60** | Stok per Size | Buka tab `Stok`, ubah stok satu size, lalu lihat toko | Stok tampil per produk, varian, dan size; yang habis dicoret di toko | `[x]` | PASS |
 | **UAT-61** | Voucher Pembeli | Pakai `HUTRI81` saat checkout, lalu coba kode asing | Subtotal terpotong 17% dan tercatat di pesanan; kode asing menampilkan pesan | `[x]` | PASS |
 | **UAT-62** | Voucher Penjual | Buat voucher di tab `Voucher`, lalu nonaktifkan `HUTRI81` saat checkout terbuka | Voucher baru muncul di daftar; potongan `HUTRI81` langsung hilang di checkout | `[x]` | PASS |
 | **UAT-63** | Ongkir per Wilayah | Isi kode pos `12190`, `40111`, `60226`, dan `99111` tanpa API | Tarif perkiraan berbeda untuk tiap wilayah | `[x]` | PASS |

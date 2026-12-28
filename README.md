@@ -10,8 +10,8 @@ Demo toko fashion dan panel admin yang saling terhubung: checkout di toko, dan p
 
 ## Fitur
 
-- **Toko:** 50 produk Male, Female, dan Kids dengan pilihan warna dan ukuran, pencarian, filter, Quick View, keranjang, dan checkout.
-- **Admin:** ringkasan penjualan, pengelolaan produk, stok per warna dan ukuran, pesanan, voucher, serta pengaturan toko.
+- **Toko:** top produk di beranda dan 50 produk di halaman katalog dengan pencarian dan filter. Pembeli membuka produk, memilih varian, lalu size, dan lanjut ke keranjang dan checkout.
+- **Admin:** ringkasan penjualan, pengelolaan produk bertingkat (produk, varian, size) dengan upload foto, stok per size, pesanan, voucher, serta pengaturan toko.
 - **Data terhubung:** perubahan di satu tab langsung tampil di tab lain, termasuk stok dan harga.
 - **Voucher:** penjual membuat dan mengatur kode di admin, pembeli memakainya saat checkout. Contoh yang aktif: `HUTRI81` (diskon 17%).
 - **Ongkir:** endpoint serverless ke API Biteship. Jika API gagal, tarif dihitung dari wilayah kode pos dan berat.
@@ -30,11 +30,12 @@ npm test
 ## Struktur
 
 ```text
-index.html       Toko
+index.html       Beranda toko dan top produk
+katalog.html     Semua produk, pencarian, dan filter
 admin.html       Panel admin
 login.html       Masuk, daftar, dan lupa password
 profil.html      Profil akun dan alamat
-js/              Data bersama, akun, dan perilaku modal
+js/              Data bersama, perilaku toko, akun, dan modal
 api/             Endpoint ongkir (Vercel Function)
 test/            Test otomatis
 docs/            Dokumentasi

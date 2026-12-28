@@ -24,8 +24,8 @@ test("pesanan tersimpan, terlihat dari tab lain, dan mengurangi stok", () => {
   assert.equal(r.order.status, "Menunggu Bayar");
   assert.equal(admin.getState().orders[0].id, r.order.id);
   assert.equal(V.totalStock(byId(admin, 1)), V.totalStock(p) - 3);
-  assert.equal(V.findVariant(byId(admin, 1), "Camel", "M").stock, V.findVariant(p, "Camel", "M").stock - 1);
-  assert.equal(V.findVariant(byId(admin, 1), "Hitam", "M").stock, V.findVariant(p, "Hitam", "M").stock);
+  assert.equal(V.findSize(byId(admin, 1), "Camel", "M").stock, V.findSize(p, "Camel", "M").stock - 1);
+  assert.equal(V.findSize(byId(admin, 1), "Hitam", "M").stock, V.findSize(p, "Hitam", "M").stock);
   assert.equal(V.orderTotal(r.order), p.price * 3 + 15000);
 });
 
@@ -50,17 +50,42 @@ test("pesanan ditahan jika harga berubah, stok kurang, atau keranjang kosong", (
 });
 
 test("keranjang membatasi per varian dan membuang varian yang dihapus", () => {
-  const p = { id: 1, name: "A", price: 10, image: "", variants: [{ color: "Hitam", size: "S", stock: 3 }, { color: "Putih", size: "S", stock: 1 }] };
+  const p = { id: 1, name: "A", price: 10, image: "", variants: [{ color: "Hitam", sizes: [{ size: "S", stock: 3 }] }, { color: "Putih", sizes: [{ size: "S", stock: 1 }] }] };
   const r = V.reconcileCart([line(p, "Hitam", "S", 3), line(p, "Putih", "S", 2), line(p, "Hitam", "XL", 1)], [p]);
   assert.deepEqual(r.cart.map(i => [i.color, i.size, i.qty]), [["Hitam", "S", 3], ["Putih", "S", 1]]);
   assert.equal(r.notices.length, 2);
   assert.equal(V.reconcileCart([line(p, "Hitam", "S", 1)], []).cart.length, 0);
 });
 
-test("mengubah varian mempertahankan stok yang sudah ada", () => {
-  const old = [{ color: "Hitam", size: "S", stock: 3 }, { color: "Merah", size: "S", stock: 9 }];
-  assert.deepEqual(V.buildVariants(["Hitam", "Putih"], ["S", "M"], old, 5).map(v => [v.color, v.size, v.stock]),
-    [["Hitam", "S", 3], ["Hitam", "M", 5], ["Putih", "S", 5], ["Putih", "M", 5]]);
+test("data lama yang datar dikonversi ke produk > varian > size tanpa kehilangan stok", () => {
+  const state = V.createStore(memory(), now).getState();
+  const nested = structuredClone(state.products);
+  state.products.forEach(p => { p.variants = V.skusOf(p); });
+  assert.deepEqual(V.createStore(memory(JSON.stringify(state)), now).getState().products, nested);
+});
+
+test("produk teratas urut dari yang terlaris, tanpa stok habis dan pesanan belum dibayar", () => {
+  const product = (id, stock) => ({ id, variants: [{ color: "A", sizes: [{ size: "S", stock }] }] });
+  const order = (status, productId, qty) => ({ status, items: [{ productId, qty }] });
+  const state = {
+    products: [product(1, 5), product(2, 5), product(3, 0), product(4, 5)],
+    orders: [order("Selesai", 2, 1), order("Diproses", 4, 3), order("Selesai", 3, 9), order("Menunggu Bayar", 1, 9)]
+  };
+  assert.deepEqual(V.topProducts(state, 2).map(p => p.id), [4, 2]);
+  assert.deepEqual(V.topProducts(state, 9).map(p => p.id), [4, 2, 1]);
+});
+
+test("foto yang memenuhi penyimpanan ditolak tanpa merusak data", () => {
+  const storage = memory();
+  const s = V.createStore(storage, now), p = byId(s, 1);
+  assert.equal(s.saveProduct({ ...p, image: "x".repeat(4000000) }), false);
+  const { setItem } = storage;
+  storage.setItem = () => { throw new Error("QuotaExceededError"); };
+  assert.equal(s.saveProduct({ ...p, name: "Baru" }), false);
+  storage.setItem = setItem;
+  assert.deepEqual(byId(s, 1), p);
+  assert.equal(s.saveProduct({ ...p, name: "Baru" }), true);
+  assert.equal(byId(V.createStore(storage, now), 1).name, "Baru");
 });
 
 test("katalog awal: 50 produk, tiga gender, dan contoh stok habis di tiap gender", () => {
@@ -142,7 +167,7 @@ test("reset mengembalikan data awal", () => {
 
 test("ringkasan tidak menghitung pesanan yang belum dibayar", () => {
   const order = (status, price, day) => ({ status, shipping: 0, createdAt: new Date(2026, 11, day, 9).toISOString(), items: [{ price, qty: 1 }] });
-  const state = { products: [4, 5, 0].map(stock => ({ variants: [{ stock }] })), orders: [order("Selesai", 100, 28), order("Menunggu Bayar", 900, 28), order("Diproses", 300, 22), order("Selesai", 50, 21)] };
+  const state = { products: [4, 5, 0].map(stock => ({ variants: [{ sizes: [{ stock }] }] })), orders: [order("Selesai", 100, 28), order("Menunggu Bayar", 900, 28), order("Diproses", 300, 22), order("Selesai", 50, 21)] };
   const r = V.summarize(state, now());
   assert.equal(r.revenue, 450);
   assert.equal(r.averageOrder, 150);
@@ -163,7 +188,7 @@ test("format tampilan", () => {
 });
 
 test("harga dan stok yang berubah bersamaan sama-sama diberitahukan", () => {
-  const p = { id: 1, name: "A", price: 20, image: "", variants: [{ color: "Hitam", size: "S", stock: 1 }] };
+  const p = { id: 1, name: "A", price: 20, image: "", variants: [{ color: "Hitam", sizes: [{ size: "S", stock: 1 }] }] };
   const { cart, notices } = V.reconcileCart([{ ...line(p, "Hitam", "S", 2), price: 10 }], [p]);
   assert.deepEqual([cart[0].qty, cart[0].price], [1, 20]);
   assert.match(notices.join(" "), /disesuaikan dengan stok/);

@@ -2,7 +2,7 @@
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
-**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), Profil (`profil.html`), & Serverless API Route (`/api/cek-ongkir`)
+**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html` dan `katalog.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), Profil (`profil.html`), & Serverless API Route (`/api/cek-ongkir`)
 
 **Versi:** `2.2.0`
 
@@ -11,7 +11,7 @@
 Toko dan admin berbagi data yang tersimpan di browser pengunjung. Pesanan dari toko langsung muncul di admin, dan perubahan di admin langsung tampil di toko. Setiap pengunjung punya data demo sendiri.
 
 ```text
-[index.html (Toko)] <---> [js/store.js + localStorage] <---> [admin.html (Admin)]
+[index.html & katalog.html (Toko)] <---> [js/store.js + localStorage] <---> [admin.html (Admin)]
          |
          +--- POST /api/cek-ongkir (kode pos, berat, nilai) ---> [Vercel Function] ---> [API Biteship]
                                                                   API key hanya di sini
@@ -35,8 +35,10 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 
 ## 3. Struktur File Proyek
 
-* `index.html` — Toko: katalog, Quick View, keranjang, checkout, dan halaman sukses.
-* `admin.html` — Admin: ringkasan, produk, stok per varian, pesanan, voucher, dan pengaturan.
+* `index.html` — Beranda: hero, 8 produk terlaris yang masih ada stoknya, dan tautan ke katalog.
+* `katalog.html` — Semua produk dengan pencarian (`?q=`), filter, dan pengurutan.
+* `js/toko.js` — Perilaku kedua halaman itu, termasuk HTML Quick View, keranjang, checkout, dan halaman sukses.
+* `admin.html` — Admin: ringkasan, produk, stok per size, pesanan, voucher, dan pengaturan.
 * `login.html` — Masuk, daftar, lupa password, kotak masuk demo, dan contekan akun demo.
 * `profil.html` — Nama, email, jenis akun, dan alamat akun yang sedang masuk, serta tombol keluar.
 * `js/auth.js` — Akun demo, pendaftaran, dan sesi per tab. Dipakai semua halaman.
@@ -50,7 +52,7 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 
 Data toko ada di satu kunci `localStorage`, `vera-demo-v2` (data versi lama `vera-demo-v1` tidak dipakai lagi):
 
-* `products` — `{ id, name, gender, category, price, weight, image, desc, variants }`. `variants` berisi `{ color, size, stock }`, jadi stok dihitung per warna dan ukuran.
+* `products` — `{ id, name, gender, category, price, weight, image, desc, variants }`. Produk tersusun 3 layer: produk, varian, lalu size. `variants` berisi `{ color, sizes: [{ size, stock }] }`, jadi stok dihitung per size di tiap varian. Data lama yang masih datar dikonversi saat dibaca. `image` berisi URL (data awal) atau foto upload sebagai data URL JPEG.
 * `vouchers` — `{ code, percent, minSpend, active }`. Diskon memotong subtotal, bukan ongkir.
 * `orders` — Data penerima, kurir, ongkir, voucher dan potongannya, pembayaran, status, dan salinan nama serta harga item saat dibeli.
 * `settings` — Nama toko, WhatsApp, email, dan tarif ongkir cadangan.
@@ -81,7 +83,7 @@ Pendaftaran dan login akun pendaftar butuh `https://`, `localhost`, atau `file:/
 ## 5. Cara Menjalankan & Mengelola Proyek
 
 ### A. Menjalankan Secara Lokal
-Klik dua kali `index.html`, `login.html`, atau `admin.html`. Sinkronisasi antartab paling andal lewat server lokal, misalnya *Live Server* di VS Code. Di keduanya checkout memakai tarif cadangan karena endpoint ongkir hanya berjalan di Vercel.
+Klik dua kali `index.html`, `katalog.html`, `login.html`, atau `admin.html`. Sinkronisasi antartab paling andal lewat server lokal, misalnya *Live Server* di VS Code. Di keduanya checkout memakai tarif cadangan karena endpoint ongkir hanya berjalan di Vercel.
 
 Test otomatis (diuji dengan Node.js 26):
 
@@ -90,7 +92,11 @@ npm test
 ```
 
 ### B. Mengelola Produk
-Ubah produk di tab **Produk** pada `admin.html`. Stok tiap warna dan ukuran diubah di tab **Stok**, dan kode promo di tab **Voucher**. Perubahan langsung tampil di toko pada browser yang sama. Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `js/store.js`, lalu klik **Reset data demo** di Pengaturan.
+Ubah produk di tab **Produk** pada `admin.html`. Klik varian di form produk untuk mengatur size dan stoknya; stok juga bisa diubah cepat di tab **Stok**, dan kode promo di tab **Voucher**. Perubahan langsung tampil di toko pada browser yang sama.
+
+Foto produk di-upload dari perangkat, dikecilkan ke maksimal 800 px, dan disimpan di `localStorage`. Kapasitasnya terbatas (sekitar 5 MB per browser, kira-kira puluhan foto); jika penuh, produk tidak disimpan dan admin diberi tahu.
+
+Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `js/store.js`, lalu klik **Reset data demo** di Pengaturan.
 
 ### C. Mengaktifkan API Ongkir
 Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang. Untuk demo, pakai key **sandbox** (Mode Testing di dashboard Biteship): tarifnya asli dan tidak memakai kuota bulanan.
@@ -103,7 +109,7 @@ Jika toko tetap menampilkan "Tarif perkiraan", buka jawaban `/api/cek-ongkir` di
 * `42200000` atau `40200000` — kuota bulanan atau saldo habis.
 
 ### D. Mengubah Warna & Font Brand
-Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `admin.html`, `login.html`, dan `profil.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
+Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `katalog.html`, `admin.html`, `login.html`, dan `profil.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
 
 ## 6. Keterbatasan & Catatan Keamanan
 

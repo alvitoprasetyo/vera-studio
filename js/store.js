@@ -1,8 +1,10 @@
-// Data dan aturan bersama untuk index.html dan admin.html.
+// Data dan aturan bersama untuk halaman toko dan admin.
 // Script biasa, bukan module, supaya halaman tetap jalan saat dibuka dengan klik dua kali.
 (function () {
     const KEY = "vera-demo-v2";
     const UNPAID = "Menunggu Bayar";
+    // Batas localStorage sekitar 5 juta karakter; sisanya dicadangkan untuk pesanan dan akun.
+    const MAX_SIZE = 4000000;
     const PHOTO = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=85`;
 
     // [id, nama, gender, kategori, harga, berat (gram), ukuran, { warna: stok per ukuran }, foto, deskripsi]
@@ -59,7 +61,7 @@
         [50, "Topi Pantai Anak", "Kids", "Aksesori", 159000, 100, ["One Size"], { Krem: [6] }, "1554342321-0776d282ceac", "Topi bertepi lebar yang melindungi wajah anak dari matahari."]
     ].map(([id, name, gender, category, price, weight, sizes, stocks, photo, desc]) => ({
         id, name, gender, category, price, weight, image: PHOTO(photo), desc,
-        variants: Object.entries(stocks).flatMap(([color, list]) => sizes.map((size, i) => ({ color, size, stock: list[i] })))
+        variants: Object.entries(stocks).map(([color, list]) => ({ color, sizes: sizes.map((size, i) => ({ size, stock: list[i] })) }))
     }));
 
     const SEED_VOUCHERS = [{ code: "HUTRI81", percent: 17, minSpend: 0, active: true }];
@@ -159,16 +161,32 @@
         return String(value).replace(/[&<>"']/g, c => ENTITIES[c]);
     }
 
-    // ----- Varian -----
-    const colorsOf = product => [...new Set(product.variants.map(v => v.color))];
-    const sizesOf = product => [...new Set(product.variants.map(v => v.size))];
-    const totalStock = product => product.variants.reduce((sum, v) => sum + v.stock, 0);
-    const findVariant = (product, color, size) => product.variants.find(v => v.color === color && v.size === size);
+    // ----- Produk: 3 layer, produk > varian (warna) > size -----
+    const skusOf = product => product.variants.flatMap(v => v.sizes.map(s => ({ color: v.color, size: s.size, stock: s.stock })));
+    const sizesOf = product => [...new Set(skusOf(product).map(s => s.size))];
+    const stockOf = variant => variant.sizes.reduce((sum, s) => sum + s.stock, 0);
+    const totalStock = product => product.variants.reduce((sum, v) => sum + stockOf(v), 0);
+    const findSize = (product, color, size) => product.variants.find(v => v.color === color)?.sizes.find(s => s.size === size);
 
-    // Semua kombinasi warna dan ukuran; varian yang sudah ada mempertahankan stoknya.
-    function buildVariants(colors, sizes, existing, newStock) {
-        return colors.flatMap(color => sizes.map(size =>
-            existing.find(v => v.color === color && v.size === size) || { color, size, stock: newStock }));
+    // Data pengunjung lama masih datar: [{ color, size, stock }].
+    function nestVariants(variants) {
+        if (variants.every(v => v.sizes)) return variants;
+        return [...new Set(variants.map(v => v.color))].map(color => ({
+            color,
+            sizes: variants.filter(v => v.color === color).map(({ size, stock }) => ({ size, stock }))
+        }));
+    }
+
+    // Produk terlaris dari pesanan yang sudah dibayar; yang stoknya habis dilewati.
+    function topProducts(state, count) {
+        const sold = new Map();
+        state.orders.filter(o => o.status !== UNPAID).forEach(o => o.items.forEach(it => {
+            sold.set(it.productId, (sold.get(it.productId) || 0) + it.qty);
+        }));
+        return state.products
+            .filter(p => totalStock(p) > 0)
+            .sort((a, b) => (sold.get(b.id) || 0) - (sold.get(a.id) || 0))
+            .slice(0, count);
     }
 
     function sizeLabel(sizes) {
@@ -201,7 +219,7 @@
         cart.forEach(item => {
             const label = `(${item.color}, ${item.size})`;
             const p = products.find(it => it.id === item.id);
-            const variant = p && findVariant(p, item.color, item.size);
+            const variant = p && findSize(p, item.color, item.size);
             if (!variant) {
                 notices.push(`${item.name} ${label} tidak lagi tersedia.`);
                 return;
@@ -275,7 +293,10 @@
             } catch {
                 state = null;
             }
-            if (isValid(state)) return state;
+            if (isValid(state)) {
+                state.products.forEach(p => { p.variants = nestVariants(p.variants); });
+                return state;
+            }
             write(seed(now()));
             return JSON.parse(memory);
         }
@@ -291,12 +312,21 @@
 
         return {
             getState: read,
+            // false jika foto membuat penyimpanan penuh; data yang tersimpan tidak berubah.
             saveProduct(product) {
-                update(state => {
-                    const index = state.products.findIndex(p => p.id === product.id);
-                    if (index !== -1) state.products[index] = product;
-                    else state.products.unshift({ ...product, id: product.id || Math.max(0, ...state.products.map(p => p.id)) + 1 });
-                });
+                const state = read();
+                const index = state.products.findIndex(p => p.id === product.id);
+                if (index !== -1) state.products[index] = product;
+                else state.products.unshift({ ...product, id: product.id || Math.max(0, ...state.products.map(p => p.id)) + 1 });
+                const json = JSON.stringify(state);
+                if (json.length > MAX_SIZE) return false;
+                try {
+                    if (!detached) storage.setItem(KEY, json);
+                } catch {
+                    return false;
+                }
+                memory = json;
+                return true;
             },
             deleteProduct(id) {
                 update(state => { state.products = state.products.filter(p => p.id !== id); });
@@ -304,7 +334,7 @@
             setStock(id, color, size, stock) {
                 update(state => {
                     const product = state.products.find(p => p.id === id);
-                    const variant = product && findVariant(product, color, size);
+                    const variant = product && findSize(product, color, size);
                     if (variant) variant.stock = stock;
                 });
             },
@@ -353,7 +383,7 @@
                     payment, status: payment.startsWith("COD") ? "Diproses" : UNPAID,
                     items: checked.cart.map(it => ({ productId: it.id, name: it.name, color: it.color, size: it.size, qty: it.qty, price: it.price }))
                 };
-                order.items.forEach(it => { findVariant(state.products.find(p => p.id === it.productId), it.color, it.size).stock -= it.qty; });
+                order.items.forEach(it => { findSize(state.products.find(p => p.id === it.productId), it.color, it.size).stock -= it.qty; });
                 state.orders.unshift(order);
                 write(state);
                 return { ok: true, order };
@@ -364,5 +394,5 @@
         };
     }
 
-    globalThis.VeraStore = { KEY, createStore, browserStorage, formatRp, escapeHtml, sizeLabel, colorsOf, sizesOf, totalStock, findVariant, buildVariants, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart, summarize };
+    globalThis.VeraStore = { KEY, createStore, browserStorage, formatRp, escapeHtml, sizeLabel, skusOf, sizesOf, stockOf, totalStock, findSize, topProducts, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart, summarize };
 })();
