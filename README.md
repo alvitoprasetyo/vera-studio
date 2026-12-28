@@ -1,38 +1,139 @@
 # VÉRA Studio
 
-Demo toko fashion dan panel admin yang berbagi satu database: pesanan dari toko langsung muncul di admin, dan pembeli bisa memantau statusnya dari perangkat mana pun. Dibuat dengan HTML, Tailwind CSS, JavaScript biasa, dan Supabase, tanpa dependency npm. CSS-nya sudah jadi di `css/vera.css`; setelah mengubah kelas Tailwind, jalankan `npm run css`.
+**Toko fashion online lengkap dengan panel admin.** Pembeli memilih baju, memakai voucher, dan checkout. Pesanannya langsung muncul di layar pemilik toko, dan stoknya berkurang saat itu juga.
 
-**[Buka demo](https://vera-studio-phi.vercel.app)**
+### [Buka demo online](https://vera-studio-phi.vercel.app) · [Masuk ke panel admin](https://vera-studio-phi.vercel.app/login.html) · [Bahas proyek Anda](#punya-proyek-serupa)
 
-![Halaman toko VÉRA Studio](docs/images/toko.png)
+[![Beranda toko VÉRA Studio](docs/images/toko.png)](https://vera-studio-phi.vercel.app)
 
-| Admin | Login |
-| :---: | :---: |
-| ![Panel admin](docs/images/admin.png) | ![Halaman login](docs/images/login.png) |
+> VÉRA Studio adalah brand fiktif yang dibuat untuk portfolio. Tokonya bisa dicoba dari awal sampai akhir, tetapi pembayaran dan pengirimannya simulasi.
 
-## Fitur
+## Masalah yang diselesaikan
 
-- **Toko:** top produk di beranda dan 50 produk di halaman katalog dengan pencarian dan filter. Pembeli membuka produk, memilih varian, lalu ukuran, dan lanjut ke keranjang dan checkout.
-- **Admin:** ringkasan penjualan, pengelolaan produk bertingkat (produk, varian, ukuran) dengan upload foto, stok per ukuran, pesanan dengan pencarian dan nomor resi, voucher, serta pengaturan toko.
-- **Pantau pesanan:** pembeli melihat tahapan, waktu, dan resi di halaman Pesanan Saya, atau melacak tanpa akun dengan nomor pesanan dan WhatsApp.
-- **Data terhubung:** produk, stok, harga, dan pesanan sama di semua perangkat, dan perubahannya tampil tanpa refresh.
-- **Checkout aman dari rebutan stok:** harga, stok, dan voucher diperiksa ulang di database, jadi barang terakhir hanya terjual sekali.
-- **Voucher:** penjual membuat dan mengatur kode di admin, pembeli memakainya saat checkout. Contoh yang aktif: `HUTRI81` (diskon 17%).
-- **Ongkir:** endpoint serverless ke API Biteship. Jika API gagal, tarif dihitung dari wilayah kode pos dan berat.
-- **Dua bahasa:** tombol ID | EN di semua halaman, termasuk admin. Pilihannya diingat di browser.
-- **Akun:** daftar dan masuk dengan Supabase Auth. Pembeli hanya bisa membaca pesanannya sendiri.
+Banyak masalah toko online baru terasa setelah pesanan masuk. Proyek ini dirancang untuk menangani lima di antaranya.
 
-## Mencoba
+| Masalah pemilik toko | Cara VÉRA Studio menanganinya |
+| :--- | :--- |
+| Dua orang membeli barang terakhir bersamaan | Database memeriksa stok dan membuat pesanan dalam satu langkah, jadi barang itu hanya terjual sekali |
+| Pembeli terus bertanya "pesanan saya sampai mana?" | Pembeli melihat status dan nomor resi sendiri, bahkan tanpa akun |
+| Harga dan stok di toko berbeda dengan catatan admin | Toko dan admin memakai satu database, dan perubahannya tampil tanpa refresh |
+| Layanan cek ongkir sedang gangguan | Toko beralih ke tarif perkiraan, sehingga pembeli tetap bisa checkout |
+| Setiap ganti harga atau promo harus memanggil developer | Pemilik mengatur produk, stok, voucher, dan pesanan sendiri dari panel admin |
 
-Buka [demo online](https://vera-studio-phi.vercel.app), atau jalankan lewat server lokal, misalnya *Live Server* di VS Code, lalu buka `index.html`. Belanja bisa tanpa akun. Untuk panel admin dan akun pembeli, pakai akun contoh yang tertulis di halaman login.
+## Pengalaman pembeli
 
-Test otomatis:
+Katalog berisi 50 produk yang bisa dicari, disaring, dan diurutkan. Pembeli memilih varian, lalu ukuran. Ukuran yang habis dicoret, jadi pembeli tahu sebelum sampai ke kasir.
+
+![Katalog dengan filter gender dan kategori](docs/images/katalog.png)
+
+Di halaman checkout, ringkasan pesanan selalu terlihat. Ongkir, potongan voucher, dan total dihitung ulang setiap kali pilihannya berubah.
+
+![Checkout dengan voucher dan pilihan kurir](docs/images/checkout.png)
+
+Tampilan HP disusun khusus untuk layar kecil: katalog dua kolom, filter yang mudah ditekan, dan menu ringkas.
+
+<p align="center">
+  <img src="docs/images/hp-katalog.png" width="300" alt="Katalog di layar HP">
+  &nbsp;&nbsp;
+  <img src="docs/images/hp-produk.png" width="300" alt="Detail produk di layar HP">
+</p>
+
+Pembeli juga bisa:
+
+- belanja tanpa membuat akun, atau mendaftar untuk menyimpan alamat dan riwayat pesanan
+- melacak pesanan dengan nomor pesanan dan nomor WhatsApp
+- mengganti bahasa Indonesia atau Inggris di semua halaman
+
+## Panel untuk pemilik toko
+
+Begitu masuk, pemilik toko melihat pendapatan, pesanan yang perlu diproses, dan stok yang menipis. Angka pesanan dan stok bisa diklik untuk membuka daftarnya.
+
+![Ringkasan penjualan di panel admin](docs/images/admin.png)
+
+| Menu | Yang bisa dilakukan |
+| :--- | :--- |
+| Ringkasan | Melihat pendapatan, grafik penjualan 7 hari, dan pesanan terbaru |
+| Produk | Menambah dan mengubah produk, varian, ukuran, harga, dan foto |
+| Stok | Mengubah stok setiap ukuran dengan cepat |
+| Pesanan | Mencari pesanan, mengubah status, dan mengisi nomor resi |
+| Voucher | Membuat, mematikan, dan menghapus kode promo |
+| Pengaturan | Mengubah nama toko, kontak, dan tarif ongkir cadangan |
+
+## Coba sendiri dalam 3 menit
+
+1. Buka [katalog](https://vera-studio-phi.vercel.app/katalog.html), lalu masukkan satu produk ke keranjang.
+2. Checkout dengan **data contoh**, misalnya nama dan alamat karangan. Pakai voucher `HUTRI81` untuk potongan 17%.
+3. Catat nomor pesanan yang muncul dan nomor WhatsApp contoh yang tadi diisi.
+4. Buka [halaman login](https://vera-studio-phi.vercel.app/login.html) dan masuk dengan akun admin yang tertulis di sana.
+5. Temukan pesanan tadi di menu Pesanan, lalu ubah statusnya menjadi `Dikirim` dan isi nomor resi contoh.
+6. [Lacak pesanan itu](https://vera-studio-phi.vercel.app/pesanan.html) sebagai pembeli dan lihat statusnya berubah.
+
+Akun admin demo terbuka untuk semua pengunjung, jadi jangan memasukkan data pribadi.
+
+## Cara kerjanya
+
+```mermaid
+flowchart LR
+    A[Toko] <--> D[(Database Supabase)]
+    B[Panel admin] <--> D
+    C[Lacak pesanan] <--> D
+    A --> E[Layanan ongkir di Vercel]
+    E --> F[Biteship]
+```
+
+| Bagian | Teknologi |
+| :--- | :--- |
+| Tampilan | HTML, Tailwind CSS, JavaScript tanpa framework |
+| Database, akun, dan foto | Supabase (PostgreSQL) |
+| Ongkir | Vercel Function dan API Biteship |
+| Hosting | Vercel |
+
+### Keamanan
+
+- Harga, stok, dan voucher diperiksa ulang di database. Harga yang diubah lewat browser akan ditolak.
+- Setiap akun pembeli hanya bisa membaca pesanan dan alamatnya sendiri.
+- Hak admin diperiksa oleh database, tidak hanya disembunyikan di tampilan.
+- Kunci API ongkir disimpan di server dan tidak dikirim ke browser.
+
+### Pengujian
+
+Sebanyak 31 test otomatis lolos pada 28 Desember 2026. Aturan akses dan checkout juga punya [uji database](supabase/tests/access.sql) tersendiri. Hasil pengujian manual, termasuk yang gagal dan yang belum diulang, tercatat di [checklist UAT](docs/uat_check.md).
+
+## Status saat ini
+
+| Bagian | Status |
+| :--- | :--- |
+| Katalog, akun, voucher, pesanan, stok, dan admin | Tersedia di demo |
+| Ongkir dari Biteship | Sudah terpasang. Kuota atau saldo akun demo habis saat dicek 28 Desember 2026, jadi toko memakai tarif perkiraan |
+| Pembayaran | Simulasi |
+| Email dan notifikasi WhatsApp | Belum terhubung |
+
+Sebelum dipakai berjualan sungguhan, toko ini perlu payment gateway seperti Midtrans atau Xendit, perhitungan ongkir di server, layanan email, dan akun admin yang tertutup.
+
+## Punya proyek serupa?
+
+Toko ini bisa menjadi titik awal untuk brand Anda, dengan warna, produk, dan alur pesanan yang disesuaikan. Ceritakan apa yang Anda jual dan bagian mana yang paling merepotkan saat ini.
+
+**[Lihat portfolio saya](https://alvitoprasetyo.github.io/portfolio-website/)** · **[Profil GitHub](https://github.com/alvitoprasetyo)**
+
+---
+
+## Untuk developer
+
+Jalankan folder ini lewat server lokal, misalnya *Live Server* di VS Code, lalu buka `index.html`. Halaman lokal memakai database demo yang sama dengan situs online.
 
 ```powershell
 npm test
 ```
 
-## Struktur
+CSS yang sudah jadi ada di `css/vera.css`. Setelah mengubah kelas Tailwind, buat ulang dengan:
+
+```powershell
+npm run css
+```
+
+<details>
+<summary>Struktur folder</summary>
 
 ```text
 index.html       Beranda toko dan top produk
@@ -50,12 +151,6 @@ test/            Test otomatis
 docs/            Dokumentasi
 ```
 
-## Batasan
+</details>
 
-Ini demo portfolio: tidak ada pembayaran, pengiriman barang, atau email sungguhan. Data yang diisi tersimpan di server, jadi pakai data contoh. Ongkir masih dikirim dari browser dan harus dihitung di server sebelum toko ini menerima pembayaran sungguhan.
-
-## Dokumentasi
-
-- [Dokumentasi teknis](docs/teknis.md)
-- [Project brief](docs/project_brief.md)
-- [Checklist pengujian (UAT)](docs/uat_check.md)
+Dokumen lengkap: [dokumentasi teknis](docs/teknis.md), [project brief](docs/project_brief.md), dan [checklist pengujian](docs/uat_check.md).
