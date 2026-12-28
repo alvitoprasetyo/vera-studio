@@ -2,9 +2,11 @@
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
-**File yang Diuji:** `index.html`, `admin.html`, & endpoint `/api/cek-ongkir
+**File yang Diuji:** `index.html`, `admin.html`, & endpoint `/api/cek-ongkir`
 
 **Perangkat / Browser:** `Chrome Desktop`
+
+**Pengujian ulang:** 28 Desember 2026, browser bawaan aplikasi Claude (Chromium), server lokal, jawaban API ongkir tiruan
 
 ## Panduan Pengisian Status
 
@@ -51,11 +53,11 @@
 
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **UAT-16** | Validasi Form Penerima | Klik **Konfirmasi & Bayar** saat kolom wajib masih kosong | Browser menolak submit dan meminta pengisian kolom yang wajib (`required`) | `[x]` | PASS |
-| **UAT-17** | Perhitungan Ongkir Dinamis | Pilih kurir `Reguler` (Rp 15.000), `Ekspres` (Rp 30.000), lalu `Instan` (Rp 45.000) | Nilai **Ongkos Kirim** dan **Total Pembayaran** langsung berubah otomatis | `[x]` | PASS |
+| **UAT-16** | Validasi Form Penerima | Isi kode pos, lalu klik **Konfirmasi & Bayar** saat kolom wajib lain masih kosong | Browser menolak submit dan meminta pengisian kolom wajib. Kode pos harus 5 angka | `[x]` | PASS |
+| **UAT-17** | Perhitungan Ongkir Dinamis | Isi kode pos 5 angka, lalu ganti pilihan kurir | Tarif kurir muncul, lalu **Ongkos Kirim** dan **Total Pembayaran** berubah sesuai pilihan. Tombol konfirmasi nonaktif sebelum ongkir tersedia | `[x]` | PASS |
 | **UAT-18** | Sticky Ringkasan Pesanan | Pada layar desktop, tambahkan 4+ item berbeda lalu buka Checkout dan scroll form kiri | Panel **Ringkasan Pesanan** tetap diam dan tidak perlu di-scroll secara keseluruhan—**hanya daftar barangnya saja** yang dapat di-scroll | `[x]` | PASS |
-| **UAT-19** | Halaman Order Success | Lengkapi seluruh form dan klik **Konfirmasi & Bayar** | Muncul tampilan sukses dengan nomor pesanan acak (`#VR-XXXXX`), estimasi tiba, penerima, metode bayar, dan rincian ukuran tiap item | `[x]` | PASS |
-| **UAT-20** | Reset Setelah Selesai | Klik tombol **Kembali Belanja** pada halaman sukses | Modal tertutup, form ter-reset, dan keranjang kembali kosong (`0`) | `[x]` | PASS |
+| **UAT-19** | Halaman Order Success | Lengkapi seluruh form dan klik **Konfirmasi & Bayar** | Muncul nomor pesanan (`#VR-XXXXX`), kurir dan estimasi, penerima, metode bayar, rincian ukuran, status menunggu bayar/diproses, serta tautan ke admin | `[x]` | PASS |
+| **UAT-20** | Reset Setelah Selesai | Klik tombol **Kembali Belanja** pada halaman sukses | Modal tertutup, form ter-reset, dan keranjang kosong (`0`) | `[x]` | PASS |
 
 ## 6. Dashboard Admin (`admin.html`)
 
@@ -65,10 +67,10 @@
 | **UAT-22** | KPI & Grafik Ringkasan | Buka tab `Ringkasan` | Menampilkan Total Pendapatan, Total Pesanan, Produk Aktif, Stok Menipis, grafik 7 hari, dan 4 pesanan terbaru | `[x]` | PASS |
 | **UAT-23** | Tambah Produk Baru | Klik **+ Tambah Produk**, isi form lengkap, lalu klik **Simpan Produk** | Produk baru muncul di tabel produk, jumlah badge & KPI bertambah, dan muncul toast notifikasi | `[x]` | PASS |
 | **UAT-24** | Edit & Hapus Produk | Klik **Edit** untuk mengubah harga/stok, lalu uji tombol **Hapus** | Perubahan tersimpan di tabel & KPI stok menipis ter-update; produk yang dihapus hilang dari daftar | `[x]` | PASS |
-| **UAT-25** | Pencarian, Filter & Salin JSON | Cari nama produk, filter kategori, lalu klik **Salin JSON Produk** | Tabel terfilter sesuai kriteria dan JSON produk berhasil disalin ke *clipboard* | `[x]` | PASS |
+| **UAT-25** | Pencarian & Filter Produk | Cari nama produk, lalu filter kategori | Tabel terfilter sesuai kriteria | `[x]` | PASS |
 | **UAT-26** | Kelola & Ubah Status Pesanan | Filter status pesanan, ubah dropdown status dari `Diproses` ke `Dikirim` | Warna badge status berubah otomatis dan jumlah pesanan perlu diproses di tab `Ringkasan` ikut berubah | `[x]` | PASS |
 | **UAT-27** | Modal Detail Pesanan | Klik tombol **Detail** pada salah satu baris pesanan | Modal terbuka menampilkan data penerima, alamat, daftar item & ukuran, ongkir, serta total | `[x]` | PASS |
-| **UAT-28** | Form Pengaturan Toko | Ubah nama toko/nomor WA di tab `Pengaturan` lalu klik **Simpan Pengaturan** | Muncul notifikasi toast konfirmasi tersimpan | `[x]` | PASS |
+| **UAT-28** | Form Pengaturan Toko | Ubah nama toko dan tarif cadangan di tab `Pengaturan` lalu klik **Simpan Pengaturan** | Muncul toast, lalu nama toko dan tarif cadangan di halaman toko ikut berubah | `[x]` | PASS |
 | **UAT-29** | Tautan Lihat Toko | Klik tombol **Lihat Toko** di bagian bawah sidebar | Membuka `index.html` di tab browser baru | `[x]` | PASS |
 
 ## 7. Integrasi API Ongkir Real-Time (Biteship)
@@ -89,12 +91,24 @@
 | **UAT-34** | Tablet (`768px`) | Grid katalog & tabel admin menyesuaikan rapi, tidak ada elemen terpotong (*overflow*) | `[x]` | PASS |
 | **UAT-35** | Smartphone (`≤ 640px`) | Grid katalog 1 kolom, drawer keranjang, modal checkout, dan sidebar mobile admin nyaman digunakan | `[x]` | PASS |
 
-## 9. Catatan Temuan / Revisi
+## 9. Data Terhubung (Toko ↔ Admin)
 
-* Seluruh fitur frontend pada `index.html` dan `admin.html` berjalan baik (**PASS**).
-* Bagian **7. Integrasi API Ongkir Real-Time (Biteship)** dibiarkan belum tercentang (`[ ]`) karena menunggu tahap *deployment* backend & aktivasi API Key.
+| ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **UAT-36** | Pesanan Masuk ke Admin | Buka admin di tab lain, lalu selesaikan checkout di toko | Pesanan muncul di admin tanpa refresh dan stok berkurang | `[x]` | PASS |
+| **UAT-37** | Perubahan Produk Tampil di Toko | Ubah harga dan hapus produk di admin saat checkout terbuka | Katalog dan ringkasan ikut berubah, dan pengunjung diberi tahu | `[x]` | PASS |
+| **UAT-38** | Stok Habis & Batas Jumlah | Tambah produk melebihi stok, lalu beli sampai stok 0 | Muncul *"Stok tersisa N"*; produk stok 0 bertanda *"Stok habis"* dan tidak bisa ditambahkan | `[x]` | PASS |
+| **UAT-39** | Tarif Cadangan | Buat API gagal, kosong, atau tidak menjawab | Muncul *"Tarif perkiraan"* dan checkout tetap bisa selesai | `[x]` | PASS |
+| **UAT-40** | Reset Data Demo | Klik **Reset data demo** di Pengaturan dan setujui | Produk, pesanan, dan pengaturan kembali ke awal | `[x]` | PASS |
+| **UAT-41** | Data Bertahan | Ubah data di admin, lalu refresh halaman | Perubahan tetap ada | `[x]` | PASS |
 
-## 10. Persetujuan Akhir (Sign-Off)
+## 10. Catatan Temuan / Revisi
+
+* **UAT-34 sebelumnya gagal:** form newsletter melebar keluar layar di lebar 768px. Sudah diperbaiki dan diuji ulang.
+* Skenario ongkir diuji dengan jawaban API tiruan. **UAT-30 sampai UAT-32** menunggu deployment dan API key Biteship. Validasi dan kerahasiaan key di endpoint sudah lulus test otomatis (`npm test`).
+* Belum diuji di Safari, Firefox, atau perangkat ponsel fisik. Ukuran ponsel dan tablet diuji lewat emulasi.
+
+## 11. Persetujuan Akhir (Sign-Off)
 
 Dengan menandatangani dokumen ini, penguji menyatakan bahwa seluruh fungsi utama website **VÉRA Studio** (`index.html` & `admin.html`) telah diuji dan hasilnya sesuai dengan kesepakatan pada *Project Brief*.
 

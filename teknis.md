@@ -2,29 +2,22 @@
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
-**Tipe Aplikasi:** Single-File Frontend Storefront (`index.html`), Admin Dashboard (`admin.html`), & Serverless API Route (`/api/cek-ongkir`)
+**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html`), Admin Dashboard (`admin.html`), & Serverless API Route (`/api/cek-ongkir`)
 
-**Versi:** `2.0.0
+**Versi:** `2.1.0`
 
 ## 1. Gambaran Umum & Arsitektur
 
-Proyek **VÉRA Studio** terdiri dari **tiga komponen utama** yang terpisah agar ringan, mudah dikelola, dan aman saat diintegrasikan ke lingkungan produksi:
-
-1. **`index.html` (Storefront):** Aplikasi e-commerce frontend *single-file* (HTML + Tailwind CDN + Vanilla JS) untuk pelanggan.
-2. **`admin.html` (Dashboard Admin):** Antarmuka panel admin terpisah untuk memantau KPI, mengelola katalog produk, serta mengubah status pesanan.
-3. **`api/cek-ongkir.js` (Serverless Endpoint):** Endpoint backend untuk menghitung tarif ongkos kirim *real-time* ke seluruh Indonesia menggunakan **Biteship API** tanpa mengekspos API Key ke browser.
+Toko dan admin berbagi data yang tersimpan di browser pengunjung. Pesanan dari toko langsung muncul di admin, dan perubahan di admin langsung tampil di toko. Setiap pengunjung punya data demo sendiri.
 
 ```text
-[index.html (Pembeli)]  <--katalog & checkout-->  [Browser State / Simulasi Lokal]
+[index.html (Toko)] <---> [store.js + localStorage] <---> [admin.html (Admin)]
          |
-         +--- POST /api/cek-ongkir (kode pos & berat) ---> [Backend Serverless]
-                                                                    |
-                                                          (BITESHIP_API_KEY aman di .env)
-                                                                    v
-                                                             [API Biteship]
-
-[admin.html (Admin)]    <--kelola produk & pesanan--> [Simulasi Lokal + Salin JSON ke index.html]
+         +--- POST /api/cek-ongkir (kode pos, berat, nilai) ---> [Vercel Function] ---> [API Biteship]
+                                                                  API key hanya di sini
 ```
+
+Jika API ongkir gagal, toko memakai tarif cadangan dari Pengaturan admin.
 
 ## 2. Stack Teknologi
 
@@ -35,67 +28,69 @@ Proyek **VÉRA Studio** terdiri dari **tiga komponen utama** yang terpisah agar 
 | **Tipografi** | Google Fonts (`Playfair Display` & `Inter`) | Google Fonts CDN |
 | **Ikon** | Inline SVG | Native (tanpa dependensi eksternal) |
 | **Interaktivitas** | Vanilla JavaScript (ES6+, IIFE) | Native |
-| **API Ongkir** | Biteship API (`v1/rates/couriers`) | Backend Serverless (Node.js / Vercel / Netlify) |
+| **Penyimpanan** | `localStorage` dengan event `storage` antartab | Native |
+| **API Ongkir** | Biteship API (`v1/rates/couriers`) | Vercel Function (Node.js) |
+| **Pengujian** | `node --test` | Native Node.js |
 | **Gambar Produk** | Unsplash High-Resolution Images + `placehold.co` fallback | External CDN |
 
 ## 3. Struktur File Proyek
 
-* `index.html` — Website toko utama VÉRA Studio (Navbar sticky, Hero Banner, Katalog 4 kolom, Filter & Sort, Pilihan Ukuran, Quick View Modal, Slide-over Keranjang Belanja, Modal Checkout 2 Kolom dengan *sticky summary*, Order Success, Newsletter).
-* `admin.html` — Dashboard Admin terpisah (Ringkasan KPI & grafik penjualan 7 hari, Tabel & CRUD Produk, Salin JSON Produk, Tabel & ubah status Pesanan, Modal Detail Pesanan, Pengaturan Toko, tautan ke `index.html`).
-* `api/cek-ongkir.js` — Contoh endpoint backend serverless untuk memanggil API Biteship (lihat `panduan_api_ongkir.md`).
-* `project_brief_vera_studio.md` — Dokumen kebutuhan & ruang lingkup proyek.
-* `uat_vera_studio.md` — Checklist pengujian UAT (35 skenario).
-* `panduan_api_ongkir.md` — Panduan detail & contoh kode integrasi API ongkir Biteship.
+* `index.html` — Toko: katalog, Quick View, keranjang, checkout, dan halaman sukses.
+* `admin.html` — Admin: ringkasan, produk, pesanan, dan pengaturan.
+* `store.js` — Data awal, penyimpanan, dan aturan stok, pesanan, serta ringkasan. Dipakai kedua halaman.
+* `dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
+* `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
+* `test/` — Test otomatis untuk `store.js` dan endpoint.
+* `project_brief.md`, `uat_check.md`, `panduan_api_ongkir.md` — Brief awal, checklist pengujian, dan panduan ongkir.
 
-## 4. Manajemen State JavaScript
+## 4. Manajemen Data
 
-### A. Storefront (`index.html`)
-* `PRODUCTS` — Array data produk (katalog utama).
-* `activeCategory` — Kategori filter yang aktif (default: `"Semua"`).
-* `searchQuery` — Kata kunci pencarian dari `#search-input`.
-* `sortOrder` — Mode pengurutan (`"newest"`, `"price-asc"`, `"price-desc"`).
-* `selectedCardSizes` — Objek penyimpan ukuran yang dipilih pada tiap kartu produk.
-* `cart` — Array item di keranjang `{ id, name, price, image, size, qty }`.
-* `currentQVProduct` & `qvSelectedSize` — State produk dan ukuran pada modal Quick View.
+Semua data ada di satu kunci `localStorage`, `vera-demo-v1`:
 
-### B. Dashboard Admin (`admin.html`)
-* `products` — Array katalog produk (termasuk `stock`, `sizes`, `image`, `desc`).
-* `orders` — Array pesanan simulasi beserta `items`, `courier`, `payment`, dan `status`.
-* `activeOrderFilter` — Filter status pesanan (`"Semua"`, `"Menunggu Bayar"`, `"Diproses"`, `"Dikirim"`, `"Selesai"`).
+* `products` — `{ id, name, category, price, stock, weight, sizes, image, desc }`. Stok dihitung per produk, bukan per ukuran.
+* `orders` — Data penerima, kurir, ongkir, pembayaran, status, dan salinan nama serta harga item saat dibeli.
+* `settings` — Nama toko, WhatsApp, email, dan tarif ongkir cadangan.
+
+Halaman tidak menulis ke `localStorage` secara langsung, tetapi lewat fungsi di `store.js`: `saveProduct`, `deleteProduct`, `setOrderStatus`, `saveSettings`, `placeOrder`, dan `reset`. Isi keranjang hanya ada di memori halaman toko dan hilang saat refresh.
+
+Aturan utama:
+
+* Pesanan ditahan jika harga, stok, atau ukuran berubah sejak barang masuk keranjang.
+* Transfer dan e-wallet mulai dari `Menunggu Bayar`; COD langsung `Diproses`.
+* Pendapatan tidak menghitung pesanan `Menunggu Bayar`.
 
 ## 5. Cara Menjalankan & Mengelola Proyek
 
 ### A. Menjalankan Secara Lokal
-Tidak diperlukan *build tools* untuk membuka antarmuka. Cukup **klik dua kali** `index.html` atau `admin.html`, atau jalankan melalui ekstensi *Live Server* di VS Code.
+Klik dua kali `index.html` atau `admin.html`. Sinkronisasi antartab paling andal lewat server lokal, misalnya *Live Server* di VS Code. Di keduanya checkout memakai tarif cadangan karena endpoint ongkir hanya berjalan di Vercel.
 
-### B. Mengelola Produk (via `admin.html` → `index.html`)
-1. Buka `admin.html` di browser dan masuk ke tab **Produk**.
-2. Tambah, edit, atau hapus produk sesuai kebutuhan.
-3. Klik tombol **Salin JSON Produk**.
-4. Buka `index.html` di editor, lalu ganti isi array `const PRODUCTS = [...]` dengan JSON yang baru disalin.
-5. Simpan file dan *refresh* browser.
+Test otomatis (diuji dengan Node.js 26):
 
-### C. Mengaktifkan API Ongkir Real-Time (Biteship)
-1. Daftar akun di **Biteship** dan dapatkan API Key (*sandbox/live*).
-2. Simpan API Key di file `.env` pada server/deployment:
-   ```env
-   BITESHIP_API_KEY=biteship_live.xxxxxxxxxxxxxxxxxxxx
-   ```
-3. Deploy file `api/cek-ongkir.js` (contoh di **Vercel** atau **Netlify Functions**).
-4. Hubungkan input kota/kode pos pada `#checkout-form` di `index.html` ke fungsi `cekOngkirRealTime()` seperti yang dijelaskan pada `panduan_api_ongkir.md`.
+```powershell
+npm test
+```
+
+### B. Mengelola Produk
+Ubah produk di tab **Produk** pada `admin.html`. Perubahan langsung tampil di toko pada browser yang sama. Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `store.js`, lalu klik **Reset data demo** di Pengaturan.
+
+### C. Mengaktifkan API Ongkir
+Ikuti `panduan_api_ongkir.md`. Environment variable yang dibutuhkan adalah `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE`.
 
 ### D. Mengubah Warna & Font Brand
 Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html` dan `admin.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
 
 ## 6. Keterbatasan & Catatan Keamanan
 
-* **API Key Wajib di Backend:** Jangan pernah menaruh `BITESHIP_API_KEY` langsung di dalam `index.html` atau `admin.html` agar tidak terekspos melalui *Inspect Element*.
-* **Simulasi Lokal (Client-Side):** Sebelum dihubungkan ke database produksi, perubahan produk/pesanan di `admin.html` dan transaksi checkout di `index.html` hanya tersimpan sementara di memori browser.
-* **Koneksi Internet Diperlukan:** Karena menggunakan Tailwind CDN, Google Fonts, dan gambar Unsplash, perangkat membutuhkan koneksi internet agar tampilan termuat sempurna.
+* **Data hanya di satu browser:** Pesanan tidak berpindah antarperangkat dan hilang jika data browser dihapus.
+* **Admin tanpa login:** Aman untuk demo karena setiap pengunjung hanya melihat datanya sendiri. Jangan dipakai untuk toko sungguhan.
+* **Simulasi:** Pembayaran, newsletter, serta notifikasi email dan WhatsApp tidak benar-benar dikirim.
+* **API key hanya di server:** Jangan menaruh `BITESHIP_API_KEY` di file HTML atau file yang di-commit.
+* **Endpoint ongkir publik:** Tidak ada pembatasan jumlah permintaan. Pakai saldo Biteship kecil tanpa isi ulang otomatis.
+* **Koneksi internet diperlukan** untuk Tailwind CDN, Google Fonts, dan gambar Unsplash.
 
 ## 7. Rencana Pengembangan Lanjutan (Roadmap)
 
-1. **Integrasi Database Bersama:** Hubungkan `index.html` dan `admin.html` ke database real-time (Supabase / Firebase / PostgreSQL) agar perubahan produk di admin otomatis tampil di toko tanpa salin JSON manual.
-2. **Autentikasi Admin:** Tambahkan sistem login (JWT / Supabase Auth) untuk mengamankan halaman `admin.html`.
-3. **Payment Gateway Asli:** Integrasikan Midtrans atau Xendit untuk verifikasi pembayaran otomatis.
-4. **Build Tailwind Produksi:** Ganti Tailwind CDN dengan proses *build* lokal (Vite / PostCSS) untuk optimasi performa.
+1. **Database bersama** (misalnya Supabase) agar data sama di semua perangkat.
+2. **Login admin** sebelum data dibagikan antarpengguna.
+3. **Payment gateway** seperti Midtrans atau Xendit.
+4. **Build Tailwind produksi** untuk menggantikan CDN.
