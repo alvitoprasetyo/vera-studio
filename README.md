@@ -1,5 +1,7 @@
 # VÉRA Studio
 
+**Bahasa Indonesia** · [English](README.en.md)
+
 **Toko fashion online lengkap dengan panel admin.** Pembeli memilih baju, memakai voucher, dan checkout. Pesanannya langsung muncul di layar pemilik toko, dan stoknya berkurang saat itu juga.
 
 ### [Buka demo online](https://vera-studio-phi.vercel.app) · [Masuk ke panel admin](https://vera-studio-phi.vercel.app/login.html) · [Bahas proyek Anda](#punya-proyek-serupa)
