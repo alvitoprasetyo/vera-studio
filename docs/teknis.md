@@ -2,7 +2,7 @@
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
-**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), & Serverless API Route (`/api/cek-ongkir`)
+**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), Profil (`profil.html`), & Serverless API Route (`/api/cek-ongkir`)
 
 **Versi:** `2.1.0`
 
@@ -38,7 +38,8 @@ Jika API ongkir gagal, toko memakai tarif cadangan dari Pengaturan admin.
 * `index.html` — Toko: katalog, Quick View, keranjang, checkout, dan halaman sukses.
 * `admin.html` — Admin: ringkasan, produk, pesanan, dan pengaturan.
 * `login.html` — Masuk, daftar, lupa password, kotak masuk demo, dan contekan akun demo.
-* `js/auth.js` — Akun demo, pendaftaran, dan sesi per tab. Dipakai ketiga halaman.
+* `profil.html` — Nama, email, jenis akun, dan alamat akun yang sedang masuk, serta tombol keluar.
+* `js/auth.js` — Akun demo, pendaftaran, dan sesi per tab. Dipakai semua halaman.
 * `js/store.js` — Data awal, penyimpanan, dan aturan stok, pesanan, serta ringkasan. Dipakai toko dan admin.
 * `js/dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
 * `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
@@ -53,7 +54,7 @@ Data toko ada di satu kunci `localStorage`, `vera-demo-v1`:
 * `orders` — Data penerima, kurir, ongkir, pembayaran, status, dan salinan nama serta harga item saat dibeli.
 * `settings` — Nama toko, WhatsApp, email, dan tarif ongkir cadangan.
 
-Halaman tidak menulis ke `localStorage` secara langsung, tetapi lewat fungsi di `js/store.js`: `saveProduct`, `deleteProduct`, `setOrderStatus`, `saveSettings`, `placeOrder`, dan `reset`. Isi keranjang hanya ada di memori halaman toko dan hilang saat refresh.
+Halaman tidak menulis ke `localStorage` secara langsung, tetapi lewat fungsi di `js/store.js`: `saveProduct`, `deleteProduct`, `setOrderStatus`, `saveSettings`, `placeOrder`, dan `reset`. Isi keranjang disimpan per tab di `sessionStorage` (kunci `vera-cart`), jadi bertahan saat refresh dan pindah halaman.
 
 Aturan utama:
 
@@ -63,12 +64,13 @@ Aturan utama:
 
 ### Akun & Sesi Demo
 
-Toko langsung terbuka tanpa login. Admin mengarah ke `login.html` jika tab itu belum masuk sebagai Admin.
+Toko langsung terbuka tanpa login. Pojok kanan atas toko menampilkan **Masuk**, atau **Profil** (menuju `profil.html`) jika tab itu sudah masuk. Admin mengarah ke `login.html` jika tab itu belum masuk sebagai Admin, begitu juga `profil.html` jika belum masuk sama sekali.
 
 * **Akun demo:** Ada di `DEMO_ACCOUNTS` pada `js/auth.js` dan tampil sebagai contekan. Password-nya tidak bisa diganti lewat halaman.
 * **Akun pendaftar:** Selalu Buyer, disimpan di `localStorage` (kunci `vera-accounts-v1`) dengan password di-hash memakai PBKDF2 dan salt. **Reset data demo** tidak menghapusnya; hapus data browser untuk membersihkannya.
+* **Alamat:** Satu alamat per akun, termasuk akun demo, disimpan sebagai teks biasa di `localStorage` (kunci `vera-addresses-v1`). Form checkout yang masih kosong terisi otomatis dari sini. **Reset data demo** tidak menghapusnya.
 * **Lupa password:** Link reset muncul di "kotak masuk demo" pada halaman, bukan di email sungguhan. Link berlaku 15 menit dan sekali pakai; link baru membatalkan yang lama. Token disimpan bersama akunnya di browser.
-* **Sesi:** Peran dan nama disimpan di `sessionStorage` (kunci `vera-session`), jadi berlaku per tab dan bertahan saat refresh. Membuka `login.html`, termasuk lewat **Keluar**, mengakhiri sesi di tab itu saja.
+* **Sesi:** Peran, nama, dan email disimpan di `sessionStorage` (kunci `vera-session`), jadi berlaku per tab dan bertahan saat refresh. Membuka `login.html`, termasuk lewat **Keluar**, mengakhiri sesi di tab itu saja.
 * **Tujuan:** `admin.html#orders` tetap berakhir di tab Pesanan. Tujuan lain diabaikan.
 * **Khusus `file://`:** Peran admin dikirim lewat `?peran=admin` karena sebagian browser bisa memisahkan penyimpanan tiap file. Parameter ini diabaikan di `http://` dan `https://`.
 * **Penyimpanan diblokir:** Admin langsung terbuka supaya tidak terjadi redirect berulang. Akun demo tetap bisa dipakai, tetapi pendaftaran tidak.
@@ -93,7 +95,7 @@ Ubah produk di tab **Produk** pada `admin.html`. Perubahan langsung tampil di to
 Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang.
 
 ### D. Mengubah Warna & Font Brand
-Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `admin.html`, dan `login.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
+Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `admin.html`, `login.html`, dan `profil.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
 
 ## 6. Keterbatasan & Catatan Keamanan
 

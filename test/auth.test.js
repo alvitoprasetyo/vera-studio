@@ -24,7 +24,7 @@ test("akun demo bisa masuk, juga saat penyimpanan diblokir", async () => {
 test("pendaftar selalu Buyer, dan password tidak disimpan sebagai teks", async () => {
   const s = memory();
   const r = await A.register(s, { ...raka, role: "admin" });
-  assert.deepEqual(r, { ok: true, account: { role: "buyer", name: "Raka" } });
+  assert.deepEqual(r, { ok: true, account: { role: "buyer", name: "Raka", email: "raka@example.com" } });
   assert.ok(!s.getItem(A.ACCOUNTS_KEY).includes(raka.password));
   assert.equal(s.getItem("vera-demo-v1"), null);
   assert.deepEqual(await A.login(s, { email: "raka@example.com", password: raka.password }), r);
@@ -82,6 +82,22 @@ test("data akun rusak dianggap kosong", async () => {
   }
 });
 
+test("alamat tersimpan per akun dan divalidasi", () => {
+  const s = memory();
+  const input = { phone: " 0812 ", address: "Jl. Senopati 12", city: "Jakarta", postalCode: "12190" };
+  assert.equal(A.savedAddress(s, buyer.email), null);
+  assert.equal(A.saveAddress(s, buyer.email, input).ok, true);
+  assert.equal(A.saveAddress(s, admin.email, { ...input, city: "Bandung" }).ok, true);
+  assert.deepEqual(A.savedAddress(s, buyer.email), { ...input, phone: "0812" });
+  assert.equal(A.saveAddress(s, buyer.email, { ...input, city: " " }).ok, false);
+  assert.equal(A.saveAddress(s, buyer.email, { ...input, postalCode: "1219" }).ok, false);
+  assert.equal(A.savedAddress(s, buyer.email).city, "Jakarta");
+  for (const storage of blocked) {
+    assert.equal(A.savedAddress(storage, buyer.email), null);
+    assert.equal(A.saveAddress(storage, buyer.email, input).ok, false);
+  }
+});
+
 test("admin hanya terbuka untuk sesi Admin di tab itu", () => {
   const tab = memory();
   assert.equal(A.adminRedirect(tab, at()), "login.html");
@@ -89,7 +105,7 @@ test("admin hanya terbuka untuk sesi Admin di tab itu", () => {
   assert.equal(A.adminRedirect(tab, at("#orders")), "login.html#orders");
   A.startSession(tab, admin);
   assert.equal(A.adminRedirect(tab, at()), null);
-  assert.deepEqual(A.session(tab), { role: "admin", name: admin.name });
+  assert.deepEqual(A.session(tab), { role: "admin", name: admin.name, email: admin.email });
   assert.equal(A.adminRedirect(memory(), at()), "login.html");
   A.endSession(tab);
   assert.equal(A.session(tab), null);

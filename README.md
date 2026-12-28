@@ -32,6 +32,7 @@ npm test
 index.html       Toko
 admin.html       Panel admin
 login.html       Masuk, daftar, dan lupa password
+profil.html      Profil akun dan alamat
 js/              Data bersama, akun, dan perilaku modal
 api/             Endpoint ongkir (Vercel Function)
 test/            Test otomatis

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil — VÉRA Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        vera: {
+                            bg: '#faf9f7',
+                            ink: '#1a1a1a',
+                            muted: '#6e6a63',
+                            line: '#e6e2dc',
+                            stone: '#f2efe9'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans antialiased bg-vera-bg text-vera-ink min-h-screen">
+
+    <header class="border-b border-vera-line">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <a href="index.html" class="font-serif text-xl sm:text-2xl tracking-[0.18em] uppercase font-medium">
+                VÉRA <span class="font-sans text-[10px] tracking-[0.35em] font-light ml-1 hidden sm:inline">Studio</span>
+            </a>
+            <a href="index.html" class="py-2 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Kembali ke toko</a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <h1 class="font-serif text-3xl sm:text-4xl mb-8">Profil</h1>
+        <dl class="border-y border-vera-line divide-y divide-vera-line text-sm">
+            <div class="py-4 sm:flex">
+                <dt class="sm:w-40 shrink-0 text-vera-muted">Nama</dt>
+                <dd id="profile-name" class="min-w-0 break-words"></dd>
+            </div>
+            <div class="py-4 sm:flex">
+                <dt class="sm:w-40 shrink-0 text-vera-muted">Email</dt>
+                <dd id="profile-email" class="min-w-0 break-words"></dd>
+            </div>
+            <div class="py-4 sm:flex">
+                <dt class="sm:w-40 shrink-0 text-vera-muted">Jenis akun</dt>
+                <dd id="profile-role"></dd>
+            </div>
+        </dl>
+
+        <form id="address-form" method="post" class="mt-12">
+            <h2 class="font-serif text-2xl">Alamat</h2>
+            <p class="mt-2 text-sm text-vera-muted">Terisi otomatis saat checkout. Hanya tersimpan di browser ini.</p>
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="sm:col-span-2">
+                    <label for="address" class="block text-xs text-vera-muted mb-1.5">Alamat lengkap</label>
+                    <textarea id="address" name="address" rows="2" autocomplete="street-address" required placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink"></textarea>
+                </div>
+                <div>
+                    <label for="city" class="block text-xs text-vera-muted mb-1.5">Kota</label>
+                    <input id="city" name="city" type="text" autocomplete="address-level2" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                </div>
+                <div>
+                    <label for="postalCode" class="block text-xs text-vera-muted mb-1.5">Kode pos</label>
+                    <input id="postalCode" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" maxlength="5" title="Kode pos terdiri dari 5 angka" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                </div>
+                <div>
+                    <label for="phone" class="block text-xs text-vera-muted mb-1.5">Nomor WhatsApp</label>
+                    <input id="phone" name="phone" type="tel" autocomplete="tel" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                </div>
+            </div>
+            <div class="mt-6 flex flex-wrap items-center gap-4">
+                <button type="submit" class="px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition">Simpan alamat</button>
+                <p id="address-status" role="status" class="text-xs"></p>
+            </div>
+        </form>
+
+        <a href="login.html" class="inline-block mt-12 px-6 py-2.5 border border-vera-ink rounded-sm text-xs uppercase tracking-[0.2em] hover:bg-vera-ink hover:text-white transition">Keluar</a>
+    </main>
+
+    <script src="js/store.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+        const form = $("address-form");
+        const storage = VeraStore.browserStorage();
+        const currentAccount = () => VeraAuth.session(VeraAuth.tabStorage());
+
+        function showStatus(message, ok) {
+            $("address-status").textContent = message;
+            $("address-status").classList.toggle("text-emerald-700", ok);
+            $("address-status").classList.toggle("text-red-700", !ok);
+        }
+
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            const result = VeraAuth.saveAddress(storage, currentAccount().email, Object.fromEntries(new FormData(form)));
+            showStatus(result.ok ? "Alamat tersimpan." : result.error, result.ok);
+        });
+        form.addEventListener("input", () => showStatus("", true));
+
+        // pageshow juga jalan saat kembali dengan tombol Back, jadi profil tidak tampil lagi setelah keluar.
+        window.addEventListener("pageshow", () => {
+            const account = currentAccount();
+            // Sesi lama belum menyimpan email, jadi perlu masuk ulang.
+            if (!account || !account.email) return location.replace("login.html");
+            $("profile-name").textContent = account.name;
+            $("profile-email").textContent = account.email;
+            $("profile-role").textContent = account.role === "admin" ? "Admin" : "Buyer";
+            form.reset();
+            Object.entries(VeraAuth.savedAddress(storage, account.email) || {}).forEach(([field, value]) => { form.elements[field].value = value; });
+        });
+    </script>
+</body>
+</html>

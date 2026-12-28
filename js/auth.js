@@ -3,6 +3,7 @@
     const RESET_LIFETIME = 15 * 60 * 1000;
     const ACCOUNTS_KEY = "vera-accounts-v1";
     const SESSION_KEY = "vera-session";
+    const ADDRESSES_KEY = "vera-addresses-v1";
 
     // Sengaja terbuka: ditampilkan sebagai contekan di login.html.
     const DEMO_ACCOUNTS = [
@@ -59,7 +60,7 @@
         const match = demo ? demo.password === input.password
             : saved && saved.hash === await hashPassword(input.password, saved.salt);
         if (!match) return failed("Email atau password salah.");
-        return { ok: true, account: demo ? { role: demo.role, name: demo.name } : { role: "buyer", name: saved.name } };
+        return { ok: true, account: demo ? { role: demo.role, name: demo.name, email } : { role: "buyer", name: saved.name, email } };
     }
 
     async function register(storage, input) {
@@ -72,7 +73,7 @@
         const accounts = readAccounts(storage);
         if (findByEmail(DEMO_ACCOUNTS, email) || findByEmail(accounts, email)) return failed("Email ini sudah terdaftar. Silakan masuk.");
         if (!writeAccounts(storage, [...accounts, { name, email, ...secret }])) return failed(STORAGE_ERROR);
-        return { ok: true, account: { role: "buyer", name } };
+        return { ok: true, account: { role: "buyer", name, email } };
     }
 
     const findByReset = (accounts, token, now) => accounts.find(a => a.reset && a.reset.token === token && a.reset.expires > now);
@@ -103,6 +104,33 @@
         return writeAccounts(storage, accounts) ? { ok: true, email: account.email } : failed(STORAGE_ERROR);
     }
 
+    // ----- Alamat, satu per akun -----
+    // Terpisah dari daftar akun karena akun demo tidak tersimpan di sana.
+    function readAddresses(storage) {
+        try {
+            return JSON.parse(storage.getItem(ADDRESSES_KEY)) || {};
+        } catch {
+            return {};
+        }
+    }
+
+    const savedAddress = (storage, email) => readAddresses(storage)[email] || null;
+
+    function saveAddress(storage, email, input) {
+        const saved = {};
+        for (const field of ["phone", "address", "city", "postalCode"]) {
+            saved[field] = input[field].trim();
+            if (!saved[field]) return failed("Semua kolom alamat wajib diisi.");
+        }
+        if (!/^[0-9]{5}$/.test(saved.postalCode)) return failed("Kode pos terdiri dari 5 angka.");
+        try {
+            storage.setItem(ADDRESSES_KEY, JSON.stringify({ ...readAddresses(storage), [email]: saved }));
+            return { ok: true };
+        } catch {
+            return failed("Browser ini memblokir penyimpanan, jadi alamat tidak bisa disimpan.");
+        }
+    }
+
     // ----- Sesi per tab -----
     function tabStorage() {
         try {
@@ -120,9 +148,9 @@
         }
     }
 
-    function startSession(storage, { role, name }) {
+    function startSession(storage, { role, name, email }) {
         try {
-            storage.setItem(SESSION_KEY, JSON.stringify({ role, name }));
+            storage.setItem(SESSION_KEY, JSON.stringify({ role, name, email }));
         } catch {
             // Penyimpanan diblokir: adminRedirect tetap membuka admin.
         }
@@ -162,5 +190,5 @@
         return "login.html" + knownHash(hash);
     }
 
-    globalThis.VeraAuth = { ACCOUNTS_KEY, RESET_ERROR, DEMO_ACCOUNTS, login, register, requestReset, isResetValid, resetPassword, tabStorage, session, startSession, endSession, nextUrl, adminRedirect };
+    globalThis.VeraAuth = { ACCOUNTS_KEY, RESET_ERROR, DEMO_ACCOUNTS, login, register, requestReset, isResetValid, resetPassword, savedAddress, saveAddress, tabStorage, session, startSession, endSession, nextUrl, adminRedirect };
 })();

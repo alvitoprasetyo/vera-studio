@@ -111,13 +111,13 @@
 | **UAT-42** | Login dari Contekan | Klik **Pakai** pada akun Admin, lalu **Masuk**. Ulangi untuk Buyer | Form terisi otomatis; Admin masuk ke admin, Buyer masuk ke toko | `[x]` | PASS |
 | **UAT-43** | Contekan Melayang | Buka `login.html` di desktop dan ponsel | Terbuka di desktop, tertutup di layar kecil, dan bisa dibuka atau ditutup | `[x]` | PASS |
 | **UAT-44** | Login Gagal | Kosongkan form, lalu coba password yang salah | Kolom kosong ditolak; password salah menampilkan *"Email atau password salah."* | `[x]` | PASS |
-| **UAT-45** | Daftar Akun | Klik **Daftar**, isi form, lalu kirim | Masuk ke toko sebagai Buyer, nama tampil di bar atas, dan password tidak tersimpan sebagai teks asli | `[x]` | PASS |
+| **UAT-45** | Daftar Akun | Klik **Daftar**, isi form, lalu kirim | Masuk ke toko sebagai Buyer, nama tampil di halaman Profil, dan password tidak tersimpan sebagai teks asli | `[x]` | PASS |
 | **UAT-46** | Validasi Pendaftaran | Pakai password di bawah 8 karakter, lalu email yang sudah terdaftar | Pendaftaran ditolak; email ganda menampilkan pesan | `[x]` | PASS |
 | **UAT-47** | Lupa Password | Minta link dengan email akun pendaftar, klik **Buat password baru** di kotak masuk demo, lalu coba password lama dan baru | Kotak masuk demo muncul; password lama ditolak dan password baru diterima | `[x]` | PASS |
 | **UAT-48** | Lupa Password: Akun Demo & Email Asing | Minta link dengan email akun demo dan email yang tidak terdaftar | Akun demo ditolak dengan pesan; email asing mendapat pesan yang sama dengan email terdaftar, tetapi tidak ada link | `[x]` | PASS |
 | **UAT-49** | Akses Langsung Tanpa Login | Buka `index.html`, `admin.html`, dan `admin.html?peran=admin` di tab baru | Toko langsung terbuka; admin diarahkan ke `login.html` | `[x]` | PASS |
 | **UAT-50** | Tujuan Pesanan | Selesaikan checkout, klik **Lihat pesanan ini di admin**, lalu masuk sebagai Admin | Admin terbuka di tab `Pesanan`; `login.html#https://example.com` tetap menuju `admin.html` | `[x]` | PASS |
-| **UAT-51** | Keluar | Klik **Keluar** di admin dan di toko, lalu buka `admin.html` atau tekan Back | Kembali ke `login.html`, admin meminta login lagi, dan nama hilang dari toko | `[x]` | PASS |
+| **UAT-51** | Keluar | Klik **Keluar** di admin dan di halaman Profil, lalu buka `admin.html` atau tekan Back | Kembali ke `login.html`, admin meminta login lagi, dan toko menampilkan **Masuk** lagi | `[x]` | PASS |
 | **UAT-52** | Dua Tab Bersamaan | Masuk sebagai Buyer dan Admin di dua tab, checkout, lalu keluar di tab admin lain | Pesanan muncul di admin tanpa refresh, dan sesi tab lain tidak berubah | `[x]` | PASS |
 | **UAT-53** | Refresh | Refresh toko, admin, dan `admin.html#orders` setelah login | Sesi bertahan; `#orders` tetap di tab `Pesanan` | `[x]` | PASS |
 | **UAT-54** | Data Demo Tidak Terpengaruh | Bandingkan `vera-demo-v1` sebelum dan sesudah login, daftar, dan keluar, lalu klik **Reset data demo** | Data tidak berubah karena login; setelah reset, akun pendaftar dan sesi Admin tetap ada | `[x]` | PASS |
