@@ -2,7 +2,7 @@
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
-**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html`), Admin Dashboard (`admin.html`), & Serverless API Route (`/api/cek-ongkir`)
+**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), & Serverless API Route (`/api/cek-ongkir`)
 
 **Versi:** `2.1.0`
 
@@ -37,15 +37,17 @@ Jika API ongkir gagal, toko memakai tarif cadangan dari Pengaturan admin.
 
 * `index.html` — Toko: katalog, Quick View, keranjang, checkout, dan halaman sukses.
 * `admin.html` — Admin: ringkasan, produk, pesanan, dan pengaturan.
-* `store.js` — Data awal, penyimpanan, dan aturan stok, pesanan, serta ringkasan. Dipakai kedua halaman.
+* `login.html` — Masuk, daftar, lupa password, kotak masuk demo, dan contekan akun demo.
+* `auth.js` — Akun demo, pendaftaran, dan sesi per tab. Dipakai ketiga halaman.
+* `store.js` — Data awal, penyimpanan, dan aturan stok, pesanan, serta ringkasan. Dipakai toko dan admin.
 * `dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
 * `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
-* `test/` — Test otomatis untuk `store.js` dan endpoint.
+* `test/` — Test otomatis untuk `store.js`, `auth.js`, dan endpoint.
 * `project_brief.md`, `uat_check.md`, `panduan_api_ongkir.md` — Brief awal, checklist pengujian, dan panduan ongkir.
 
 ## 4. Manajemen Data
 
-Semua data ada di satu kunci `localStorage`, `vera-demo-v1`:
+Data toko ada di satu kunci `localStorage`, `vera-demo-v1`:
 
 * `products` — `{ id, name, category, price, stock, weight, sizes, image, desc }`. Stok dihitung per produk, bukan per ukuran.
 * `orders` — Data penerima, kurir, ongkir, pembayaran, status, dan salinan nama serta harga item saat dibeli.
@@ -59,10 +61,24 @@ Aturan utama:
 * Transfer dan e-wallet mulai dari `Menunggu Bayar`; COD langsung `Diproses`.
 * Pendapatan tidak menghitung pesanan `Menunggu Bayar`.
 
+### Akun & Sesi Demo
+
+Toko langsung terbuka tanpa login. Admin mengarah ke `login.html` jika tab itu belum masuk sebagai Admin.
+
+* **Akun demo:** Ada di `DEMO_ACCOUNTS` pada `auth.js` dan tampil sebagai contekan. Password-nya tidak bisa diganti lewat halaman.
+* **Akun pendaftar:** Selalu Buyer, disimpan di `localStorage` (kunci `vera-accounts-v1`) dengan password di-hash memakai PBKDF2 dan salt. **Reset data demo** tidak menghapusnya; hapus data browser untuk membersihkannya.
+* **Lupa password:** Link reset muncul di "kotak masuk demo" pada halaman, bukan di email sungguhan. Link berlaku 15 menit dan sekali pakai; link baru membatalkan yang lama. Token disimpan bersama akunnya di browser.
+* **Sesi:** Peran dan nama disimpan di `sessionStorage` (kunci `vera-session`), jadi berlaku per tab dan bertahan saat refresh. Membuka `login.html`, termasuk lewat **Keluar**, mengakhiri sesi di tab itu saja.
+* **Tujuan:** `admin.html#orders` tetap berakhir di tab Pesanan. Tujuan lain diabaikan.
+* **Khusus `file://`:** Peran admin dikirim lewat `?peran=admin` karena sebagian browser bisa memisahkan penyimpanan tiap file. Parameter ini diabaikan di `http://` dan `https://`.
+* **Penyimpanan diblokir:** Admin langsung terbuka supaya tidak terjadi redirect berulang. Akun demo tetap bisa dipakai, tetapi pendaftaran tidak.
+
+Pendaftaran dan login akun pendaftar butuh `https://`, `localhost`, atau `file://`, karena browser hanya menyediakan fungsi hash di sana.
+
 ## 5. Cara Menjalankan & Mengelola Proyek
 
 ### A. Menjalankan Secara Lokal
-Klik dua kali `index.html` atau `admin.html`. Sinkronisasi antartab paling andal lewat server lokal, misalnya *Live Server* di VS Code. Di keduanya checkout memakai tarif cadangan karena endpoint ongkir hanya berjalan di Vercel.
+Klik dua kali `index.html`, `login.html`, atau `admin.html`. Sinkronisasi antartab paling andal lewat server lokal, misalnya *Live Server* di VS Code. Di keduanya checkout memakai tarif cadangan karena endpoint ongkir hanya berjalan di Vercel.
 
 Test otomatis (diuji dengan Node.js 26):
 
@@ -77,13 +93,13 @@ Ubah produk di tab **Produk** pada `admin.html`. Perubahan langsung tampil di to
 Ikuti `panduan_api_ongkir.md`. Environment variable yang dibutuhkan adalah `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE`.
 
 ### D. Mengubah Warna & Font Brand
-Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html` dan `admin.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
+Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `admin.html`, dan `login.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
 
 ## 6. Keterbatasan & Catatan Keamanan
 
 * **Data hanya di satu browser:** Pesanan tidak berpindah antarperangkat dan hilang jika data browser dihapus.
-* **Admin tanpa login:** Aman untuk demo karena setiap pengunjung hanya melihat datanya sendiri. Jangan dipakai untuk toko sungguhan.
-* **Simulasi:** Pembayaran, newsletter, serta notifikasi email dan WhatsApp tidak benar-benar dikirim.
+* **Login ini simulasi, bukan pengamanan:** Semua pemeriksaan terjadi di browser, password akun demo terlihat di kode, dan link reset muncul di layar sehingga tidak membuktikan pemilik email. Aman untuk demo karena setiap pengunjung hanya melihat datanya sendiri. Jangan dipakai untuk toko sungguhan.
+* **Simulasi:** Pembayaran, newsletter, email reset password, serta notifikasi email dan WhatsApp tidak benar-benar dikirim.
 * **API key hanya di server:** Jangan menaruh `BITESHIP_API_KEY` di file HTML atau file yang di-commit.
 * **Endpoint ongkir publik:** Tidak ada pembatasan jumlah permintaan. Pakai saldo Biteship kecil tanpa isi ulang otomatis.
 * **Koneksi internet diperlukan** untuk Tailwind CDN, Google Fonts, dan gambar Unsplash.
@@ -91,6 +107,6 @@ Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.h
 ## 7. Rencana Pengembangan Lanjutan (Roadmap)
 
 1. **Database bersama** (misalnya Supabase) agar data sama di semua perangkat.
-2. **Login admin** sebelum data dibagikan antarpengguna.
+2. **Login sungguhan di server** sebelum data dibagikan antarpengguna.
 3. **Payment gateway** seperti Midtrans atau Xendit.
 4. **Build Tailwind produksi** untuk menggantikan CDN.

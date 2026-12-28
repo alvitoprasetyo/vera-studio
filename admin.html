@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel — VÉRA Studio</title>
+    <script src="auth.js"></script>
+    <script>
+        (function () {
+            const loginUrl = VeraAuth.adminRedirect(VeraAuth.tabStorage(), location);
+            if (loginUrl) location.replace(loginUrl);
+            else if (location.search) history.replaceState(null, "", location.pathname + location.hash);
+        })();
+    </script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Playfair Display & Inter -->
@@ -117,6 +125,7 @@
                     <p class="text-[10px] text-vera-muted truncate">admin@verastudio.id</p>
                 </div>
             </div>
+            <a href="login.html" class="block mt-3 px-2 py-1 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Keluar</a>
         </div>
     </aside>
 

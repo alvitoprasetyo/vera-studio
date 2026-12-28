@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk — VÉRA Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        vera: {
+                            bg: '#faf9f7',
+                            ink: '#1a1a1a',
+                            muted: '#6e6a63',
+                            line: '#e6e2dc',
+                            stone: '#f2efe9'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans antialiased bg-vera-bg text-vera-ink min-h-screen flex items-center justify-center px-4 pt-10 pb-24">
+
+    <main class="w-full max-w-sm">
+        <p class="font-serif text-2xl tracking-[0.18em] uppercase font-medium text-center">
+            VÉRA <span class="font-sans text-[10px] tracking-[0.35em] font-light ml-1">Studio</span>
+        </p>
+        <p id="notice" role="status" class="mt-6 text-center text-xs text-emerald-700"></p>
+
+        <form id="login" method="post" class="mt-10 space-y-5">
+            <div class="text-center">
+                <h1 class="font-serif text-3xl">Masuk</h1>
+                <p class="mt-3 text-sm text-vera-muted">Ini demo portfolio. Pakai akun dari contekan atau daftar sendiri.</p>
+            </div>
+            <div>
+                <label for="login-email" class="block text-xs text-vera-muted mb-1.5">Email</label>
+                <input id="login-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+            </div>
+            <div>
+                <label for="login-password" class="block text-xs text-vera-muted mb-1.5">Password</label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+            </div>
+            <p class="text-right text-xs"><button type="button" data-view="forgot" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Lupa password?</button></p>
+            <p data-error role="alert" class="text-xs text-red-700"></p>
+            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Masuk</button>
+            <p class="text-center text-xs text-vera-muted">Belum punya akun? <button type="button" data-view="register" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Daftar</button></p>
+        </form>
+
+        <form id="register" method="post" class="mt-10 space-y-5" hidden>
+            <div class="text-center">
+                <h1 class="font-serif text-3xl">Daftar</h1>
+                <p class="mt-3 text-sm text-vera-muted">Akun hanya tersimpan di browser ini.</p>
+            </div>
+            <div>
+                <label for="register-name" class="block text-xs text-vera-muted mb-1.5">Nama</label>
+                <input id="register-name" name="name" type="text" autocomplete="name" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+            </div>
+            <div>
+                <label for="register-email" class="block text-xs text-vera-muted mb-1.5">Email</label>
+                <input id="register-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+            </div>
+            <div>
+                <label for="register-password" class="block text-xs text-vera-muted mb-1.5">Password</label>
+                <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="register-password-hint" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <p id="register-password-hint" class="mt-1.5 text-xs text-vera-muted">Minimal 8 karakter. Jangan pakai password yang kamu gunakan di tempat lain.</p>
+            </div>
+            <p data-error role="alert" class="text-xs text-red-700"></p>
+            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Daftar</button>
+            <p class="text-center text-xs text-vera-muted">Sudah punya akun? <button type="button" data-view="login" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Masuk</button></p>
+        </form>
+
+        <form id="forgot" method="post" class="mt-10 space-y-5" hidden>
+            <div class="text-center">
+                <h1 class="font-serif text-3xl">Lupa password</h1>
+                <p class="mt-3 text-sm text-vera-muted">Masukkan email akunmu. Kami kirim link untuk membuat password baru.</p>
+            </div>
+            <div>
+                <label for="forgot-email" class="block text-xs text-vera-muted mb-1.5">Email terdaftar</label>
+                <input id="forgot-email" name="email" type="email" autocomplete="username" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+            </div>
+            <p data-error role="alert" class="text-xs text-red-700"></p>
+            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Kirim link reset</button>
+            <p class="text-center text-xs text-vera-muted"><button type="button" data-view="login" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Kembali ke Masuk</button></p>
+        </form>
+
+        <form id="reset" method="post" class="mt-10 space-y-5" hidden>
+            <div class="text-center">
+                <h1 class="font-serif text-3xl">Buat password baru</h1>
+                <p class="mt-3 text-sm text-vera-muted">Setelah disimpan, masuk lagi dengan password ini.</p>
+            </div>
+            <div>
+                <label for="reset-password" class="block text-xs text-vera-muted mb-1.5">Password baru</label>
+                <input id="reset-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="reset-password-hint" class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
+                <p id="reset-password-hint" class="mt-1.5 text-xs text-vera-muted">Minimal 8 karakter.</p>
+            </div>
+            <p data-error role="alert" class="text-xs text-red-700"></p>
+            <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Simpan password baru</button>
+            <p class="text-center text-xs text-vera-muted"><button type="button" data-view="forgot" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Minta link baru</button></p>
+        </form>
+    </main>
+
+    <div class="fixed bottom-0 right-0 w-72 max-w-full max-h-screen p-4 overflow-y-auto space-y-3 pointer-events-none">
+    <!-- Pengganti email sungguhan: demo ini tidak mengirim apa pun. -->
+    <section id="inbox" hidden aria-labelledby="inbox-title" class="pointer-events-auto bg-white border border-vera-ink rounded-sm shadow-lg text-xs">
+        <div class="px-4 py-3 border-b border-vera-line">
+            <div class="flex items-center justify-between">
+                <h2 id="inbox-title" class="font-medium">Kotak masuk demo</h2>
+                <button type="button" id="inbox-close" aria-label="Tutup kotak masuk demo" class="py-1 text-vera-muted hover:text-vera-ink">Tutup</button>
+            </div>
+            <p class="mt-1 text-vera-muted">Simulasi, tidak ada email yang benar-benar dikirim.</p>
+        </div>
+        <div class="px-4 py-3">
+            <p class="text-vera-muted break-all">Dari VÉRA Studio untuk<br><span id="inbox-to"></span></p>
+            <p class="mt-2 font-medium">Reset password kamu</p>
+            <p class="mt-1 text-vera-muted">Link berlaku 15 menit dan hanya bisa dipakai sekali.</p>
+            <a id="inbox-link" href="#" class="mt-3 block text-center py-2.5 bg-vera-ink text-white rounded-sm hover:opacity-90 transition">Buat password baru</a>
+        </div>
+    </section>
+
+    <!-- Contekan melayang; di layar kecil mulai tertutup supaya tidak menutupi form. -->
+    <details id="cheat-sheet" class="group pointer-events-auto bg-white border border-vera-line rounded-sm shadow-lg">
+        <summary class="flex items-center justify-between px-4 py-3 text-xs font-medium cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            Contekan demo
+            <span class="text-vera-muted font-normal group-open:hidden">Buka</span>
+            <span class="text-vera-muted font-normal hidden group-open:inline">Tutup</span>
+        </summary>
+        <div id="cheat-list" class="border-t border-vera-line divide-y divide-vera-line"></div>
+    </details>
+    </div>
+
+    <script src="store.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        (function () {
+            const { DEMO_ACCOUNTS, RESET_ERROR, login, register, requestReset, isResetValid, resetPassword, tabStorage, startSession, endSession, nextUrl } = VeraAuth;
+            const accounts = VeraStore.browserStorage();
+            const $ = id => document.getElementById(id);
+            const wide = matchMedia("(min-width: 1024px)");
+
+            function showView(id, notice = "") {
+                document.querySelectorAll("form").forEach(form => {
+                    form.hidden = form.id !== id;
+                    form.querySelector("[data-error]").textContent = "";
+                });
+                $("notice").textContent = notice;
+                document.title = $(id).querySelector("h1").textContent + " — VÉRA Studio";
+                $(id).querySelector("input").focus();
+            }
+
+            function onSubmit(id, action, done) {
+                $(id).addEventListener("submit", async e => {
+                    e.preventDefault();
+                    const form = e.target;
+                    const button = form.querySelector("[type=submit]");
+                    const error = form.querySelector("[data-error]");
+                    const input = Object.fromEntries(new FormData(form));
+                    error.textContent = "";
+                    $("notice").textContent = "";
+                    button.disabled = true;
+                    try {
+                        const result = await action(accounts, input);
+                        if (result.ok) done(result, input);
+                        else error.textContent = result.error;
+                    } catch {
+                        // crypto.subtle tidak tersedia, misalnya lewat http:// di alamat IP.
+                        error.textContent = "Browser ini belum bisa memproses password di alamat ini. Pakai akun dari contekan.";
+                    }
+                    button.disabled = false;
+                });
+            }
+
+            function enter({ account }) {
+                startSession(tabStorage(), account);
+                location.href = nextUrl(account, location);
+            }
+
+            onSubmit("login", login, enter);
+            onSubmit("register", register, enter);
+            onSubmit("forgot", requestReset, ({ token }, input) => {
+                $("notice").textContent = "Jika email ini terdaftar, link reset sudah dikirim.";
+                $("inbox").hidden = !token;
+                $("inbox-to").textContent = input.email;
+                $("inbox-link").href = "#reset=" + token;
+            });
+
+            $("inbox-close").addEventListener("click", () => {
+                $("inbox").hidden = true;
+                $("forgot-email").focus();
+            });
+
+            const resetToken = () => location.hash.startsWith("#reset=") ? location.hash.slice("#reset=".length) : "";
+            onSubmit("reset", (storage, input) => resetPassword(storage, { ...input, token: resetToken() }), ({ email }) => {
+                history.replaceState(null, "", location.pathname);
+                $("reset").reset();
+                showView("login", "Password sudah diganti. Silakan masuk.");
+                $("login-email").value = email;
+                $("login-password").value = "";
+                $("login-password").focus();
+            });
+
+            function openResetLink() {
+                if (!resetToken()) return;
+                $("inbox").hidden = true;
+                if (isResetValid(accounts, resetToken())) return showView("reset");
+                showView("forgot");
+                $("forgot").querySelector("[data-error]").textContent = RESET_ERROR;
+            }
+            window.addEventListener("hashchange", openResetLink);
+            openResetLink();
+
+            document.querySelectorAll("[data-view]").forEach(button => {
+                button.addEventListener("click", () => showView(button.dataset.view));
+            });
+
+            $("cheat-list").innerHTML = DEMO_ACCOUNTS.map((account, i) => `
+                <div class="px-4 py-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="font-medium">${account.role === "admin" ? "Admin" : "Buyer"}</span>
+                        <button type="button" data-use="${i}" aria-label="Pakai akun ${account.name}" class="px-3 py-1.5 border border-vera-line rounded-sm hover:border-vera-ink transition">Pakai</button>
+                    </div>
+                    <p class="mt-1 text-vera-muted break-all">${account.email}<br>${account.password}</p>
+                </div>`).join("");
+            $("cheat-list").addEventListener("click", e => {
+                const button = e.target.closest("[data-use]");
+                if (!button) return;
+                const account = DEMO_ACCOUNTS[button.dataset.use];
+                showView("login");
+                $("login-email").value = account.email;
+                $("login-password").value = account.password;
+                if (!wide.matches) $("cheat-sheet").open = false;
+                $("login").querySelector("[type=submit]").focus();
+            });
+            $("cheat-sheet").open = wide.matches;
+
+            // pageshow juga jalan saat kembali dengan tombol Back, jadi sesi lama selalu terhapus.
+            window.addEventListener("pageshow", () => endSession(tabStorage()));
+        })();
+    </script>
+</body>
+</html>

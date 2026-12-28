@@ -57,6 +57,8 @@
     <div class="bg-vera-ink text-white text-[11px] text-center px-4 py-2">
         Demo portfolio, tidak ada transaksi sungguhan.
         <a href="admin.html" target="_blank" class="underline underline-offset-2 ml-1 hover:opacity-80 whitespace-nowrap">Buka admin</a>
+        <span id="account-name" class="inline-block align-bottom max-w-[10rem] truncate ml-2 max-sm:py-2 empty:hidden"></span>
+        <a id="account-link" href="login.html" class="inline-block max-sm:py-2 underline underline-offset-2 ml-2 hover:opacity-80 whitespace-nowrap">Masuk</a>
     </div>
 
     <!-- ==================== 1. STICKY NAVBAR ==================== -->
@@ -456,6 +458,7 @@
     <!-- ==================== JAVASCRIPT ==================== -->
     <script src="store.js"></script>
     <script src="dialog.js"></script>
+    <script src="auth.js"></script>
     <script>
         (function () {
             const { KEY, createStore, browserStorage, formatRp, escapeHtml, sizeLabel, orderTotal, reconcileCart } = VeraStore;
@@ -1022,6 +1025,13 @@
             // key null berarti seluruh storage dikosongkan.
             window.addEventListener("storage", (e) => {
                 if (e.key === KEY || e.key === null) syncFromStore();
+            });
+
+            // pageshow juga jalan saat kembali dengan tombol Back, jadi nama akun tidak basi.
+            window.addEventListener("pageshow", () => {
+                const account = VeraAuth.session(VeraAuth.tabStorage());
+                $("account-name").textContent = account ? account.name : "";
+                $("account-link").textContent = account ? "Keluar" : "Masuk";
             });
 
             // Initial Render
