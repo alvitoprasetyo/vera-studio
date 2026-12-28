@@ -99,6 +99,76 @@ flowchart LR
 
 Sebanyak 31 test otomatis lolos pada 28 Desember 2026. Aturan akses dan checkout juga punya [uji database](supabase/tests/access.sql) tersendiri. Hasil pengujian manual, termasuk yang gagal dan yang belum diulang, tercatat di [checklist UAT](docs/uat_check.md).
 
+## Rancangan sistem
+
+Ini versi ringkasnya. Setiap bagian punya dokumen lengkap.
+
+### Use case
+
+```mermaid
+flowchart LR
+    Pembeli["Pembeli"]
+    Admin["Admin"]
+    Pembeli --- A(["Mencari dan memilih produk"])
+    Pembeli --- B(["Checkout dan memakai voucher"])
+    Pembeli --- C(["Melacak pesanan"])
+    Pembeli --- D(["Mengelola akun dan alamat"])
+    Admin --- E(["Melihat ringkasan penjualan"])
+    Admin --- F(["Mengelola produk dan stok"])
+    Admin --- G(["Memproses pesanan"])
+    Admin --- H(["Mengatur voucher dan toko"])
+```
+
+Pembeli bisa belanja dan melacak pesanan tanpa akun. [Lihat semua use case](docs/use_case.md)
+
+### Activity diagram
+
+```mermaid
+flowchart TD
+    Mulai((Mulai)) --> Pilih["Pembeli memilih produk"]
+    Pilih --> Checkout["Pembeli mengisi data, kurir, dan pembayaran"]
+    Checkout --> Cek{"Harga, stok, dan<br>voucher masih cocok?"}
+    Cek -->|Tidak| Ubah["Toko menjelaskan perubahannya"]
+    Ubah --> Checkout
+    Cek -->|Ya| Buat["Stok berkurang dan pesanan dibuat"]
+    Buat --> Proses["Admin memproses dan mengirim pesanan"]
+    Proses --> Lacak["Pembeli memantau status dan resi"]
+    Lacak --> Selesai((Selesai))
+```
+
+[Lihat alur lengkap setiap proses](docs/activity_diagram.md)
+
+### Sitemap
+
+```mermaid
+flowchart LR
+    Situs["VÉRA Studio"] --> Beranda["Beranda"]
+    Situs --> Katalog["Katalog"]
+    Situs --> Pesanan["Lacak Pesanan dan Pesanan Saya"]
+    Situs --> Login["Masuk dan Daftar"]
+    Situs --> Profil["Profil"]
+    Situs --> Privasi["Privasi dan Syarat"]
+    Situs --> Admin["Panel admin"]
+```
+
+[Lihat isi halaman dan navigasinya](docs/sitemap.md)
+
+### Schema database
+
+```mermaid
+erDiagram
+    AKUN ||--o| profiles : "menyimpan alamat"
+    AKUN ||--o| admins : "bisa menjadi"
+    AKUN |o--o{ orders : "membuat"
+    products ||--o{ product_sizes : "punya stok"
+    orders ||--o{ order_events : "punya riwayat"
+    vouchers |o..o{ orders : "dipakai di"
+    products }o..o{ orders : "dibeli dalam"
+    settings
+```
+
+`AKUN` adalah tabel akun bawaan Supabase. Garis putus-putus berarti datanya disalin ke pesanan, jadi catatan lama tidak berubah saat produk atau voucher dihapus. [Lihat kolom dan aturan aksesnya](docs/schema_database.md)
+
 ## Status saat ini
 
 | Bagian | Status |
