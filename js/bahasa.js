@@ -173,8 +173,8 @@
         "Berhasil ditambahkan": "Added",
 
         // ----- Akun -----
-        "Ini demo portfolio.": "This is a portfolio demo.",
-        "Pakai akun contoh di bawah, atau daftar sendiri.": "Use a sample account below, or sign up yourself.",
+        "Akun contoh": "Sample accounts",
+        "Tutup akun contoh": "Close sample accounts",
         "keduanya": "both",
         "Lupa password?": "Forgot password?",
         "Lupa password": "Forgot password",
