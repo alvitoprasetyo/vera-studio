@@ -60,9 +60,11 @@
             </div>
         </dl>
 
+        <a href="pesanan.html" class="inline-block mt-8 px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition">Pesanan Saya</a>
+
         <form id="address-form" method="post" class="mt-12">
             <h2 class="font-serif text-2xl">Alamat</h2>
-            <p class="mt-2 text-sm text-vera-muted">Terisi otomatis saat checkout. Hanya tersimpan di browser ini.</p>
+            <p class="mt-2 text-sm text-vera-muted">Terisi otomatis saat checkout. Tersimpan di akunmu; pakai alamat contoh karena toko ini demo.</p>
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div class="sm:col-span-2">
                     <label for="address" class="block text-xs text-vera-muted mb-1.5">Alamat lengkap</label>
@@ -83,16 +85,16 @@
             </div>
         </form>
 
-        <a href="login.html" class="inline-block mt-12 px-6 py-2.5 border border-vera-ink rounded-sm text-xs uppercase tracking-[0.2em] hover:bg-vera-ink hover:text-white transition">Keluar</a>
+        <a id="logout" href="login.html" class="inline-block mt-12 px-6 py-2.5 border border-vera-ink rounded-sm text-xs uppercase tracking-[0.2em] hover:bg-vera-ink hover:text-white transition">Keluar</a>
     </main>
 
-    <script src="js/store.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+    <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
     <script>
         const $ = id => document.getElementById(id);
         const form = $("address-form");
-        const storage = VeraStore.browserStorage();
-        const currentAccount = () => VeraAuth.session(VeraAuth.tabStorage());
+        let account = null;
 
         function showStatus(message, ok) {
             $("address-status").textContent = message;
@@ -100,25 +102,37 @@
             $("address-status").classList.toggle("text-red-700", !ok);
         }
 
-        form.addEventListener("submit", e => {
+        form.addEventListener("submit", async e => {
             e.preventDefault();
-            const result = VeraAuth.saveAddress(storage, currentAccount().email, Object.fromEntries(new FormData(form)));
+            if (!account) return showStatus(VeraAuth.NETWORK_ERROR, false);
+            const button = form.querySelector("[type=submit]");
+            button.disabled = true;
+            const result = await VeraAuth.saveAddress(account.id, Object.fromEntries(new FormData(form)));
+            button.disabled = false;
             showStatus(result.ok ? "Alamat tersimpan." : result.error, result.ok);
         });
         form.addEventListener("input", () => showStatus("", true));
 
+        $("logout").addEventListener("click", async e => {
+            e.preventDefault();
+            await VeraAuth.logout();
+            location.href = "login.html";
+        });
+
         // pageshow juga jalan saat kembali dengan tombol Back, jadi profil tidak tampil lagi setelah keluar.
-        window.addEventListener("pageshow", () => {
-            const account = currentAccount();
-            // Sesi lama belum menyimpan email, jadi perlu masuk ulang.
-            if (!account || !account.email) return location.replace("login.html");
-            $("profile-name").textContent = account.name;
-            $("profile-email").textContent = account.email;
-            $("profile-role").textContent = account.role === "admin" ? "Admin" : "Buyer";
-            form.reset();
-            const saved = VeraAuth.savedAddress(storage, account.email);
-            // Alamat lama bisa masih menyimpan nomor WhatsApp, jadi hanya kolom di form ini yang diisi.
-            if (saved) ["address", "city", "postalCode"].forEach(field => { form.elements[field].value = saved[field]; });
+        window.addEventListener("pageshow", async () => {
+            try {
+                account = await VeraAuth.account();
+                if (!account) return location.replace("login.html");
+                $("profile-name").textContent = account.name;
+                $("profile-email").textContent = account.email;
+                $("profile-role").textContent = account.role === "admin" ? "Admin" : "Buyer";
+                form.reset();
+                const saved = await VeraAuth.savedAddress();
+                if (saved) Object.entries(saved).forEach(([field, value]) => { form.elements[field].value = value; });
+            } catch {
+                showStatus(VeraAuth.NETWORK_ERROR + " Muat ulang halaman ini.", false);
+            }
         });
     </script>
 </body>

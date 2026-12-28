@@ -3,50 +3,81 @@ import assert from "node:assert/strict";
 import "../js/store.js";
 
 const V = globalThis.VeraStore;
-const KEY = "vera-demo-v2";
 const now = () => new Date(2026, 11, 28, 12);
-function memory(initial) {
-  const data = new Map(initial ? [[KEY, initial]] : []);
-  return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
-}
-const customer = { name: "Raka", phone: "0812", email: "r@example.com", address: "Jl. A", city: "Bandung", postalCode: "40111" };
-const shipping = { courier: "JNE Reguler", eta: "2 - 3 hari", price: 15000 };
 const line = (p, color, size, qty) => ({ id: p.id, name: p.name, price: p.price, image: p.image, color, size, qty });
-const byId = (s, id) => s.getState().products.find(p => p.id === id);
 
-test("pesanan tersimpan, terlihat dari tab lain, dan mengurangi stok", () => {
-  const storage = memory();
-  const toko = V.createStore(storage, now), admin = V.createStore(storage, now);
-  const p = byId(toko, 1);
-  const r = toko.placeOrder({ customer, cart: [line(p, "Camel", "M", 1), line(p, "Camel", "L", 2)], shipping, payment: "Transfer Bank / Virtual Account" });
-  assert.equal(r.ok, true);
-  assert.match(r.order.id, /^#VR-\d{5}$/);
-  assert.equal(r.order.status, "Menunggu Bayar");
-  assert.equal(admin.getState().orders[0].id, r.order.id);
-  assert.equal(V.totalStock(byId(admin, 1)), V.totalStock(p) - 3);
-  assert.equal(V.findSize(byId(admin, 1), "Camel", "M").stock, V.findSize(p, "Camel", "M").stock - 1);
-  assert.equal(V.findSize(byId(admin, 1), "Hitam", "M").stock, V.findSize(p, "Hitam", "M").stock);
-  assert.equal(V.orderTotal(r.order), p.price * 3 + 15000);
+test("baris database menjadi produk > varian > size sesuai urutannya", () => {
+  const p = V.toProduct({ id: 1, name: "A", description: "D", product_sizes: [
+    { color: "Putih", size: "S", stock: 1, position: 3 }, { color: "Hitam", size: "M", stock: 5, position: 2 }, { color: "Hitam", size: "S", stock: 4, position: 1 }
+  ] });
+  assert.deepEqual(p, { id: 1, name: "A", desc: "D", variants: [
+    { color: "Hitam", sizes: [{ size: "S", stock: 4 }, { size: "M", stock: 5 }] }, { color: "Putih", sizes: [{ size: "S", stock: 1 }] }
+  ] });
 });
 
-test("COD langsung diproses", () => {
-  const s = V.createStore(memory(), now);
-  const r = s.placeOrder({ customer, cart: [line(byId(s, 3), "Ivory", "M", 1)], shipping, payment: "COD (Bayar di Tempat)" });
-  assert.equal(r.order.status, "Diproses");
+const row = { id: "#VR-1A2B3C4D", created_at: "2026-12-28T03:00:00Z", customer: "Raka", phone: "+62 812-3456-7890", courier: "JNE Reguler", postal_code: "40111", tracking_number: null };
+const order = (status, ...events) => V.toOrder({ ...row, status, order_events: events.map((s, i) => ({ id: i, status: s, at: "t" + i })) });
+const summary = o => V.orderSteps(o).map(s => [s.status, s.done, s.at]);
+
+test("tahapan pesanan memakai waktu perubahan terakhir", () => {
+  const o = V.toOrder({ ...row, status: "Diproses", order_events: [{ id: 2, status: "Diproses", at: "t2" }, { id: 1, status: "Menunggu Bayar", at: "t1" }] });
+  assert.equal(o.events[0].status, "Menunggu Bayar");
+  assert.deepEqual(summary(o), [["Menunggu Bayar", true, "t1"], ["Diproses", true, "t2"], ["Dikirim", false, null], ["Selesai", false, null]]);
 });
 
-test("pesanan ditahan jika harga berubah, stok kurang, atau keranjang kosong", () => {
-  const s = V.createStore(memory(), now);
-  const p = byId(s, 7), cart = [line(p, "Merah", "One Size", 1)], before = s.getState().orders.length;
-  s.saveProduct({ ...p, price: p.price + 1000 });
-  const changed = s.placeOrder({ customer, cart, shipping, payment: "COD" });
-  assert.equal(changed.ok, false);
-  assert.equal(changed.cart[0].price, p.price + 1000);
-  assert.equal(changed.notices.length, 1);
-  s.setStock(7, "Merah", "One Size", 0);
-  assert.deepEqual(s.placeOrder({ customer, cart, shipping, payment: "COD" }).cart, []);
-  assert.equal(s.placeOrder({ customer, cart: [], shipping, payment: "COD" }).ok, false);
-  assert.equal(s.getState().orders.length, before);
+test("COD tidak punya tahap menunggu bayar", () => {
+  assert.deepEqual(summary(order("Diproses", "Diproses")), [["Diproses", true, "t0"], ["Dikirim", false, null], ["Selesai", false, null]]);
+});
+
+test("status yang dikembalikan tidak menandai tahap berikutnya selesai, dan tahap yang dilewati tanpa waktu", () => {
+  assert.deepEqual(summary(order("Diproses", "Diproses", "Dikirim", "Diproses")), [["Diproses", true, "t2"], ["Dikirim", false, null], ["Selesai", false, null]]);
+  assert.deepEqual(summary(order("Selesai", "Diproses", "Selesai"))[1], ["Dikirim", true, null]);
+});
+
+test("pencarian pesanan: nomor, nama, dan tiga cara menulis WhatsApp", () => {
+  const o = order("Diproses", "Diproses");
+  for (const query of ["", "1a2b", "#VR-1A2B3C4D", " raka", "081234567890", "6281234567890", "+62 812-3456", "3456"]) assert.ok(V.matchesOrder(o, query), query);
+  for (const query of ["Nadia", "0813", "VR-9", "0"]) assert.ok(!V.matchesOrder(o, query), query);
+});
+
+test("kurir instan tidak butuh resi", () => {
+  assert.equal(V.needsTracking({ courier: "Instan" }), false);
+  assert.equal(V.needsTracking({ courier: "JNE Reguler" }), true);
+});
+
+test("checkout mengirim id permintaan dan membedakan jaringan putus dari penolakan", async () => {
+  let sent;
+  const store = answer => V.createStore({ rpc: async (name, input) => { sent = input; return answer; } });
+  const input = { requestId: "r1", customer: {}, cart: [{ id: 3, name: "A", image: "x", color: "Ivory", size: "M", qty: 1, price: 10 }], shipping: {}, payment: "COD" };
+  const r = await store({ data: { ok: true, order: { ...row, status: "Diproses", events: [] } }, error: null }).placeOrder(input);
+  assert.equal(r.order.postalCode, "40111");
+  assert.equal(sent.p_request_id, "r1");
+  assert.deepEqual(sent.p_items, [{ productId: 3, color: "Ivory", size: "M", qty: 1, price: 10 }]);
+  assert.deepEqual(await store({ data: { ok: false, notices: ["habis"] }, error: null }).placeOrder(input), { ok: false, notices: ["habis"] });
+  await assert.rejects(store({ data: null, error: { message: "Failed to fetch" } }).placeOrder(input), e => e.unsure === true);
+  await assert.rejects(store({ data: null, error: { code: "P0001", message: "Metode pembayaran tidak valid" } }).placeOrder(input), e => e.unsure === false && /Metode/.test(e.message));
+});
+
+test("perubahan yang diblokir aturan akses dilaporkan gagal, bukan berhasil", async () => {
+  const query = { update: () => query, eq: () => query, select: async () => ({ data: [], error: null }) };
+  await assert.rejects(V.createStore({ from: () => query }).updateOrder("#VR-1", { status: "Diproses" }), /Tidak ada yang berubah/);
+});
+
+test("produk teratas urut dari yang terlaris, tanpa stok habis", () => {
+  const product = (id, stock) => ({ id, variants: [{ color: "A", sizes: [{ size: "S", stock }] }] });
+  const state = { products: [product(1, 5), product(2, 5), product(3, 0), product(4, 5)], sold: { 2: 1, 3: 9, 4: 3 } };
+  assert.deepEqual(V.topProducts(state, 2).map(p => p.id), [4, 2]);
+  assert.deepEqual(V.topProducts(state, 9).map(p => p.id), [4, 2, 1]);
+});
+
+test("voucher ditolak jika asing, nonaktif, atau kurang belanja, dan total memotong subtotal saja", () => {
+  const vouchers = [{ code: "HUTRI81", percent: 17, minSpend: 0, active: true }, { code: "HEMAT10", percent: 10, minSpend: 500000, active: true }, { code: "LAMA", percent: 5, minSpend: 0, active: false }];
+  assert.deepEqual(V.checkVoucher(vouchers, " hutri81 ", 450000), { ok: true, code: "HUTRI81", percent: 17, discount: 76500 });
+  assert.equal(V.checkVoucher(vouchers, "HEMAT10", 499999).ok, false);
+  assert.equal(V.checkVoucher(vouchers, "HEMAT10", 500000).discount, 50000);
+  assert.equal(V.checkVoucher(vouchers, "LAMA", 1).ok, false);
+  assert.equal(V.checkVoucher(vouchers, "NGAWUR", 1).ok, false);
+  assert.equal(V.orderTotal({ items: [{ price: 450000, qty: 1 }], discount: 76500, shipping: 15000 }), 388500);
 });
 
 test("keranjang membatasi per varian dan membuang varian yang dihapus", () => {
@@ -55,48 +86,6 @@ test("keranjang membatasi per varian dan membuang varian yang dihapus", () => {
   assert.deepEqual(r.cart.map(i => [i.color, i.size, i.qty]), [["Hitam", "S", 3], ["Putih", "S", 1]]);
   assert.equal(r.notices.length, 2);
   assert.equal(V.reconcileCart([line(p, "Hitam", "S", 1)], []).cart.length, 0);
-});
-
-test("data lama yang datar dikonversi ke produk > varian > size tanpa kehilangan stok", () => {
-  const state = V.createStore(memory(), now).getState();
-  const nested = structuredClone(state.products);
-  state.products.forEach(p => { p.variants = V.skusOf(p); });
-  assert.deepEqual(V.createStore(memory(JSON.stringify(state)), now).getState().products, nested);
-});
-
-test("produk teratas urut dari yang terlaris, tanpa stok habis dan pesanan belum dibayar", () => {
-  const product = (id, stock) => ({ id, variants: [{ color: "A", sizes: [{ size: "S", stock }] }] });
-  const order = (status, productId, qty) => ({ status, items: [{ productId, qty }] });
-  const state = {
-    products: [product(1, 5), product(2, 5), product(3, 0), product(4, 5)],
-    orders: [order("Selesai", 2, 1), order("Diproses", 4, 3), order("Selesai", 3, 9), order("Menunggu Bayar", 1, 9)]
-  };
-  assert.deepEqual(V.topProducts(state, 2).map(p => p.id), [4, 2]);
-  assert.deepEqual(V.topProducts(state, 9).map(p => p.id), [4, 2, 1]);
-});
-
-test("foto yang memenuhi penyimpanan ditolak tanpa merusak data", () => {
-  const storage = memory();
-  const s = V.createStore(storage, now), p = byId(s, 1);
-  assert.equal(s.saveProduct({ ...p, image: "x".repeat(4000000) }), false);
-  const { setItem } = storage;
-  storage.setItem = () => { throw new Error("QuotaExceededError"); };
-  assert.equal(s.saveProduct({ ...p, name: "Baru" }), false);
-  storage.setItem = setItem;
-  assert.deepEqual(byId(s, 1), p);
-  assert.equal(s.saveProduct({ ...p, name: "Baru" }), true);
-  assert.equal(byId(V.createStore(storage, now), 1).name, "Baru");
-});
-
-test("katalog awal: 50 produk, tiga gender, dan contoh stok habis di tiap gender", () => {
-  const { products } = V.createStore(memory(), now).getState();
-  assert.equal(products.length, 50);
-  assert.equal(new Set(products.map(p => p.image)).size, 50);
-  for (const gender of ["Male", "Female", "Kids"]) {
-    const list = products.filter(p => p.gender === gender);
-    assert.ok(list.length >= 16);
-    assert.ok(list.some(p => V.totalStock(p) === 0));
-  }
 });
 
 test("ongkir perkiraan berbeda menurut wilayah dan berat", () => {
@@ -109,62 +98,6 @@ test("ongkir perkiraan berbeda menurut wilayah dan berat", () => {
   assert.deepEqual(V.estimateShipping(rates, "00000", 300), []);
 });
 
-test("HUTRI81 berlaku dan memotong total, bukan ongkir", () => {
-  const s = V.createStore(memory(), now), p = byId(s, 3);
-  const voucher = V.checkVoucher(s.getState().vouchers, " hutri81 ", p.price);
-  assert.deepEqual([voucher.ok, voucher.code, voucher.discount], [true, "HUTRI81", 76500]);
-  const { order } = s.placeOrder({ customer, cart: [line(p, "Ivory", "M", 1)], shipping, payment: "COD", voucher });
-  assert.deepEqual([order.voucher, order.discount], ["HUTRI81", 76500]);
-  assert.equal(V.orderTotal(order), p.price - 76500 + 15000);
-});
-
-test("voucher ditolak jika asing, nonaktif, kurang belanja, atau berubah saat checkout", () => {
-  const s = V.createStore(memory(), now), p = byId(s, 3), cart = [line(p, "Ivory", "M", 1)];
-  const check = (code, subtotal) => V.checkVoucher(s.getState().vouchers, code, subtotal);
-  s.saveVoucher({ code: "hemat10", percent: 10, minSpend: 500000, active: true });
-  assert.equal(check("HEMAT10", 499999).ok, false);
-  assert.equal(check("HEMAT10", 500000).discount, 50000);
-  assert.equal(check("NGAWUR", 1).ok, false);
-  const seen = check("HUTRI81", p.price), before = s.getState().orders.length;
-  s.saveVoucher({ code: "HUTRI81", percent: 5, minSpend: 0, active: true });
-  assert.equal(s.placeOrder({ customer, cart, shipping, payment: "COD", voucher: seen }).ok, false);
-  s.saveVoucher({ code: "HUTRI81", percent: 17, minSpend: 0, active: false });
-  assert.equal(s.placeOrder({ customer, cart, shipping, payment: "COD", voucher: seen }).ok, false);
-  assert.equal(s.getState().orders.length, before);
-  assert.equal(s.getState().vouchers.length, 2);
-  s.deleteVoucher("HUTRI81");
-  assert.equal(check("HUTRI81", 1).ok, false);
-});
-
-test("pesanan lama tidak berubah saat produk diubah", () => {
-  const s = V.createStore(memory(), now);
-  const p = byId(s, 3);
-  const { order } = s.placeOrder({ customer, cart: [line(p, "Ivory", "M", 1)], shipping, payment: "COD" });
-  s.saveProduct({ ...p, name: "Baru", price: 1 });
-  assert.equal(s.getState().orders.find(o => o.id === order.id).items[0].name, p.name);
-});
-
-test("data rusak dan storage yang diblokir memakai data awal", () => {
-  for (const bad of ["{", "null", '{"products":1}']) {
-    assert.equal(V.createStore(memory(bad), now).getState().products.length, 50);
-  }
-  const blocked = { getItem() { throw new Error(); }, setItem() { throw new Error(); } };
-  for (const storage of [null, blocked]) {
-    const s = V.createStore(storage, now);
-    s.deleteProduct(1);
-    assert.equal(s.getState().products.length, 49);
-  }
-});
-
-test("reset mengembalikan data awal", () => {
-  const s = V.createStore(memory(), now);
-  s.deleteProduct(1);
-  s.saveSettings({ ...s.getState().settings, storeName: "X" });
-  s.reset();
-  assert.equal(s.getState().products.length, 50);
-  assert.equal(s.getState().settings.storeName, "VÉRA Studio");
-});
-
 test("ringkasan tidak menghitung pesanan yang belum dibayar", () => {
   const order = (status, price, day) => ({ status, shipping: 0, createdAt: new Date(2026, 11, day, 9).toISOString(), items: [{ price, qty: 1 }] });
   const state = { products: [4, 5, 0].map(stock => ({ variants: [{ sizes: [{ stock }] }] })), orders: [order("Selesai", 100, 28), order("Menunggu Bayar", 900, 28), order("Diproses", 300, 22), order("Selesai", 50, 21)] };
@@ -174,11 +107,6 @@ test("ringkasan tidak menghitung pesanan yang belum dibayar", () => {
   assert.equal(r.pendingCount, 2);
   assert.deepEqual([r.lowStockCount, r.soldOutCount], [1, 1]);
   assert.deepEqual(r.daily.map(d => d.total), [300, 0, 0, 0, 0, 0, 100]);
-});
-
-test("data awal mengisi grafik", () => {
-  const s = V.createStore(memory(), now);
-  assert.ok(V.summarize(s.getState(), now()).daily.filter(d => d.total > 0).length >= 5);
 });
 
 test("format tampilan", () => {
@@ -193,15 +121,4 @@ test("harga dan stok yang berubah bersamaan sama-sama diberitahukan", () => {
   assert.deepEqual([cart[0].qty, cart[0].price], [1, 20]);
   assert.match(notices.join(" "), /disesuaikan dengan stok/);
   assert.match(notices.join(" "), /Harga A berubah/);
-});
-
-test("grafik tetap terisi untuk pengunjung yang kembali, pesanan asli tidak bergeser", () => {
-  const storage = memory();
-  const first = V.createStore(storage, now);
-  const { order } = first.placeOrder({ customer, cart: [line(byId(first, 3), "Ivory", "M", 1)], shipping, payment: "COD" });
-  const later = () => new Date(2027, 0, 20, 12);
-  const state = V.createStore(storage, later).getState();
-  assert.ok(V.summarize(state, later()).daily.filter(d => d.total > 0).length >= 5);
-  assert.equal(state.orders.find(o => o.id === order.id).createdAt, order.createdAt);
-  assert.deepEqual(state.orders.map(o => o.createdAt), state.orders.map(o => o.createdAt).sort().reverse());
 });

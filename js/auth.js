@@ -1,194 +1,97 @@
-// Akun dan sesi untuk demo, bukan pengamanan: semuanya hidup di browser pengunjung.
+// Akun pembeli dan admin lewat Supabase Auth. Pemeriksaan peran di sini hanya untuk tampilan;
+// hak akses sebenarnya dijaga aturan di database.
 (function () {
-    const RESET_LIFETIME = 15 * 60 * 1000;
-    const ACCOUNTS_KEY = "vera-accounts-v1";
-    const SESSION_KEY = "vera-session";
-    const ADDRESSES_KEY = "vera-addresses-v1";
-
-    // Sengaja terbuka: ditampilkan sebagai contekan di login.html.
-    const DEMO_ACCOUNTS = [
-        { role: "admin", name: "Admin Utama", email: "admin@verastudio.id", password: "vera-admin-demo" },
-        { role: "buyer", name: "Buyer Demo", email: "buyer@verastudio.id", password: "vera-buyer-demo" }
-    ];
-
     const failed = error => ({ ok: false, error });
     const cleanEmail = email => email.trim().toLowerCase();
-    const findByEmail = (accounts, email) => accounts.find(a => a.email === email);
-    const toHex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-
-    // ----- Akun -----
-    function readAccounts(storage) {
-        try {
-            const accounts = JSON.parse(storage.getItem(ACCOUNTS_KEY));
-            return Array.isArray(accounts) ? accounts.filter(a => a && a.email && a.salt && a.hash) : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function writeAccounts(storage, accounts) {
-        try {
-            storage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-            return true;
-        } catch {
-            return false;
-        }
-    }
-
-    async function hashPassword(password, salt) {
-        const encoder = new TextEncoder();
-        const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-        const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: encoder.encode(salt), iterations: 600000 }, key, 256);
-        return toHex(new Uint8Array(bits));
-    }
-
-    const randomHex = () => toHex(crypto.getRandomValues(new Uint8Array(16)));
-
-    async function newSecret(password) {
-        const salt = randomHex();
-        return { salt, hash: await hashPassword(password, salt) };
-    }
-
-    const STORAGE_ERROR = "Browser ini memblokir penyimpanan. Pakai akun dari contekan.";
-    const RESET_ERROR = "Link reset sudah kedaluwarsa atau tidak berlaku lagi. Minta link baru.";
     const PASSWORD_ERROR = "Password minimal 8 karakter.";
+    const RESET_ERROR = "Link reset sudah kedaluwarsa atau tidak berlaku lagi.";
+    const NETWORK_ERROR = "Koneksi gagal. Periksa internet, lalu coba lagi.";
 
-    async function login(storage, input) {
-        const email = cleanEmail(input.email);
-        const demo = findByEmail(DEMO_ACCOUNTS, email);
-        const saved = findByEmail(readAccounts(storage), email);
-        const match = demo ? demo.password === input.password
-            : saved && saved.hash === await hashPassword(input.password, saved.salt);
-        if (!match) return failed("Email atau password salah.");
-        return { ok: true, account: demo ? { role: demo.role, name: demo.name, email } : { role: "buyer", name: saved.name, email } };
+    const MESSAGES = {
+        invalid_credentials: "Email atau password salah.",
+        email_not_confirmed: "Email belum dikonfirmasi. Cek kotak masukmu.",
+        user_already_exists: "Email ini sudah terdaftar. Silakan masuk.",
+        email_exists: "Email ini sudah terdaftar. Silakan masuk.",
+        email_address_invalid: "Format email belum benar.",
+        email_address_not_authorized: "Email tidak bisa dikirim ke alamat ini.",
+        weak_password: "Password terlalu mudah ditebak. Pakai yang lebih panjang.",
+        same_password: "Password baru harus berbeda dari yang lama.",
+        over_request_rate_limit: "Terlalu banyak percobaan. Tunggu beberapa menit.",
+        over_email_send_rate_limit: "Terlalu banyak permintaan email. Coba lagi nanti."
+    };
+    const errorMessage = error => MESSAGES[error.code] || (error.code ? "Permintaan ditolak. Coba lagi." : NETWORK_ERROR);
+
+    async function toAccount(user) {
+        const { data, error } = await VeraDb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+        if (error) throw new Error(NETWORK_ERROR);
+        return { id: user.id, role: data ? "admin" : "buyer", name: user.user_metadata?.name || user.email, email: user.email };
     }
 
-    async function register(storage, input) {
+    // null jika belum masuk; melempar error jika jaringan gagal.
+    async function account() {
+        const { data, error } = await VeraDb.auth.getSession();
+        if (error) throw new Error(NETWORK_ERROR);
+        return data.session ? toAccount(data.session.user) : null;
+    }
+
+    async function login({ email, password }) {
+        const { data, error } = await VeraDb.auth.signInWithPassword({ email: cleanEmail(email), password });
+        if (error) return failed(errorMessage(error));
+        return { ok: true, account: await toAccount(data.user) };
+    }
+
+    async function register(input) {
         const name = input.name.trim();
         const email = cleanEmail(input.email);
         if (!name) return failed("Nama wajib diisi.");
+        if (name.length > 100) return failed("Nama maksimal 100 karakter.");
         if (!/^\S+@\S+$/.test(email)) return failed("Format email belum benar.");
         if (input.password.length < 8) return failed(PASSWORD_ERROR);
-        const secret = await newSecret(input.password);
-        const accounts = readAccounts(storage);
-        if (findByEmail(DEMO_ACCOUNTS, email) || findByEmail(accounts, email)) return failed("Email ini sudah terdaftar. Silakan masuk.");
-        if (!writeAccounts(storage, [...accounts, { name, email, ...secret }])) return failed(STORAGE_ERROR);
-        return { ok: true, account: { role: "buyer", name, email } };
+        const { data, error } = await VeraDb.auth.signUp({ email, password: input.password, options: { data: { name } } });
+        if (error) return failed(errorMessage(error));
+        // Tanpa sesi berarti konfirmasi email di Supabase masih menyala.
+        if (!data.session) return failed("Cek email untuk mengonfirmasi akun, lalu masuk.");
+        return { ok: true, account: await toAccount(data.user) };
     }
 
-    const findByReset = (accounts, token, now) => accounts.find(a => a.reset && a.reset.token === token && a.reset.expires > now);
+    // Hanya di browser ini; perangkat lain tetap masuk.
+    const logout = () => VeraDb.auth.signOut({ scope: "local" });
 
-    // Email yang tidak terdaftar juga ok, tetapi tanpa token, supaya pesannya sama.
-    function requestReset(storage, input, now = Date.now()) {
-        const email = cleanEmail(input.email);
-        if (findByEmail(DEMO_ACCOUNTS, email)) return failed("Password akun demo tidak bisa diganti. Lihat contekan.");
-        const accounts = readAccounts(storage);
-        const account = findByEmail(accounts, email);
-        if (!account) return { ok: true };
-        account.reset = { token: randomHex(), expires: now + RESET_LIFETIME };
-        return writeAccounts(storage, accounts) ? { ok: true, token: account.reset.token } : failed(STORAGE_ERROR);
+    async function requestReset({ email }) {
+        const { error } = await VeraDb.auth.resetPasswordForEmail(cleanEmail(email), { redirectTo: location.origin + location.pathname });
+        return error ? failed(errorMessage(error)) : { ok: true };
     }
 
-    function isResetValid(storage, token, now = Date.now()) {
-        return Boolean(findByReset(readAccounts(storage), token, now));
-    }
-
-    async function resetPassword(storage, { token, password }, now = Date.now()) {
+    async function resetPassword({ password }) {
         if (password.length < 8) return failed(PASSWORD_ERROR);
-        const secret = await newSecret(password);
-        const accounts = readAccounts(storage);
-        const account = findByReset(accounts, token, now);
-        if (!account) return failed(RESET_ERROR);
-        Object.assign(account, secret);
-        delete account.reset;
-        return writeAccounts(storage, accounts) ? { ok: true, email: account.email } : failed(STORAGE_ERROR);
+        const { error } = await VeraDb.auth.updateUser({ password });
+        if (error) return failed(error.name === "AuthSessionMissingError" ? RESET_ERROR : errorMessage(error));
+        await logout();
+        return { ok: true };
     }
 
     // ----- Alamat, satu per akun -----
-    // Terpisah dari daftar akun karena akun demo tidak tersimpan di sana.
-    function readAddresses(storage) {
-        try {
-            return JSON.parse(storage.getItem(ADDRESSES_KEY)) || {};
-        } catch {
-            return {};
-        }
+    async function savedAddress() {
+        const { data, error } = await VeraDb.from("profiles").select("address, city, postalCode:postal_code").maybeSingle();
+        if (error) throw new Error(NETWORK_ERROR);
+        return data;
     }
 
-    const savedAddress = (storage, email) => readAddresses(storage)[email] || null;
-
-    function saveAddress(storage, email, input) {
+    async function saveAddress(accountId, input) {
         const saved = {};
         for (const field of ["address", "city", "postalCode"]) {
             saved[field] = input[field].trim();
             if (!saved[field]) return failed("Semua kolom alamat wajib diisi.");
         }
         if (!/^[0-9]{5}$/.test(saved.postalCode)) return failed("Kode pos terdiri dari 5 angka.");
-        try {
-            storage.setItem(ADDRESSES_KEY, JSON.stringify({ ...readAddresses(storage), [email]: saved }));
-            return { ok: true };
-        } catch {
-            return failed("Browser ini memblokir penyimpanan, jadi alamat tidak bisa disimpan.");
-        }
+        const { error } = await VeraDb.from("profiles").upsert({ id: accountId, address: saved.address, city: saved.city, postal_code: saved.postalCode });
+        return error ? failed(error.code ? "Alamat tidak bisa disimpan. Periksa lagi isinya." : NETWORK_ERROR) : { ok: true };
     }
 
-    // ----- Sesi per tab -----
-    function tabStorage() {
-        try {
-            return window.sessionStorage;
-        } catch {
-            return null;
-        }
-    }
-
-    function session(storage) {
-        try {
-            return JSON.parse(storage.getItem(SESSION_KEY)) || null;
-        } catch {
-            return null;
-        }
-    }
-
-    function startSession(storage, { role, name, email }) {
-        try {
-            storage.setItem(SESSION_KEY, JSON.stringify({ role, name, email }));
-        } catch {
-            // Penyimpanan diblokir: adminRedirect tetap membuka admin.
-        }
-    }
-
-    function endSession(storage) {
-        try {
-            storage.removeItem(SESSION_KEY);
-        } catch {
-            // Penyimpanan diblokir, jadi tidak ada sesi yang tersimpan.
-        }
-    }
-
-    // ----- Tujuan -----
+    // ----- Tujuan setelah masuk -----
     const knownHash = hash => hash === "#orders" ? hash : "";
+    const nextUrl = ({ role }, { hash }) => role === "admin" ? "admin.html" + knownHash(hash) : "index.html";
+    const loginUrl = ({ hash }) => "login.html" + knownHash(hash);
 
-    // Di file://, sebagian browser memisahkan penyimpanan tiap file, jadi peran admin dikirim lewat URL.
-    function nextUrl({ role }, { hash, protocol }) {
-        if (role !== "admin") return "index.html";
-        return "admin.html" + (protocol === "file:" ? "?peran=admin" : "") + knownHash(hash);
-    }
-
-    // Alamat login jika tab ini belum masuk sebagai Admin, atau null jika boleh lanjut.
-    function adminRedirect(storage, { search, hash, protocol }) {
-        if (protocol === "file:" && new URLSearchParams(search).get("peran") === "admin") {
-            startSession(storage, DEMO_ACCOUNTS[0]);
-            return null;
-        }
-        const current = session(storage);
-        if (current && current.role === "admin") return null;
-        try {
-            // Coba menulis: jika penyimpanan diblokir, admin dibuka saja supaya tidak berputar ke login.
-            storage.setItem(SESSION_KEY, storage.getItem(SESSION_KEY) ?? "");
-        } catch {
-            return null;
-        }
-        return "login.html" + knownHash(hash);
-    }
-
-    globalThis.VeraAuth = { ACCOUNTS_KEY, RESET_ERROR, DEMO_ACCOUNTS, login, register, requestReset, isResetValid, resetPassword, savedAddress, saveAddress, tabStorage, session, startSession, endSession, nextUrl, adminRedirect };
+    globalThis.VeraAuth = { RESET_ERROR, NETWORK_ERROR, account, login, register, logout, requestReset, resetPassword, savedAddress, saveAddress, nextUrl, loginUrl };
 })();

@@ -4,14 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel — VÉRA Studio</title>
-    <script src="js/auth.js"></script>
-    <script>
-        (function () {
-            const loginUrl = VeraAuth.adminRedirect(VeraAuth.tabStorage(), location);
-            if (loginUrl) location.replace(loginUrl);
-            else if (location.search) history.replaceState(null, "", location.pathname + location.hash);
-        })();
-    </script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Playfair Display & Inter -->
@@ -54,6 +46,12 @@
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex">
+
+    <!-- Menutup panel sampai akun dipastikan admin. -->
+    <div id="gate" class="fixed inset-0 z-[80] bg-vera-bg flex flex-col items-center justify-center gap-4 p-6 text-center text-sm text-vera-muted">
+        <p id="gate-message" role="status">Memuat panel admin…</p>
+        <button type="button" id="gate-retry" hidden class="px-6 py-3 border border-vera-ink text-vera-ink text-xs uppercase tracking-[0.2em] rounded-sm hover:bg-vera-ink hover:text-white transition">Coba lagi</button>
+    </div>
 
     <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
     <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden lg:hidden"></div>
@@ -133,11 +131,11 @@
             <div class="flex items-center gap-3 px-2">
                 <div class="w-8 h-8 rounded-full bg-vera-ink text-white text-xs font-medium flex items-center justify-center">AD</div>
                 <div class="min-w-0">
-                    <p class="text-xs font-medium truncate">Admin Utama</p>
-                    <p class="text-[10px] text-vera-muted truncate">admin@verastudio.id</p>
+                    <p id="admin-name" class="text-xs font-medium truncate"></p>
+                    <p id="admin-email" class="text-[10px] text-vera-muted truncate"></p>
                 </div>
             </div>
-            <a href="login.html" class="block mt-3 px-2 py-1 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Keluar</a>
+            <a id="logout" href="login.html" class="block mt-3 px-2 py-1 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Keluar</a>
         </div>
     </aside>
 
@@ -287,6 +285,7 @@
 
             <!-- ========== TAB 3: ORDERS ========== -->
             <section id="tab-orders" class="tab-panel hidden space-y-6 fade-in">
+                <input id="order-search" type="search" aria-label="Cari pesanan" placeholder="Cari nomor pesanan, nama, atau WhatsApp" class="w-full sm:max-w-md bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
                 <div class="flex flex-wrap gap-2" id="order-status-filters">
                     <button data-status="Semua" class="order-filter-btn px-4 py-2 text-[11px] uppercase tracking-[0.15em] rounded-full bg-vera-ink text-white transition">Semua</button>
                     <button data-status="Menunggu Bayar" class="order-filter-btn px-4 py-2 text-[11px] uppercase tracking-[0.15em] rounded-full border border-vera-line text-vera-muted hover:border-vera-ink transition">Menunggu Bayar</button>
@@ -394,10 +393,6 @@
                             <button type="submit" class="px-6 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] rounded-sm hover:opacity-90 transition">Simpan Pengaturan</button>
                         </div>
                     </form>
-                    <div class="pt-6 border-t border-vera-line">
-                        <p class="text-xs text-vera-muted mb-3">Mengembalikan produk, stok, pesanan, voucher, dan pengaturan ke kondisi awal di browser ini.</p>
-                        <button type="button" id="reset-demo-btn" class="px-6 py-3 border border-red-200 text-red-700 text-xs uppercase tracking-[0.2em] rounded-sm hover:border-red-700 transition">Reset data demo</button>
-                    </div>
                 </div>
             </section>
         </main>
@@ -498,27 +493,21 @@
     </div>
 
     <!-- ==================== JAVASCRIPT ==================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/store.js"></script>
+    <script src="js/pesanan.js"></script>
     <script src="js/dialog.js"></script>
     <script>
         (function () {
-            const { KEY, createStore, browserStorage, formatRp, escapeHtml, skusOf, stockOf, totalStock, findSize, orderTotal, summarize } = VeraStore;
-            const store = createStore(browserStorage());
+            const { STATUSES, createStore, formatRp, escapeHtml, skusOf, stockOf, totalStock, orderTotal, summarize, needsTracking, matchesOrder } = VeraStore;
+            const { formatDate, badgeClass, badge } = VeraOrder;
+            const store = createStore(VeraDb, { withOrders: true });
             const $ = id => document.getElementById(id);
 
             let activeOrderFilter = "Semua";
             let editingId = null;
-
-            function formatDate(iso) {
-                return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-            }
-
-            function statusBadgeClass(status) {
-                if (status === "Menunggu Bayar") return "bg-amber-50 text-amber-800 border-amber-200";
-                if (status === "Diproses") return "bg-blue-50 text-blue-800 border-blue-200";
-                if (status === "Dikirim") return "bg-purple-50 text-purple-800 border-purple-200";
-                return "bg-emerald-50 text-emerald-800 border-emerald-200";
-            }
 
             let toastTimer = null;
             function showToast(msg) {
@@ -527,6 +516,19 @@
                 t.classList.remove("opacity-0", "pointer-events-none");
                 clearTimeout(toastTimer);
                 toastTimer = setTimeout(() => t.classList.add("opacity-0", "pointer-events-none"), 2400);
+            }
+
+            // Menjalankan penyimpanan, lalu menampilkan data terbaru. false jika gagal.
+            async function save(action, message) {
+                let error = null;
+                try {
+                    await action();
+                } catch (e) {
+                    error = e;
+                }
+                renderAll();
+                showToast(error ? error.message : message);
+                return !error;
             }
 
             // Tab Navigation
@@ -610,7 +612,7 @@
                             <p class="text-xs font-medium truncate">${escapeHtml(o.customer)} <span class="text-vera-muted font-mono">${escapeHtml(o.id)}</span></p>
                             <p class="text-[11px] text-vera-muted">${formatDate(o.createdAt)} &middot; ${formatRp(orderTotal(o))}</p>
                         </div>
-                        <span class="flex-shrink-0 text-[10px] px-2 py-0.5 rounded-full border ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
+                        <span class="flex-shrink-0 text-[10px] px-2 py-0.5 rounded-full border ${badgeClass(o.status)}">${escapeHtml(o.status)}</span>
                     </div>
                 `).join("");
             }
@@ -628,7 +630,7 @@
                 const cat = $("admin-product-filter").value;
                 const gender = $("admin-product-gender").value;
                 const filtered = state.products.filter(p =>
-                    p.name.toLowerCase().includes(q) && (cat === "Semua" || p.category === cat) && (gender === "Semua" || p.gender === gender));
+                    p.name.toLowerCase().includes(q) && (cat === "Semua" || p.category === cat) && (gender === "Semua" || p.gender === gender)).reverse();
 
                 $("admin-products-tbody").innerHTML = filtered.map(p => `
                     <tr class="hover:bg-[#faf9f7] transition">
@@ -663,7 +665,7 @@
                 const gender = $("stock-gender").value;
                 const status = $("stock-status").value;
                 let shown = 0;
-                $("stock-tbody").innerHTML = state.products.map(p => {
+                $("stock-tbody").innerHTML = state.products.toReversed().map(p => {
                     if (!p.name.toLowerCase().includes(q) || (gender !== "Semua" && p.gender !== gender)) return "";
                     const variants = skusOf(p).filter(v => status === "Semua" || stockBadge(v.stock).label === status);
                     shown += variants.length;
@@ -696,18 +698,22 @@
                 }
                 const { stockId, stockColor, stockSize } = input.dataset;
                 const stock = Number(input.value);
-                store.setStock(Number(stockId), stockColor, stockSize, stock);
+                const badgeEl = input.closest("tr").querySelector("[data-stock-badge]");
+                const current = stockBadge(stock);
+                badgeEl.className = current.className;
+                badgeEl.textContent = current.label;
+                const previous = input.defaultValue;
                 input.defaultValue = stock;
-                // Tabel stok tidak dirender ulang supaya tombol Tab tetap pindah ke kolom berikutnya.
-                const badge = stockBadge(stock);
-                const el = input.closest("tr").querySelector("[data-stock-badge]");
-                el.className = badge.className;
-                el.textContent = badge.label;
-                const state = store.getState();
-                renderOverview(state);
-                renderProductsTable(state);
-                showToast(`Stok ${stockColor}, ${stockSize} disimpan.`);
+                save(() => store.setStock(Number(stockId), stockColor, stockSize, stock), `Stok ${stockColor}, ${stockSize} disimpan.`)
+                    .then(ok => { if (!ok) input.value = input.defaultValue = previous; });
             });
+
+            // Tabel stok tidak dirender ulang saat salah satu kolomnya sedang diisi, supaya ketikan tidak hilang.
+            let stockStale = false;
+            const editingStock = () => document.activeElement.matches("[data-stock-id]");
+            $("stock-tbody").addEventListener("focusout", () => setTimeout(() => {
+                if (stockStale && !editingStock()) renderAll();
+            }));
 
             // Voucher
             function renderVouchers(state) {
@@ -725,32 +731,27 @@
 
             $("voucher-form").addEventListener("submit", (e) => {
                 e.preventDefault();
-                store.saveVoucher({
+                const form = e.target;
+                save(() => store.saveVoucher({
                     code: $("vc-code").value,
                     percent: Number($("vc-percent").value),
                     minSpend: Number($("vc-min").value),
                     active: true
-                });
-                e.target.reset();
-                renderAll();
-                showToast("Voucher disimpan dan berlaku.");
+                }), "Voucher disimpan dan berlaku.").then(ok => { if (ok) form.reset(); });
             });
 
             $("vouchers-tbody").addEventListener("change", (e) => {
                 const code = e.target.dataset.voucherActive;
                 const voucher = store.getState().vouchers.find(v => v.code === code);
                 if (!voucher) return;
-                store.saveVoucher({ ...voucher, active: e.target.checked });
-                renderAll();
-                showToast(`Voucher ${code} ${voucher.active ? "dinonaktifkan" : "diaktifkan"}.`);
+                const active = e.target.checked;
+                save(() => store.saveVoucher({ ...voucher, active }), `Voucher ${code} ${active ? "diaktifkan" : "dinonaktifkan"}.`);
             });
 
             $("vouchers-tbody").addEventListener("click", (e) => {
                 const btn = e.target.closest("[data-del-voucher]");
                 if (!btn) return;
-                store.deleteVoucher(btn.dataset.delVoucher);
-                renderAll();
-                showToast("Voucher dihapus.");
+                save(() => store.deleteVoucher(btn.dataset.delVoucher), "Voucher dihapus.");
             });
 
             // Product Modal Logic
@@ -759,14 +760,17 @@
             const PHOTO_NOTE = "JPG, PNG, atau WebP. Foto dikecilkan otomatis.";
             const FIELD = "border border-vera-line rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-vera-ink";
             let photo = NO_PHOTO;
+            // Foto baru yang belum diunggah; diunggah saat produk disimpan.
+            let photoFile = null;
 
-            function setPhoto(src, note) {
+            function setPhoto(src, note, file = null) {
                 photo = src;
+                photoFile = file;
                 $("pm-preview").src = src;
                 $("pm-image-note").textContent = note;
             }
 
-            // Dikecilkan karena foto disimpan di localStorage yang hanya sekitar 5 MB.
+            // Dikecilkan supaya katalog cepat dimuat dan hemat kuota penyimpanan.
             async function shrinkPhoto(file) {
                 const bitmap = await createImageBitmap(file);
                 const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
@@ -777,7 +781,7 @@
                 context.fillStyle = "#fff";
                 context.fillRect(0, 0, canvas.width, canvas.height);
                 context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-                return canvas.toDataURL("image/jpeg", 0.8);
+                return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.8));
             }
 
             $("pm-image").addEventListener("change", async (e) => {
@@ -795,7 +799,7 @@
                 if (input.files[0] !== file) return;
                 $("pm-save").disabled = false;
                 if (result) {
-                    setPhoto(result, file.name);
+                    setPhoto(URL.createObjectURL(result), file.name, result);
                 } else {
                     input.value = "";
                     $("pm-image-note").textContent = "File ini tidak bisa dibaca sebagai gambar. Pilih JPG, PNG, atau WebP.";
@@ -854,14 +858,18 @@
                 });
             }
 
-            function readVariants(saved) {
+            function readVariants() {
                 return [...$("pm-variants").children].map(el => ({
                     color: el.querySelector("[data-variant-name]").value.trim(),
                     sizes: [...el.querySelectorAll("[data-size-row]")].map(row => {
                         const input = row.querySelector("[data-size-stock]");
-                        // Stok yang tidak diubah di form diambil dari data terbaru, karena pesanan bisa masuk saat form terbuka.
-                        const current = saved && input.value === input.defaultValue && findSize(saved, el.dataset.savedColor, row.dataset.savedSize);
-                        return { size: row.querySelector("[data-size-name]").value.trim(), stock: current ? current.stock : Number(input.value) };
+                        const { savedSize } = row.dataset;
+                        // Stok yang tidak diubah di form dikirim kosong, karena pesanan bisa masuk saat form terbuka.
+                        const unchanged = savedSize !== undefined && input.value === input.defaultValue;
+                        return {
+                            size: row.querySelector("[data-size-name]").value.trim(),
+                            ...(unchanged ? { stock: null, wasColor: el.dataset.savedColor, wasSize: savedSize } : { stock: Number(input.value) })
+                        };
                     })
                 }));
             }
@@ -926,27 +934,25 @@
             $("cancel-product-modal").addEventListener("click", closeProductModal);
             $("product-modal-backdrop").addEventListener("click", closeProductModal);
 
-            $("product-form").addEventListener("submit", (e) => {
+            $("product-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
-                const saved = store.getState().products.find(p => p.id === editingId);
-                const ok = store.saveProduct({
-                    ...(editingId && { id: editingId }),
+                const product = {
+                    id: editingId,
                     name: $("pm-name").value.trim(),
                     category: $("pm-category").value,
                     price: Number($("pm-price").value),
                     gender: $("pm-gender").value,
                     weight: Number($("pm-weight").value),
-                    variants: readVariants(saved),
-                    image: photo,
+                    variants: readVariants(),
                     desc: $("pm-desc").value.trim()
-                });
-                if (!ok) {
-                    showToast("Penyimpanan browser penuh. Hapus produk berfoto yang tidak dipakai, lalu simpan lagi.");
-                    return;
-                }
-                showToast(editingId ? "Produk berhasil diperbarui." : "Produk baru ditambahkan.");
-                renderAll();
-                closeProductModal();
+                };
+                $("pm-save").disabled = true;
+                const ok = await save(async () => {
+                    if (photoFile) setPhoto(await store.uploadPhoto(photoFile), PHOTO_NOTE);
+                    await store.saveProduct({ ...product, image: photo });
+                }, editingId ? "Produk berhasil diperbarui." : "Produk baru ditambahkan.");
+                $("pm-save").disabled = false;
+                if (ok) closeProductModal();
             });
 
             $("admin-products-tbody").addEventListener("click", (e) => {
@@ -958,33 +964,34 @@
                 }
                 const delBtn = e.target.closest("[data-del-product]");
                 if (delBtn) {
-                    store.deleteProduct(Number(delBtn.dataset.delProduct));
-                    renderAll();
-                    showToast("Produk dihapus.");
+                    // Berlaku untuk semua pengunjung dan tidak bisa dibatalkan.
+                    if (!confirm("Hapus produk ini beserta stoknya? Ini tidak bisa dibatalkan.")) return;
+                    save(() => store.deleteProduct(Number(delBtn.dataset.delProduct)), "Produk dihapus.");
                 }
             });
 
             // Render Orders Table
             function renderOrdersTable(state) {
-                const filtered = state.orders.filter(o => activeOrderFilter === "Semua" || o.status === activeOrderFilter);
+                const filtered = state.orders.filter(o => (activeOrderFilter === "Semua" || o.status === activeOrderFilter) && matchesOrder(o, $("order-search").value));
                 $("admin-orders-tbody").innerHTML = filtered.map(o => `
                     <tr class="hover:bg-[#faf9f7] transition">
                         <td class="px-5 py-3.5 font-mono font-medium whitespace-nowrap">${escapeHtml(o.id)}<span class="block text-[10px] font-sans text-vera-muted">${formatDate(o.createdAt)}</span></td>
                         <td class="px-4 py-3.5"><span class="font-medium">${escapeHtml(o.customer)}</span><span class="block text-[10px] text-vera-muted">${escapeHtml(o.phone)}</span></td>
-                        <td class="px-4 py-3.5 text-vera-muted">${escapeHtml(o.courier)} (${formatRp(o.shipping)})<span class="block text-[10px]">${escapeHtml(o.payment)}</span></td>
+                        <td class="px-4 py-3.5 text-vera-muted">${escapeHtml(o.courier)} (${formatRp(o.shipping)})<span class="block text-[10px]">${escapeHtml(o.payment)}</span>${o.trackingNumber ? `<span class="block text-[10px]">Resi ${escapeHtml(o.trackingNumber)}</span>` : ""}</td>
                         <td class="px-4 py-3.5 font-medium whitespace-nowrap">${formatRp(orderTotal(o))}</td>
                         <td class="px-4 py-3.5">
-                            <select data-order-status="${escapeHtml(o.id)}" aria-label="Status pesanan ${escapeHtml(o.id)}" class="text-[11px] border rounded-sm px-2 py-1 focus:outline-none focus:border-vera-ink cursor-pointer ${statusBadgeClass(o.status)}">
-                                ${["Menunggu Bayar", "Diproses", "Dikirim", "Selesai"].map(st => `<option value="${st}" ${st === o.status ? "selected" : ""}>${st}</option>`).join("")}
+                            <select data-order-status="${escapeHtml(o.id)}" aria-label="Status pesanan ${escapeHtml(o.id)}" class="text-[11px] border rounded-sm px-2 py-1 focus:outline-none focus:border-vera-ink cursor-pointer ${badgeClass(o.status)}">
+                                ${STATUSES.map(st => `<option value="${st}" ${st === o.status ? "selected" : ""}>${st}</option>`).join("")}
                             </select>
                         </td>
                         <td class="px-5 py-3.5 text-right">
                             <button data-view-order="${escapeHtml(o.id)}" class="text-[11px] uppercase tracking-wider text-vera-ink hover:underline">Detail</button>
                         </td>
                     </tr>
-                `).join("") || '<tr><td colspan="6" class="px-5 py-10 text-center text-vera-muted">Tidak ada pesanan dengan status ini.</td></tr>';
+                `).join("") || '<tr><td colspan="6" class="px-5 py-10 text-center text-vera-muted">Tidak ada pesanan yang cocok.</td></tr>';
             }
 
+            $("order-search").addEventListener("input", () => renderOrdersTable(store.getState()));
             document.querySelectorAll(".order-filter-btn").forEach(btn => {
                 btn.addEventListener("click", () => {
                     document.querySelectorAll(".order-filter-btn").forEach(b => {
@@ -1001,11 +1008,17 @@
             $("admin-orders-tbody").addEventListener("change", (e) => {
                 const sel = e.target.closest("[data-order-status]");
                 if (!sel) return;
-                const { orderStatus } = sel.dataset;
-                store.setOrderStatus(orderStatus, sel.value);
-                showToast(`Status ${orderStatus} diubah ke ${sel.value}`);
-                renderAll();
+                const order = store.getState().orders.find(o => o.id === sel.dataset.orderStatus);
+                const status = sel.value;
+                if (lacksTracking(order, status)) {
+                    sel.value = order.status;
+                    openOrder(order, status);
+                    return;
+                }
+                save(() => store.updateOrder(order.id, { ...order, status }), `Status ${order.id} diubah ke ${status}`);
             });
+
+            const lacksTracking = (order, status) => ["Dikirim", "Selesai"].includes(status) && needsTracking(order) && !order.trackingNumber;
 
             // Order Detail Modal
             const orderModal = $("order-modal");
@@ -1013,25 +1026,51 @@
                 const btn = e.target.closest("[data-view-order]");
                 if (!btn) return;
                 const o = store.getState().orders.find(it => it.id === btn.dataset.viewOrder);
-                if (!o) return;
+                if (o) openOrder(o);
+            });
+
+            // nextStatus terisi jika admin memilih status yang masih butuh resi.
+            function openOrder(o, nextStatus = o.status) {
                 $("om-title").textContent = `Pesanan ${o.id}`;
                 $("om-body").innerHTML = `
                     <div class="grid grid-cols-2 gap-3 pb-3 border-b border-vera-line break-words">
                         <div class="min-w-0"><p class="text-vera-muted text-[10px] uppercase">Penerima</p><p class="font-medium">${escapeHtml(o.customer)}</p><p class="text-vera-muted">${escapeHtml(o.phone)}</p><p class="text-vera-muted">${escapeHtml(o.email)}</p></div>
-                        <div><p class="text-vera-muted text-[10px] uppercase">Status</p><span class="inline-block mt-1 px-2.5 py-0.5 rounded-full border text-[10px] ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span></div>
+                        <div><p class="text-vera-muted text-[10px] uppercase mb-1">Status</p>${badge(o.status)}</div>
                         <div class="col-span-2 min-w-0"><p class="text-vera-muted text-[10px] uppercase">Alamat</p><p>${escapeHtml(o.address)}, ${escapeHtml(o.city)} ${escapeHtml(o.postalCode)}</p></div>
                         <div class="col-span-2"><p class="text-vera-muted text-[10px] uppercase">Pembayaran</p><p>${escapeHtml(o.payment)}</p></div>
                     </div>
-                    <div class="space-y-2">
-                        <p class="text-[10px] uppercase tracking-wider text-vera-muted">Item Pesanan</p>
-                        ${o.items.map(it => `<div class="flex justify-between gap-3"><span>${escapeHtml(it.name)} (${escapeHtml(it.color)}, ${escapeHtml(it.size)} &times; ${it.qty})</span><span class="font-medium whitespace-nowrap">${formatRp(it.price * it.qty)}</span></div>`).join("")}
-                        ${o.voucher ? `<div class="flex justify-between gap-3 text-emerald-700"><span>Voucher ${escapeHtml(o.voucher)}</span><span class="whitespace-nowrap">−${formatRp(o.discount)}</span></div>` : ""}
-                        <div class="flex justify-between gap-3 text-vera-muted pt-2 border-t border-vera-line"><span>Ongkos Kirim (${escapeHtml(o.courier)}, ${escapeHtml(o.eta)})</span><span class="whitespace-nowrap">${formatRp(o.shipping)}</span></div>
-                        <div class="flex justify-between font-semibold text-sm pt-2 border-t border-vera-line"><span>Total</span><span class="font-serif">${formatRp(orderTotal(o))}</span></div>
-                    </div>
+                    <form id="om-form" data-id="${escapeHtml(o.id)}" class="grid sm:grid-cols-2 gap-3 pb-4 border-b border-vera-line">
+                        <label class="block text-[10px] uppercase tracking-wider text-vera-muted">Ubah status
+                            <select id="om-status" class="mt-1 w-full bg-white normal-case tracking-normal text-vera-ink ${FIELD}">${STATUSES.map(st => `<option ${st === nextStatus ? "selected" : ""}>${st}</option>`).join("")}</select>
+                        </label>
+                        <label class="block text-[10px] uppercase tracking-wider text-vera-muted">Nomor resi
+                            <input id="om-tracking" maxlength="60" autocomplete="off" value="${escapeHtml(o.trackingNumber || "")}" class="mt-1 w-full normal-case tracking-normal text-vera-ink ${FIELD}">
+                        </label>
+                        <p id="om-note" role="status" class="sm:col-span-2 text-amber-900">${nextStatus === o.status ? "" : "Isi nomor resi dulu, lalu simpan."}</p>
+                        <button type="submit" class="sm:col-span-2 py-3 bg-vera-ink text-white text-xs uppercase tracking-[0.15em] rounded-sm hover:opacity-90 transition disabled:opacity-40">Simpan perubahan</button>
+                    </form>
+                    ${VeraOrder.steps(o)}
+                    <div class="pt-4 border-t border-vera-line">${VeraOrder.items(o)}</div>
                 `;
                 orderModal.classList.replace("hidden", "flex");
                 VeraDialog.open(orderModal, closeOrderModal);
+                if (nextStatus !== o.status) $("om-tracking").focus();
+            }
+
+            $("om-body").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const order = store.getState().orders.find(o => o.id === e.target.dataset.id);
+                const change = { status: $("om-status").value, trackingNumber: $("om-tracking").value.trim() };
+                if (lacksTracking({ ...order, ...change }, change.status)) {
+                    $("om-note").textContent = "Nomor resi wajib diisi sebelum pesanan dikirim.";
+                    $("om-tracking").focus();
+                    return;
+                }
+                const button = e.target.querySelector("[type=submit]");
+                button.disabled = true;
+                const ok = await save(() => store.updateOrder(order.id, change), `Pesanan ${order.id} diperbarui.`);
+                button.disabled = false;
+                if (ok) closeOrderModal();
             });
 
             function closeOrderModal() {
@@ -1054,7 +1093,7 @@
 
             $("settings-form").addEventListener("submit", (e) => {
                 e.preventDefault();
-                store.saveSettings({
+                save(() => store.saveSettings({
                     storeName: $("set-store-name").value.trim(),
                     whatsapp: $("set-wa").value.trim(),
                     email: $("set-email").value.trim(),
@@ -1063,16 +1102,7 @@
                         ekspres: Number($("set-rate-ekspres").value),
                         instan: Number($("set-rate-instan").value)
                     }
-                });
-                showToast("Pengaturan toko berhasil disimpan.");
-            });
-
-            $("reset-demo-btn").addEventListener("click", () => {
-                if (!confirm("Kembalikan semua data demo ke kondisi awal? Pesanan dan perubahan di browser ini akan hilang.")) return;
-                store.reset();
-                renderAll();
-                fillSettings();
-                showToast("Data demo dikembalikan ke awal.");
+                }), "Pengaturan toko berhasil disimpan.");
             });
 
             function renderAll() {
@@ -1080,15 +1110,17 @@
                 VeraDialog.keepFocus(() => {
                     renderOverview(state);
                     renderProductsTable(state);
-                    renderStockTable(state);
+                    stockStale = editingStock();
+                    if (!stockStale) renderStockTable(state);
                     renderVouchers(state);
                     renderOrdersTable(state);
                 });
             }
 
-            // Perubahan dari tab toko. key null berarti seluruh storage dikosongkan.
-            window.addEventListener("storage", (e) => {
-                if (e.key === KEY || e.key === null) renderAll();
+            $("logout").addEventListener("click", async (e) => {
+                e.preventDefault();
+                await VeraAuth.logout();
+                location.href = "login.html";
             });
 
             function openTabFromHash() {
@@ -1096,8 +1128,27 @@
             }
             window.addEventListener("hashchange", openTabFromHash);
 
-            renderAll();
-            openTabFromHash();
+            function showGateError() {
+                $("gate-message").textContent = "Panel belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.";
+                $("gate-retry").hidden = false;
+            }
+            $("gate-retry").addEventListener("click", () => location.reload());
+
+            // Halaman dari tombol Back bisa masih menampilkan data setelah keluar.
+            window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+
+            async function start() {
+                const account = await VeraAuth.account();
+                if (!account || account.role !== "admin") return location.replace(VeraAuth.loginUrl(location));
+                $("admin-name").textContent = account.name;
+                $("admin-email").textContent = account.email;
+                await store.load();
+                renderAll();
+                openTabFromHash();
+                $("gate").remove();
+                store.subscribe(["orders", "products", "product_sizes", "vouchers", "settings"], () => store.load().then(renderAll, () => {}));
+            }
+            start().catch(showGateError);
         })();
     </script>
 </body>

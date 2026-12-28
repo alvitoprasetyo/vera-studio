@@ -80,7 +80,7 @@ Karena klien belum memiliki *brand guideline* resmi, arah visual berikut digunak
 
 2. **Kelola Produk:** Pencarian, filter kategori, **tambah/edit/hapus produk**, atur stok & ukuran, serta tombol **Salin JSON Produk**.
 
-3. **Kelola Pesanan:** Filter status (`Menunggu Bayar`, `Diproses`, `Dikirim`, `Selesai`), ubah status langsung dari tabel, dan modal detail pesanan.
+3. **Kelola Pesanan:** Filter status (`Menunggu Bayar`, `Diproses`, `Dikirim`, `Selesai`), pencarian, ubah status langsung dari tabel, nomor resi, dan modal detail dengan riwayat status. Pembeli memantau pesanannya di `pesanan.html`.
 
 4. **Pengaturan Toko:** Konfigurasi nama toko, nomor WhatsApp admin, email notifikasi, dan tarif ongkir cadangan.
 
@@ -94,7 +94,7 @@ Agar ekspektasi tetap selaras, hal-hal berikut **tidak termasuk** dalam fase ini
 
 * Integrasi *payment gateway* asli (Midtrans/Xendit) untuk verifikasi pembayaran otomatis.
 
-* Sistem autentikasi/login multi-user pada backend produksi & database penuh (saat ini data katalog dan pesanan di frontend/admin masih menggunakan simulasi lokal sebelum dihubungkan ke database).
+* Verifikasi email dan pengiriman email otomatis. Database dan login sudah memakai Supabase sejak 28 Desember 2026.
 
 * Pemotretan produk asli serta pembelian domain, hosting, dan biaya langganan/saldo API ongkir berbayar.
 

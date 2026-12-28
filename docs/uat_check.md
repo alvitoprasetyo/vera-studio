@@ -2,11 +2,13 @@
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
-**File yang Diuji:** `index.html`, `admin.html`, `login.html`, & endpoint `/api/cek-ongkir`
+**File yang Diuji:** `index.html`, `admin.html`, `login.html`, `pesanan.html`, & endpoint `/api/cek-ongkir`
 
 **Perangkat / Browser:** `Chrome Desktop`
 
 **Pengujian ulang:** 28 Desember 2026, browser bawaan aplikasi Claude (Chromium), server lokal, jawaban API ongkir tiruan
+
+> **Versi 3.0 (database Supabase):** Status PASS di bagian 1–9 berasal dari versi yang masih memakai penyimpanan browser, kecuali yang diuji ulang di bagian 9 dan 10. Ulangi semuanya setelah akun admin dibuat.
 
 ## Panduan Pengisian Status
 
@@ -56,7 +58,7 @@
 | **UAT-16** | Validasi Form Penerima | Isi kode pos, lalu klik **Konfirmasi & Bayar** saat kolom wajib lain masih kosong | Browser menolak submit dan meminta pengisian kolom wajib. Kode pos harus 5 angka | `[x]` | PASS |
 | **UAT-17** | Perhitungan Ongkir Dinamis | Isi kode pos 5 angka, lalu ganti pilihan kurir | Tarif kurir muncul, lalu **Ongkos Kirim** dan **Total Pembayaran** berubah sesuai pilihan. Tombol konfirmasi nonaktif sebelum ongkir tersedia | `[x]` | PASS |
 | **UAT-18** | Sticky Ringkasan Pesanan | Pada layar desktop, tambahkan 4+ item berbeda lalu buka Checkout dan scroll form kiri | Panel **Ringkasan Pesanan** tetap diam dan tidak perlu di-scroll secara keseluruhan—**hanya daftar barangnya saja** yang dapat di-scroll | `[x]` | PASS |
-| **UAT-19** | Halaman Order Success | Lengkapi seluruh form dan klik **Konfirmasi & Bayar** | Muncul nomor pesanan (`#VR-XXXXX`), kurir dan estimasi, penerima, metode bayar, rincian ukuran, status menunggu bayar/diproses, serta tautan ke admin | `[x]` | PASS |
+| **UAT-19** | Halaman Order Success | Lengkapi seluruh form dan klik **Konfirmasi & Bayar** | Muncul nomor pesanan (`#VR-XXXXXXXX`), kurir dan estimasi, penerima, metode bayar, rincian ukuran, status menunggu bayar/diproses, serta tautan **Pantau pesanan ini** | `[x]` | PASS |
 | **UAT-20** | Reset Setelah Selesai | Klik tombol **Kembali Belanja** pada halaman sukses | Modal tertutup, form ter-reset, dan keranjang kosong (`0`) | `[x]` | PASS |
 
 ## 6. Dashboard Admin (`admin.html`)
@@ -99,7 +101,6 @@
 | **UAT-37** | Perubahan Produk Tampil di Toko | Ubah harga dan hapus produk di admin saat checkout terbuka | Katalog dan ringkasan ikut berubah, dan pengunjung diberi tahu | `[x]` | PASS |
 | **UAT-38** | Stok Habis & Batas Jumlah | Tambah produk melebihi stok, lalu beli sampai stok 0 | Muncul *"Stok tersisa N"*; produk stok 0 bertanda *"Stok habis"* dan tidak bisa ditambahkan | `[x]` | PASS |
 | **UAT-39** | Tarif Cadangan | Buat API gagal, kosong, atau tidak menjawab | Muncul *"Tarif perkiraan"* dan checkout tetap bisa selesai | `[x]` | PASS |
-| **UAT-40** | Reset Data Demo | Klik **Reset data demo** di Pengaturan dan setujui | Produk, pesanan, dan pengaturan kembali ke awal | `[x]` | PASS |
 | **UAT-41** | Data Bertahan | Ubah data di admin, lalu refresh halaman | Perubahan tetap ada | `[x]` | PASS |
 
 | **UAT-60** | Stok per Size | Buka tab `Stok`, ubah stok satu size, lalu lihat toko | Stok tampil per produk, varian, dan size; yang habis dicoret di toko | `[x]` | PASS |
@@ -109,28 +110,25 @@
 
 ## 10. Login, Daftar & Lupa Password (`login.html`)
 
-*(Diuji 28 Desember 2026 di Chromium lewat Playwright. Pemblokiran penyimpanan disimulasikan.)*
+| ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **UAT-44** | Login Gagal | Coba password yang salah | Muncul *"Email atau password salah."* | `[ ]` | Menunggu akun |
+| **UAT-45** | Daftar Akun | Klik **Daftar**, isi form, lalu kirim | Masuk ke toko sebagai Buyer dan nama tampil di Profil | `[ ]` | Menunggu **Confirm email** dimatikan |
+| **UAT-49** | Admin Tanpa Izin | Buka `admin.html` sebagai tamu dan sebagai Buyer | Diarahkan ke `login.html` | `[x]` | PASS (database tiruan) |
+| **UAT-51** | Keluar | Klik **Keluar** di admin dan di Profil, lalu tekan Back | Halaman meminta login lagi | `[ ]` | Menunggu akun |
+
+### Pantau Pesanan
 
 | ID | Fitur / Skenario | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **UAT-42** | Login dari Contekan | Klik **Pakai** pada akun Admin, lalu **Masuk**. Ulangi untuk Buyer | Form terisi otomatis; Admin masuk ke admin, Buyer masuk ke toko | `[x]` | PASS |
-| **UAT-43** | Contekan Melayang | Buka `login.html` di desktop dan ponsel | Terbuka di desktop, tertutup di layar kecil, dan bisa dibuka atau ditutup | `[x]` | PASS |
-| **UAT-44** | Login Gagal | Kosongkan form, lalu coba password yang salah | Kolom kosong ditolak; password salah menampilkan *"Email atau password salah."* | `[x]` | PASS |
-| **UAT-45** | Daftar Akun | Klik **Daftar**, isi form, lalu kirim | Masuk ke toko sebagai Buyer, nama tampil di halaman Profil, dan password tidak tersimpan sebagai teks asli | `[x]` | PASS |
-| **UAT-46** | Validasi Pendaftaran | Pakai password di bawah 8 karakter, lalu email yang sudah terdaftar | Pendaftaran ditolak; email ganda menampilkan pesan | `[x]` | PASS |
-| **UAT-47** | Lupa Password | Minta link dengan email akun pendaftar, klik **Buat password baru** di kotak masuk demo, lalu coba password lama dan baru | Kotak masuk demo muncul; password lama ditolak dan password baru diterima | `[x]` | PASS |
-| **UAT-48** | Lupa Password: Akun Demo & Email Asing | Minta link dengan email akun demo dan email yang tidak terdaftar | Akun demo ditolak dengan pesan; email asing mendapat pesan yang sama dengan email terdaftar, tetapi tidak ada link | `[x]` | PASS |
-| **UAT-49** | Akses Langsung Tanpa Login | Buka `index.html`, `admin.html`, dan `admin.html?peran=admin` di tab baru | Toko langsung terbuka; admin diarahkan ke `login.html` | `[x]` | PASS |
-| **UAT-50** | Tujuan Pesanan | Selesaikan checkout, klik **Lihat pesanan ini di admin**, lalu masuk sebagai Admin | Admin terbuka di tab `Pesanan`; `login.html#https://example.com` tetap menuju `admin.html` | `[x]` | PASS |
-| **UAT-51** | Keluar | Klik **Keluar** di admin dan di halaman Profil, lalu buka `admin.html` atau tekan Back | Kembali ke `login.html`, admin meminta login lagi, dan toko menampilkan **Masuk** lagi | `[x]` | PASS |
-| **UAT-52** | Dua Tab Bersamaan | Masuk sebagai Buyer dan Admin di dua tab, checkout, lalu keluar di tab admin lain | Pesanan muncul di admin tanpa refresh, dan sesi tab lain tidak berubah | `[x]` | PASS |
-| **UAT-53** | Refresh | Refresh toko, admin, dan `admin.html#orders` setelah login | Sesi bertahan; `#orders` tetap di tab `Pesanan` | `[x]` | PASS |
-| **UAT-54** | Data Demo Tidak Terpengaruh | Bandingkan `vera-demo-v1` sebelum dan sesudah login, daftar, dan keluar, lalu klik **Reset data demo** | Data tidak berubah karena login; setelah reset, akun pendaftar dan sesi Admin tetap ada | `[x]` | PASS |
-| **UAT-55** | Penyimpanan Diblokir | Blokir penyimpanan browser, lalu buka admin, login, dan daftar | Admin terbuka tanpa redirect berulang, akun demo bisa dipakai, dan pendaftaran menampilkan pesan | `[x]` | PASS |
-| **UAT-56** | Klik Dua Kali (`file://`) | Buka halaman lewat `file://`, lalu masuk, refresh, keluar, dan daftar | Alurnya sama seperti di server lokal | `[x]` | PASS |
-| **UAT-57** | Responsif | Buka semua form, kotak masuk demo, dan toko di lebar 375, 768, dan 1280 px, dengan nama akun yang panjang | Tidak ada yang melebar keluar layar; nama panjang dipotong rapi | `[x]` | PASS |
-| **UAT-58** | Link Reset Tidak Berlaku | Buka link yang sudah dipakai, sudah kedaluwarsa, dan yang sudah diganti link baru | Muncul pesan bahwa link tidak berlaku dan form untuk meminta link baru | `[x]` | PASS |
-| **UAT-59** | Tutup Kotak Masuk Demo | Minta link reset di lebar 375 px, lalu klik **Tutup** | Kotak masuk tertutup dan form bisa dipakai lagi untuk meminta link | `[x]` | PASS |
+| **UAT-64** | Lacak Tanpa Akun | Checkout, klik **Pantau pesanan ini**, isi WhatsApp dengan format berbeda, lalu nomor yang salah | Pesanan tampil tanpa alamat; nomor salah ditolak | `[x]` | PASS |
+| **UAT-65** | Barang Terakhir | Tiga checkout serentak untuk stok 1 | Hanya satu yang berhasil dan stok menjadi 0 | `[x]` | PASS |
+| **UAT-66** | Jaringan Putus saat Checkout | Putuskan jaringan, klik bayar, lalu coba lagi | Isi form tetap ada dan pesanan tidak ganda | `[x]` | PASS |
+| **UAT-67** | Stok Tampil Langsung | Ubah stok di database saat katalog terbuka | Katalog berubah tanpa refresh | `[x]` | PASS |
+| **UAT-68** | Resi Wajib | Ubah status ke `Dikirim` tanpa resi | Detail terbuka dan meminta resi; kurir instan langsung tersimpan | `[x]` | PASS (database tiruan) |
+| **UAT-69** | Pesanan Saya | Buka `pesanan.html` sebagai Buyer, lalu admin mengisi resi | Status, waktu, dan resi berubah tanpa refresh | `[x]` | PASS (database tiruan) |
+| **UAT-70** | Pesanan Orang Lain | Jalankan `supabase/tests/access.sql` | `semua lolos` | `[x]` | PASS |
+| **UAT-71** | Alur Lengkap Antarperangkat | Buyer checkout di HP, admin mengisi resi di laptop | Kedua perangkat menampilkan data yang sama | `[ ]` | Menunggu akun admin |
 
 ## 11. Catatan Temuan / Revisi
 

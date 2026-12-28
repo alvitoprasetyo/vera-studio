@@ -2,16 +2,16 @@
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
-**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html` dan `katalog.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), Profil (`profil.html`), & Serverless API Route (`/api/cek-ongkir`)
+**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html` dan `katalog.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), Profil (`profil.html`), Pesanan (`pesanan.html`), & Serverless API Route (`/api/cek-ongkir`)
 
-**Versi:** `2.2.0`
+**Versi:** `3.0.0`
 
 ## 1. Gambaran Umum & Arsitektur
 
-Toko dan admin berbagi data yang tersimpan di browser pengunjung. Pesanan dari toko langsung muncul di admin, dan perubahan di admin langsung tampil di toko. Setiap pengunjung punya data demo sendiri.
+Toko, admin, dan halaman pesanan berbagi satu database Supabase. Halaman berbicara langsung ke database memakai kunci publik; yang menjaga data adalah aturan akses (*Row Level Security*) dan fungsi di database.
 
 ```text
-[index.html & katalog.html (Toko)] <---> [js/store.js + localStorage] <---> [admin.html (Admin)]
+[Toko, Pesanan, Admin] <--- js/store.js & js/auth.js ---> [Supabase: Postgres, Auth, Storage, Realtime]
          |
          +--- POST /api/cek-ongkir (kode pos, berat, nilai) ---> [Vercel Function] ---> [API Biteship]
                                                                   API key hanya di sini
@@ -28,7 +28,7 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 | **Tipografi** | Google Fonts (`Playfair Display` & `Inter`) | Google Fonts CDN |
 | **Ikon** | Inline SVG | Native (tanpa dependensi eksternal) |
 | **Interaktivitas** | Vanilla JavaScript (ES6+, IIFE) | Native |
-| **Penyimpanan** | `localStorage` dengan event `storage` antartab | Native |
+| **Database, akun, foto** | Supabase, `supabase-js` 2.121.0 | CDN dengan pemeriksaan integritas |
 | **API Ongkir** | Biteship API (`v1/rates/couriers`) | Vercel Function (Node.js) |
 | **Pengujian** | `node --test` | Native Node.js |
 | **Gambar Produk** | Unsplash High-Resolution Images + `placehold.co` fallback | External CDN |
@@ -39,10 +39,15 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 * `katalog.html` — Semua produk dengan pencarian (`?q=`), filter, dan pengurutan.
 * `js/toko.js` — Perilaku kedua halaman itu, termasuk HTML Quick View, keranjang, checkout, dan halaman sukses.
 * `admin.html` — Admin: ringkasan, produk, stok per size, pesanan, voucher, dan pengaturan.
-* `login.html` — Masuk, daftar, lupa password, kotak masuk demo, dan contekan akun demo.
+* `login.html` — Masuk, daftar, dan lupa password.
+* `pesanan.html` — Pesanan Saya untuk yang sudah masuk, atau form lacak pesanan untuk tamu.
 * `profil.html` — Nama, email, jenis akun, dan alamat akun yang sedang masuk, serta tombol keluar.
-* `js/auth.js` — Akun demo, pendaftaran, dan sesi per tab. Dipakai semua halaman.
-* `js/store.js` — Data awal, penyimpanan, dan aturan stok, voucher, ongkir perkiraan, pesanan, serta ringkasan. Dipakai toko dan admin.
+* `js/config.js` — Alamat proyek Supabase dan kunci publiknya.
+* `js/auth.js` — Pendaftaran, masuk, peran, dan alamat akun.
+* `js/pesanan.js` — Tampilan tahapan dan rincian pesanan, dipakai admin dan `pesanan.html`.
+* `js/store.js` — Baca dan simpan ke database, serta aturan hitung stok, voucher, ongkir perkiraan, tahapan pesanan, dan ringkasan.
+* `supabase/migrations/` — Tabel, aturan akses, fungsi, dan data awal, urut menurut nama file.
+* `supabase/tests/access.sql` — Uji aturan akses dan checkout.
 * `js/dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
 * `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
 * `test/` — Test otomatis untuk `js/store.js`, `js/auth.js`, dan endpoint.
@@ -50,40 +55,45 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 
 ## 4. Manajemen Data
 
-Data toko ada di satu kunci `localStorage`, `vera-demo-v2` (data versi lama `vera-demo-v1` tidak dipakai lagi):
+| Tabel | Isi | Yang bisa membaca | Yang bisa mengubah |
+| :--- | :--- | :--- | :--- |
+| `products`, `product_sizes` | Produk, dan stok per varian dan size | Semua | Admin |
+| `vouchers` | Kode, persen, minimum belanja, aktif | Semua (yang aktif) | Admin |
+| `settings` | Nama toko, kontak, tarif ongkir cadangan | Semua | Admin |
+| `orders` | Penerima, kurir, resi, status, salinan nama dan harga barang | Pemilik pesanan, admin | Admin: status dan resi saja |
+| `order_events` | Waktu setiap perubahan status | Pemilik pesanan, admin | Otomatis oleh database |
+| `profiles` | Alamat akun | Pemilik akun | Pemilik akun |
+| `admins` | ID akun admin | Akun itu sendiri | Hanya lewat dashboard Supabase |
 
-* `products` — `{ id, name, gender, category, price, weight, image, desc, variants }`. Produk tersusun 3 layer: produk, varian, lalu size. `variants` berisi `{ color, sizes: [{ size, stock }] }`, jadi stok dihitung per size di tiap varian. Data lama yang masih datar dikonversi saat dibaca. `image` berisi URL (data awal) atau foto upload sebagai data URL JPEG.
-* `vouchers` — `{ code, percent, minSpend, active }`. Diskon memotong subtotal, bukan ongkir.
-* `orders` — Data penerima, kurir, ongkir, voucher dan potongannya, pembayaran, status, dan salinan nama serta harga item saat dibeli.
-* `settings` — Nama toko, WhatsApp, email, dan tarif ongkir cadangan.
+Fungsi yang bisa dipanggil halaman:
 
-Halaman tidak menulis ke `localStorage` secara langsung, tetapi lewat fungsi di `js/store.js`: `saveProduct`, `deleteProduct`, `setStock`, `saveVoucher`, `deleteVoucher`, `setOrderStatus`, `saveSettings`, `placeOrder`, dan `reset`. Isi keranjang disimpan per tab di `sessionStorage` (kunci `vera-cart-v2`), jadi bertahan saat refresh dan pindah halaman.
+* `place_order` — Memeriksa harga, stok, dan voucher, lalu mengurangi stok dan membuat pesanan dalam satu transaksi. `request_id` yang sama tidak pernah membuat pesanan kedua.
+* `track_order` — Pesanan tanpa alamat dan email, hanya jika nomor pesanan dan WhatsApp cocok.
+* `sold_counts` — Jumlah terjual per produk untuk Top Produk.
+* `save_product` — Khusus admin. Stok yang tidak diubah di form tetap memakai angka terbaru di database.
+
+*Security Advisor* Supabase memberi peringatan untuk tiga fungsi pertama karena bisa dipanggil tanpa login. Itu memang disengaja.
 
 Aturan utama:
 
 * Pesanan ditahan jika harga, stok, atau varian berubah sejak barang masuk keranjang, atau jika potongan voucher tidak lagi sama.
 * Transfer dan e-wallet mulai dari `Menunggu Bayar`; COD langsung `Diproses`.
+* `Dikirim` dan `Selesai` butuh nomor resi, kecuali kurir instan.
 * Pendapatan tidak menghitung pesanan `Menunggu Bayar`.
+* Isi keranjang disimpan per tab di `sessionStorage` (kunci `vera-cart-v2`).
+* Pesanan tamu tidak otomatis masuk ke akun yang dibuat belakangan.
 
-### Akun & Sesi Demo
+### Akun
 
-Toko langsung terbuka tanpa login. Pojok kanan atas toko menampilkan **Masuk**, atau **Profil** (menuju `profil.html`) jika tab itu sudah masuk. Admin mengarah ke `login.html` jika tab itu belum masuk sebagai Admin, begitu juga `profil.html` jika belum masuk sama sekali.
-
-* **Akun demo:** Ada di `DEMO_ACCOUNTS` pada `js/auth.js` dan tampil sebagai contekan. Password-nya tidak bisa diganti lewat halaman.
-* **Akun pendaftar:** Selalu Buyer, disimpan di `localStorage` (kunci `vera-accounts-v1`) dengan password di-hash memakai PBKDF2 dan salt. **Reset data demo** tidak menghapusnya; hapus data browser untuk membersihkannya.
-* **Alamat:** Satu alamat per akun, termasuk akun demo, disimpan sebagai teks biasa di `localStorage` (kunci `vera-addresses-v1`). Form checkout yang masih kosong terisi otomatis dari sini. **Reset data demo** tidak menghapusnya.
-* **Lupa password:** Link reset muncul di "kotak masuk demo" pada halaman, bukan di email sungguhan. Link berlaku 15 menit dan sekali pakai; link baru membatalkan yang lama. Token disimpan bersama akunnya di browser.
-* **Sesi:** Peran, nama, dan email disimpan di `sessionStorage` (kunci `vera-session`), jadi berlaku per tab dan bertahan saat refresh. Membuka `login.html`, termasuk lewat **Keluar**, mengakhiri sesi di tab itu saja.
-* **Tujuan:** `admin.html#orders` tetap berakhir di tab Pesanan. Tujuan lain diabaikan.
-* **Khusus `file://`:** Peran admin dikirim lewat `?peran=admin` karena sebagian browser bisa memisahkan penyimpanan tiap file. Parameter ini diabaikan di `http://` dan `https://`.
-* **Penyimpanan diblokir:** Admin langsung terbuka supaya tidak terjadi redirect berulang. Akun demo tetap bisa dipakai, tetapi pendaftaran tidak.
-
-Pendaftaran dan login akun pendaftar butuh `https://`, `localhost`, atau `file://`, karena browser hanya menyediakan fungsi hash di sana.
+* **Buyer:** Semua pendaftar. Sesi berlaku untuk satu browser, di semua tab.
+* **Admin:** Akun yang ID-nya ada di tabel `admins`. Pemeriksaan di `admin.html` hanya untuk tampilan; database menolak akun lain.
+* **Tujuan:** `admin.html#orders` tetap berakhir di tab Pesanan setelah masuk. Tujuan lain diabaikan.
+* **Lupa password:** Alurnya ada, tetapi tautannya disembunyikan (`VERA_RESET_EMAIL` di `js/config.js`) karena email bawaan Supabase hanya terkirim ke anggota tim proyek.
 
 ## 5. Cara Menjalankan & Mengelola Proyek
 
 ### A. Menjalankan Secara Lokal
-Klik dua kali `index.html`, `katalog.html`, `login.html`, atau `admin.html`. Sinkronisasi antartab paling andal lewat server lokal, misalnya *Live Server* di VS Code. Di keduanya checkout memakai tarif cadangan karena endpoint ongkir hanya berjalan di Vercel.
+Jalankan server lokal, misalnya *Live Server* di VS Code, lalu buka `index.html`. Data yang tampil adalah data bersama, bukan salinan lokal. Checkout memakai tarif cadangan karena endpoint ongkir hanya berjalan di Vercel.
 
 Test otomatis (diuji dengan Node.js 26):
 
@@ -91,12 +101,12 @@ Test otomatis (diuji dengan Node.js 26):
 npm test
 ```
 
+Uji aturan akses: jalankan isi `supabase/tests/access.sql` di SQL Editor Supabase. Semua data ujinya dibatalkan otomatis; hasil yang benar adalah `semua lolos`.
+
 ### B. Mengelola Produk
-Ubah produk di tab **Produk** pada `admin.html`. Klik varian di form produk untuk mengatur size dan stoknya; stok juga bisa diubah cepat di tab **Stok**, dan kode promo di tab **Voucher**. Perubahan langsung tampil di toko pada browser yang sama.
+Ubah produk di tab **Produk** pada `admin.html`. Klik varian di form produk untuk mengatur size dan stoknya; stok juga bisa diubah cepat di tab **Stok**, dan kode promo di tab **Voucher**. Perubahan langsung tampil di toko untuk semua pengunjung.
 
-Foto produk di-upload dari perangkat, dikecilkan ke maksimal 800 px, dan disimpan di `localStorage`. Kapasitasnya terbatas (sekitar 5 MB per browser, kira-kira puluhan foto); jika penuh, produk tidak disimpan dan admin diberi tahu.
-
-Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `js/store.js`, lalu klik **Reset data demo** di Pengaturan.
+Foto produk dikecilkan ke maksimal 800 px, lalu disimpan di Supabase Storage (`product-photos`). Foto lama tidak ikut terhapus saat diganti.
 
 ### C. Mengaktifkan API Ongkir
 Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang. Untuk demo, pakai key **sandbox** (Mode Testing di dashboard Biteship): tarifnya asli dan tidak memakai kuota bulanan.
@@ -108,21 +118,36 @@ Jika toko tetap menampilkan "Tarif perkiraan", buka jawaban `/api/cek-ongkir` di
 * `40001070` — ada kurir di `COURIERS` yang belum diaktifkan di dashboard.
 * `42200000` atau `40200000` — kuota bulanan atau saldo habis.
 
-### D. Mengubah Warna & Font Brand
-Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `katalog.html`, `admin.html`, `login.html`, dan `profil.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
+### D. Menyiapkan Akun di Supabase
+1. Di **Authentication → Sign In / Providers → Email**, matikan **Confirm email** supaya pengunjung bisa langsung masuk setelah mendaftar.
+2. Di **Authentication → Users**, pilih **Add user** dan buat akun admin dengan password yang kuat.
+3. Di **SQL Editor**, jalankan perintah berikut dengan email akun itu:
+
+```sql
+insert into public.admins select id from auth.users where email = 'EMAIL_ADMIN';
+```
+
+Untuk mengaktifkan lupa password, pasang SMTP di Supabase, isi **Site URL** dan **Redirect URLs** dengan alamat `login.html`, lalu ubah `VERA_RESET_EMAIL` menjadi `true`.
+
+### E. Mengubah Warna & Font Brand
+Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `katalog.html`, `admin.html`, `login.html`, `profil.html`, dan `pesanan.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
 
 ## 6. Keterbatasan & Catatan Keamanan
 
-* **Data hanya di satu browser:** Pesanan tidak berpindah antarperangkat dan hilang jika data browser dihapus.
-* **Login ini simulasi, bukan pengamanan:** Semua pemeriksaan terjadi di browser, password akun demo terlihat di kode, dan link reset muncul di layar sehingga tidak membuktikan pemilik email. Aman untuk demo karena setiap pengunjung hanya melihat datanya sendiri. Jangan dipakai untuk toko sungguhan.
-* **Simulasi:** Pembayaran, newsletter, email reset password, serta notifikasi email dan WhatsApp tidak benar-benar dikirim.
+* **Data pengunjung tersimpan sungguhan:** Checkout menampilkan catatan ini. Hapus pesanan uji secara berkala lewat dashboard Supabase.
+* **Ongkir dikirim dari browser:** Database hanya membatasi rentangnya. Hitung ongkir di server sebelum menerima pembayaran sungguhan.
+* **Checkout tanpa pembatasan jumlah:** Orang iseng bisa menghabiskan stok demo; admin bisa mengisinya lagi.
+* **Email tidak diverifikasi:** Orang bisa mendaftar dengan email yang bukan miliknya. Pesanan tidak ikut terbuka, karena kepemilikannya memakai ID akun.
+* **Admin memuat 1.000 pesanan terbaru:** Ringkasan tidak menghitung yang lebih lama.
+* **Paket gratis Supabase bisa dijeda** jika lama tidak dipakai. Aktifkan lagi lewat dashboard.
+* **Simulasi:** Pembayaran, newsletter, serta notifikasi email dan WhatsApp tidak benar-benar dikirim. Resi diketik manual.
 * **API key hanya di server:** Jangan menaruh `BITESHIP_API_KEY` di file HTML atau file yang di-commit.
 * **Endpoint ongkir publik:** Tidak ada pembatasan jumlah permintaan. Pakai saldo Biteship kecil tanpa isi ulang otomatis.
 * **Koneksi internet diperlukan** untuk Tailwind CDN, Google Fonts, dan gambar Unsplash.
 
 ## 7. Rencana Pengembangan Lanjutan (Roadmap)
 
-1. **Database bersama** (misalnya Supabase) agar data sama di semua perangkat.
-2. **Login sungguhan di server** sebelum data dibagikan antarpengguna.
+1. **Ongkir dihitung di server**, syarat sebelum pembayaran sungguhan.
+2. **SMTP** untuk lupa password dan notifikasi pesanan.
 3. **Payment gateway** seperti Midtrans atau Xendit.
 4. **Build Tailwind produksi** untuk menggantikan CDN.

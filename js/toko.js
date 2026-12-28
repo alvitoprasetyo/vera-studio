@@ -1,6 +1,6 @@
 // Perilaku toko bersama untuk index.html dan katalog.html.
 (function () {
-    const { KEY, createStore, browserStorage, formatRp, escapeHtml, sizeLabel, skusOf, sizesOf, stockOf, totalStock, findSize, topProducts, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart } = VeraStore;
+    const { createStore, formatRp, escapeHtml, sizeLabel, skusOf, sizesOf, stockOf, totalStock, findSize, topProducts, checkVoucher, estimateShipping, subtotalOf, orderTotal, reconcileCart } = VeraStore;
     // Quick View, keranjang, checkout, dan toast dipakai index.html dan katalog.html.
     document.body.insertAdjacentHTML("beforeend", `
     <!-- ==================== 4. QUICK VIEW MODAL ==================== -->
@@ -185,6 +185,7 @@
                     </div>
 
                     <p id="checkout-notice" data-notice role="status" class="hidden flex-shrink-0 mt-4 max-h-24 overflow-y-auto text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-sm px-3.5 py-2.5"></p>
+                    <p class="flex-shrink-0 mt-4 text-[11px] text-vera-muted">Toko ini demo: tidak ada barang yang dikirim atau uang yang ditagih. Data yang kamu isi tersimpan di server, jadi pakai data contoh saja.</p>
                     <button id="checkout-submit-btn" type="submit" class="flex-shrink-0 mt-6 w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
                         Konfirmasi &amp; Bayar
                     </button>
@@ -240,7 +241,7 @@
                 <button id="back-to-shop-btn" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition">
                     Kembali Belanja
                 </button>
-                <a href="admin.html#orders" target="_blank" class="inline-block mt-5 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Lihat pesanan ini di admin</a>
+                <a id="success-track" href="pesanan.html" class="inline-block mt-5 text-xs text-vera-muted underline underline-offset-4 hover:text-vera-ink">Pantau pesanan ini</a>
             </div>
         </div>
     </div>
@@ -254,11 +255,16 @@
     </div>
     `);
 
-    const store = createStore(browserStorage());
+    const store = createStore(VeraDb);
     const $ = id => document.getElementById(id);
     const IMG_FALLBACK = `onerror="this.onerror=null;this.src='https://placehold.co/600x800/e6e2dc/1a1a1a?text=VERA'"`;
 
     let state = store.getState();
+    let loaded = false;
+    let account = null;
+    // Terisi selama hasil checkout belum pasti; percobaan ulang dengan isi yang sama memakai id yang sama.
+    let pendingOrder = null;
+    let submitting = false;
     const isCatalog = Boolean($("sort-select"));
     const filters = { gender: "Semua", category: "Semua" };
     const CART_KEY = "vera-cart-v2";
@@ -357,6 +363,7 @@
             (filters.category === "Semua" || p.category === filters.category) &&
             [p.name, p.category, p.gender].some(text => text.toLowerCase().includes(query)));
 
+        if (sortOrder === "newest") list.sort((a, b) => b.id - a.id);
         if (sortOrder === "price-asc") list.sort((a, b) => a.price - b.price);
         if (sortOrder === "price-desc") list.sort((a, b) => b.price - a.price);
 
@@ -366,6 +373,7 @@
     }
 
     function renderProducts() {
+        if (!loaded) return;
         const list = isCatalog ? catalogProducts() : topProducts(state, 8);
         VeraDialog.keepFocus(() => {
             $("product-grid").innerHTML = list.map(p => {
@@ -523,7 +531,9 @@
         $("cart-badge").textContent = totalQty;
         $("cart-count-text").textContent = `${totalQty} item`;
         $("cart-subtotal").textContent = formatRp(getSubtotal());
-        $("proceed-checkout-btn").disabled = cart.length === 0;
+        $("proceed-checkout-btn").disabled = !loaded || cart.length === 0;
+        // Isi keranjang butuh data produk untuk menampilkan pilihan varian.
+        if (!loaded) return;
 
         const list = $("cart-items-list");
         if (cart.length === 0) {
@@ -776,43 +786,49 @@
     }
 
     // Alamat diisi sebagai satu kesatuan, dan tidak menimpa yang sudah diketik.
-    function fillFromProfile() {
-        const account = VeraAuth.session(VeraAuth.tabStorage());
+    async function fillFromProfile() {
         if (!account) return;
         $("co-name").value ||= account.name;
-        $("co-email").value ||= account.email || "";
-        const saved = VeraAuth.savedAddress(VeraStore.browserStorage(), account.email);
+        $("co-email").value ||= account.email;
+        const saved = await VeraAuth.savedAddress();
         const fields = { address: $("co-address"), city: $("co-city"), postalCode: $("co-postal") };
-        if (!saved || Object.values(fields).some(el => el.value.trim())) return;
+        if (!saved || !isCheckingOut() || Object.values(fields).some(el => el.value.trim())) return;
         Object.entries(fields).forEach(([field, el]) => { el.value = saved[field]; });
+        loadShipping();
     }
 
     $("proceed-checkout-btn").addEventListener("click", () => {
         closeCart();
-        fillFromProfile();
         checkoutForm.classList.remove("hidden");
         successView.classList.add("hidden");
         checkoutModal.classList.replace("hidden", "flex");
         VeraDialog.open(checkoutModal, closeCheckoutModal);
         if (usingFallback) shippingKey = null;
         loadShipping();
+        // Gagal mengambil alamat tidak menghalangi checkout; pembeli tinggal mengetiknya.
+        fillFromProfile().catch(() => {});
     });
 
     function closeCheckoutModal() {
+        if (submitting) return;
         if (!isCheckingOut()) checkoutForm.reset();
         checkoutModal.classList.replace("flex", "hidden");
         VeraDialog.close(checkoutModal);
+        if (pendingOrder) {
+            pendingOrder = null;
+            refresh();
+        }
     }
     $("close-checkout-btn").addEventListener("click", closeCheckoutModal);
     $("checkout-backdrop").addEventListener("click", closeCheckoutModal);
 
-    checkoutForm.addEventListener("submit", (e) => {
+    checkoutForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        // Submit kedua bisa datang setelah pesanan pertama tersimpan.
-        if (!isCheckingOut() || !shippingOptions[selectedShipping]) return;
+        // Submit kedua bisa datang saat pesanan pertama masih diproses.
+        if (submitting || !isCheckingOut() || !shippingOptions[selectedShipping]) return;
         const value = id => $(id).value.trim();
         const voucher = currentVoucher();
-        const result = store.placeOrder({
+        const input = {
             customer: {
                 name: value("co-name"), phone: value("co-phone"), email: value("co-email"),
                 address: value("co-address"), city: value("co-city"), postalCode: value("co-postal")
@@ -820,11 +836,28 @@
             cart,
             shipping: shippingOptions[selectedShipping],
             payment: document.querySelector('input[name="payment"]:checked').value,
-            voucher: voucher && voucher.ok ? voucher : null
-        });
+            voucher: voucher && voucher.ok ? { code: voucher.code, discount: voucher.discount } : null
+        };
+        const key = JSON.stringify(input);
+        if (!pendingOrder || pendingOrder.key !== key) pendingOrder = { key, requestId: crypto.randomUUID() };
+        setSubmitting(true);
+        let result;
+        try {
+            result = await store.placeOrder({ ...input, requestId: pendingOrder.requestId });
+        } catch (error) {
+            setSubmitting(false);
+            if (!error.unsure) pendingOrder = null;
+            setNotices([error.unsure ? "Koneksi terputus. Coba lagi; pesanan tidak akan tercatat dua kali." : error.message]);
+            return;
+        }
+        setSubmitting(false);
+        pendingOrder = null;
         if (!result.ok) {
-            setNotices(result.notices);
-            syncFromStore();
+            const kept = result.notices;
+            setNotices([]);
+            await refresh();
+            // Penyesuaian keranjang sudah menjelaskan perubahan yang sama dengan lebih rinci.
+            if (!notices.length) setNotices(kept);
             return;
         }
         cart = [];
@@ -832,16 +865,24 @@
         voucherCode = null;
         setNotices([]);
         showSuccess(result.order);
-        state = store.getState();
-        renderProducts();
         updateCartUI();
+        refresh();
     });
+
+    // Isi form dan keranjang dikunci selama menunggu jawaban, supaya sama dengan yang dikirim.
+    function setSubmitting(value) {
+        submitting = value;
+        checkoutForm.inert = value;
+        $("checkout-submit-btn").textContent = value ? "Memproses…" : "Konfirmasi & Bayar";
+        if (!value) checkoutModal.focus();
+    }
 
     function showSuccess(order) {
         $("success-note").textContent = order.status === "Menunggu Bayar"
             ? "Pesanan Anda tercatat dan menunggu pembayaran."
             : "Pesanan Anda sedang diproses.";
         $("success-order-id").textContent = order.id;
+        $("success-track").href = "pesanan.html" + order.id;
         $("success-eta").textContent = `${order.courier} (${order.eta})`;
         $("success-recipient").textContent = `${order.customer} (${order.city}, ${order.postalCode})`;
         $("success-payment").textContent = order.payment;
@@ -874,6 +915,8 @@
 
     // Menyamakan halaman dengan data terbaru, misalnya setelah produk diubah di admin.
     function syncFromStore() {
+        // Selama hasil checkout belum pasti, stok yang berkurang bisa jadi milik pesanan ini sendiri.
+        if (submitting || pendingOrder) return;
         state = store.getState();
         const checked = reconcileCart(cart, state.products);
         cart = checked.cart;
@@ -897,28 +940,54 @@
         }
     }
 
-    // key null berarti seluruh storage dikosongkan.
-    window.addEventListener("storage", (e) => {
-        if (e.key === KEY || e.key === null) syncFromStore();
+    async function refresh() {
+        try {
+            await store.load();
+        } catch {
+            // Data yang sudah tampil tetap dipakai; checkout diperiksa lagi oleh database.
+            if (!loaded) showLoadError();
+            return;
+        }
+        loaded = true;
+        syncFromStore();
+    }
+
+    function showLoadError() {
+        $("product-grid").innerHTML = `
+            <div role="alert" class="col-span-full py-16 text-center text-sm text-vera-muted">
+                <p>Produk belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.</p>
+                <button type="button" data-reload class="mt-4 px-6 py-3 border border-vera-ink text-vera-ink text-xs uppercase tracking-[0.2em] rounded-sm hover:bg-vera-ink hover:text-white transition">Coba lagi</button>
+            </div>`;
+        if (isCatalog) $("product-count").textContent = "";
+    }
+    $("product-grid").addEventListener("click", (e) => {
+        if (e.target.closest("[data-reload]")) location.reload();
     });
+
+    async function refreshAccount() {
+        account = await VeraAuth.account();
+        $("account-link").textContent = account ? "Profil" : "Masuk";
+        $("account-link").href = account ? "profil.html" : "login.html";
+    }
 
     // pageshow juga jalan saat kembali dengan tombol Back, jadi nama akun tidak basi.
     window.addEventListener("pageshow", (e) => {
         // Halaman dari tombol Back bisa ketinggalan isi tas dan data yang diubah di halaman lain.
         if (e.persisted) {
             cart = readCart();
-            syncFromStore();
+            refresh();
         }
-        const account = VeraAuth.session(VeraAuth.tabStorage());
         // Browser bisa memulihkan isi form lama, misalnya milik akun yang sudah keluar.
         if (!isCheckingOut()) {
             checkoutForm.reset();
             voucherCode = null;
         }
-        $("account-link").textContent = account ? "Profil" : "Masuk";
-        $("account-link").href = account ? "profil.html" : "login.html";
+        // Tanpa jaringan, toko tetap bisa dilihat sebagai tamu.
+        refreshAccount().catch(() => {});
     });
 
-    // Initial Render
-    syncFromStore();
+    $("product-grid").innerHTML = '<p role="status" class="col-span-full py-16 text-center text-sm text-vera-muted">Memuat produk…</p>';
+    updateCartUI();
+    refresh();
+    if (VeraDb) store.subscribe(["products", "product_sizes", "vouchers", "settings"], refresh);
 })();

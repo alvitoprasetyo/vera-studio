@@ -43,7 +43,7 @@
         <form id="login" method="post" class="mt-10 space-y-5">
             <div class="text-center">
                 <h1 class="font-serif text-3xl">Masuk</h1>
-                <p class="mt-3 text-sm text-vera-muted">Ini demo portfolio. Pakai akun dari contekan atau daftar sendiri.</p>
+                <p class="mt-3 text-sm text-vera-muted">Ini demo portfolio. Daftar dulu untuk mencoba sebagai pembeli.</p>
             </div>
             <div>
                 <label for="login-email" class="block text-xs text-vera-muted mb-1.5">Email</label>
@@ -53,7 +53,7 @@
                 <label for="login-password" class="block text-xs text-vera-muted mb-1.5">Password</label>
                 <input id="login-password" name="password" type="password" autocomplete="current-password" required class="w-full bg-white border border-vera-line rounded-sm px-3.5 py-2.5 text-sm focus:outline-none focus:border-vera-ink">
             </div>
-            <p class="text-right text-xs"><button type="button" data-view="forgot" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Lupa password?</button></p>
+            <p id="forgot-link" hidden class="text-right text-xs"><button type="button" data-view="forgot" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Lupa password?</button></p>
             <p data-error role="alert" class="text-xs text-red-700"></p>
             <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Masuk</button>
             <p class="text-center text-xs text-vera-muted">Belum punya akun? <button type="button" data-view="register" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Daftar</button></p>
@@ -62,7 +62,7 @@
         <form id="register" method="post" class="mt-10 space-y-5" hidden>
             <div class="text-center">
                 <h1 class="font-serif text-3xl">Daftar</h1>
-                <p class="mt-3 text-sm text-vera-muted">Akun hanya tersimpan di browser ini.</p>
+                <p class="mt-3 text-sm text-vera-muted">Pesananmu bisa dipantau dari perangkat mana pun.</p>
             </div>
             <div>
                 <label for="register-name" class="block text-xs text-vera-muted mb-1.5">Nama</label>
@@ -108,47 +108,16 @@
             </div>
             <p data-error role="alert" class="text-xs text-red-700"></p>
             <button type="submit" class="w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40">Simpan password baru</button>
-            <p class="text-center text-xs text-vera-muted"><button type="button" data-view="forgot" class="py-1 text-vera-ink underline underline-offset-4 hover:opacity-70">Minta link baru</button></p>
         </form>
     </main>
 
-    <div class="fixed bottom-0 right-0 w-72 max-w-full max-h-screen p-4 overflow-y-auto space-y-3 pointer-events-none">
-    <!-- Pengganti email sungguhan: demo ini tidak mengirim apa pun. -->
-    <section id="inbox" hidden aria-labelledby="inbox-title" class="pointer-events-auto bg-white border border-vera-ink rounded-sm shadow-lg text-xs">
-        <div class="px-4 py-3 border-b border-vera-line">
-            <div class="flex items-center justify-between">
-                <h2 id="inbox-title" class="font-medium">Kotak masuk demo</h2>
-                <button type="button" id="inbox-close" aria-label="Tutup kotak masuk demo" class="py-1 text-vera-muted hover:text-vera-ink">Tutup</button>
-            </div>
-            <p class="mt-1 text-vera-muted">Simulasi, tidak ada email yang benar-benar dikirim.</p>
-        </div>
-        <div class="px-4 py-3">
-            <p class="text-vera-muted break-all">Dari VÉRA Studio untuk<br><span id="inbox-to"></span></p>
-            <p class="mt-2 font-medium">Reset password kamu</p>
-            <p class="mt-1 text-vera-muted">Link berlaku 15 menit dan hanya bisa dipakai sekali.</p>
-            <a id="inbox-link" href="#" class="mt-3 block text-center py-2.5 bg-vera-ink text-white rounded-sm hover:opacity-90 transition">Buat password baru</a>
-        </div>
-    </section>
-
-    <!-- Contekan melayang; di layar kecil mulai tertutup supaya tidak menutupi form. -->
-    <details id="cheat-sheet" class="group pointer-events-auto bg-white border border-vera-line rounded-sm shadow-lg">
-        <summary class="flex items-center justify-between px-4 py-3 text-xs font-medium cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            Contekan demo
-            <span class="text-vera-muted font-normal group-open:hidden">Buka</span>
-            <span class="text-vera-muted font-normal hidden group-open:inline">Tutup</span>
-        </summary>
-        <div id="cheat-list" class="border-t border-vera-line divide-y divide-vera-line"></div>
-    </details>
-    </div>
-
-    <script src="js/store.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+    <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
     <script>
         (function () {
-            const { DEMO_ACCOUNTS, RESET_ERROR, login, register, requestReset, isResetValid, resetPassword, tabStorage, startSession, endSession, nextUrl } = VeraAuth;
-            const accounts = VeraStore.browserStorage();
+            const { RESET_ERROR, NETWORK_ERROR, login, register, requestReset, resetPassword, nextUrl } = VeraAuth;
             const $ = id => document.getElementById(id);
-            const wide = matchMedia("(min-width: 1024px)");
 
             function showView(id, notice = "") {
                 document.querySelectorAll("form").forEach(form => {
@@ -166,87 +135,40 @@
                     const form = e.target;
                     const button = form.querySelector("[type=submit]");
                     const error = form.querySelector("[data-error]");
-                    const input = Object.fromEntries(new FormData(form));
                     error.textContent = "";
                     $("notice").textContent = "";
                     button.disabled = true;
                     try {
-                        const result = await action(accounts, input);
-                        if (result.ok) done(result, input);
+                        const result = await action(Object.fromEntries(new FormData(form)));
+                        if (result.ok) done(result);
                         else error.textContent = result.error;
                     } catch {
-                        // crypto.subtle tidak tersedia, misalnya lewat http:// di alamat IP.
-                        error.textContent = "Browser ini belum bisa memproses password di alamat ini. Pakai akun dari contekan.";
+                        error.textContent = NETWORK_ERROR;
                     }
                     button.disabled = false;
                 });
             }
 
-            function enter({ account }) {
-                startSession(tabStorage(), account);
-                location.href = nextUrl(account, location);
-            }
-
+            const enter = ({ account }) => { location.href = nextUrl(account, location); };
             onSubmit("login", login, enter);
             onSubmit("register", register, enter);
-            onSubmit("forgot", requestReset, ({ token }, input) => {
-                $("notice").textContent = "Jika email ini terdaftar, link reset sudah dikirim.";
-                $("inbox").hidden = !token;
-                $("inbox-to").textContent = input.email;
-                $("inbox-link").href = "#reset=" + token;
-            });
-
-            $("inbox-close").addEventListener("click", () => {
-                $("inbox").hidden = true;
-                $("forgot-email").focus();
-            });
-
-            const resetToken = () => location.hash.startsWith("#reset=") ? location.hash.slice("#reset=".length) : "";
-            onSubmit("reset", (storage, input) => resetPassword(storage, { ...input, token: resetToken() }), ({ email }) => {
-                history.replaceState(null, "", location.pathname);
+            onSubmit("forgot", requestReset, () => { $("notice").textContent = "Jika email ini terdaftar, link reset sudah dikirim."; });
+            onSubmit("reset", resetPassword, () => {
                 $("reset").reset();
                 showView("login", "Password sudah diganti. Silakan masuk.");
-                $("login-email").value = email;
-                $("login-password").value = "";
-                $("login-password").focus();
             });
-
-            function openResetLink() {
-                if (!resetToken()) return;
-                $("inbox").hidden = true;
-                if (isResetValid(accounts, resetToken())) return showView("reset");
-                showView("forgot");
-                $("forgot").querySelector("[data-error]").textContent = RESET_ERROR;
-            }
-            window.addEventListener("hashchange", openResetLink);
-            openResetLink();
 
             document.querySelectorAll("[data-view]").forEach(button => {
                 button.addEventListener("click", () => showView(button.dataset.view));
             });
+            $("forgot-link").hidden = !VERA_RESET_EMAIL;
 
-            $("cheat-list").innerHTML = DEMO_ACCOUNTS.map((account, i) => `
-                <div class="px-4 py-3 text-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="font-medium">${account.role === "admin" ? "Admin" : "Buyer"}</span>
-                        <button type="button" data-use="${i}" aria-label="Pakai akun ${account.name}" class="px-3 py-1.5 border border-vera-line rounded-sm hover:border-vera-ink transition">Pakai</button>
-                    </div>
-                    <p class="mt-1 text-vera-muted break-all">${account.email}<br>${account.password}</p>
-                </div>`).join("");
-            $("cheat-list").addEventListener("click", e => {
-                const button = e.target.closest("[data-use]");
-                if (!button) return;
-                const account = DEMO_ACCOUNTS[button.dataset.use];
-                showView("login");
-                $("login-email").value = account.email;
-                $("login-password").value = account.password;
-                if (!wide.matches) $("cheat-sheet").open = false;
-                $("login").querySelector("[type=submit]").focus();
-            });
-            $("cheat-sheet").open = wide.matches;
-
-            // pageshow juga jalan saat kembali dengan tombol Back, jadi sesi lama selalu terhapus.
-            window.addEventListener("pageshow", () => endSession(tabStorage()));
+            // Link reset dari email membuka halaman ini; Supabase menukar isinya menjadi sesi sementara.
+            if (location.hash.includes("error_code=")) {
+                $("login").querySelector("[data-error]").textContent = RESET_ERROR;
+                history.replaceState(null, "", location.pathname);
+            }
+            if (VeraDb) VeraDb.auth.onAuthStateChange(event => { if (event === "PASSWORD_RECOVERY") showView("reset"); });
         })();
     </script>
 </body>
