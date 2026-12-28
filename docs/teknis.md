@@ -1,4 +1,4 @@
-# Dokumentasi Teknis & Panduan Pengelolaan (README)
+# Dokumentasi Teknis & Panduan Pengelolaan
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
@@ -11,7 +11,7 @@
 Toko dan admin berbagi data yang tersimpan di browser pengunjung. Pesanan dari toko langsung muncul di admin, dan perubahan di admin langsung tampil di toko. Setiap pengunjung punya data demo sendiri.
 
 ```text
-[index.html (Toko)] <---> [store.js + localStorage] <---> [admin.html (Admin)]
+[index.html (Toko)] <---> [js/store.js + localStorage] <---> [admin.html (Admin)]
          |
          +--- POST /api/cek-ongkir (kode pos, berat, nilai) ---> [Vercel Function] ---> [API Biteship]
                                                                   API key hanya di sini
@@ -38,12 +38,12 @@ Jika API ongkir gagal, toko memakai tarif cadangan dari Pengaturan admin.
 * `index.html` — Toko: katalog, Quick View, keranjang, checkout, dan halaman sukses.
 * `admin.html` — Admin: ringkasan, produk, pesanan, dan pengaturan.
 * `login.html` — Masuk, daftar, lupa password, kotak masuk demo, dan contekan akun demo.
-* `auth.js` — Akun demo, pendaftaran, dan sesi per tab. Dipakai ketiga halaman.
-* `store.js` — Data awal, penyimpanan, dan aturan stok, pesanan, serta ringkasan. Dipakai toko dan admin.
-* `dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
+* `js/auth.js` — Akun demo, pendaftaran, dan sesi per tab. Dipakai ketiga halaman.
+* `js/store.js` — Data awal, penyimpanan, dan aturan stok, pesanan, serta ringkasan. Dipakai toko dan admin.
+* `js/dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
 * `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
-* `test/` — Test otomatis untuk `store.js`, `auth.js`, dan endpoint.
-* `project_brief.md`, `uat_check.md`, `panduan_api_ongkir.md` — Brief awal, checklist pengujian, dan panduan ongkir.
+* `test/` — Test otomatis untuk `js/store.js`, `js/auth.js`, dan endpoint.
+* `docs/` — Dokumen ini, `project_brief.md` (brief awal), `uat_check.md` (checklist pengujian), `panduan_api_ongkir.md` (panduan ongkir), serta gambar untuk `README.md`.
 
 ## 4. Manajemen Data
 
@@ -53,7 +53,7 @@ Data toko ada di satu kunci `localStorage`, `vera-demo-v1`:
 * `orders` — Data penerima, kurir, ongkir, pembayaran, status, dan salinan nama serta harga item saat dibeli.
 * `settings` — Nama toko, WhatsApp, email, dan tarif ongkir cadangan.
 
-Halaman tidak menulis ke `localStorage` secara langsung, tetapi lewat fungsi di `store.js`: `saveProduct`, `deleteProduct`, `setOrderStatus`, `saveSettings`, `placeOrder`, dan `reset`. Isi keranjang hanya ada di memori halaman toko dan hilang saat refresh.
+Halaman tidak menulis ke `localStorage` secara langsung, tetapi lewat fungsi di `js/store.js`: `saveProduct`, `deleteProduct`, `setOrderStatus`, `saveSettings`, `placeOrder`, dan `reset`. Isi keranjang hanya ada di memori halaman toko dan hilang saat refresh.
 
 Aturan utama:
 
@@ -65,7 +65,7 @@ Aturan utama:
 
 Toko langsung terbuka tanpa login. Admin mengarah ke `login.html` jika tab itu belum masuk sebagai Admin.
 
-* **Akun demo:** Ada di `DEMO_ACCOUNTS` pada `auth.js` dan tampil sebagai contekan. Password-nya tidak bisa diganti lewat halaman.
+* **Akun demo:** Ada di `DEMO_ACCOUNTS` pada `js/auth.js` dan tampil sebagai contekan. Password-nya tidak bisa diganti lewat halaman.
 * **Akun pendaftar:** Selalu Buyer, disimpan di `localStorage` (kunci `vera-accounts-v1`) dengan password di-hash memakai PBKDF2 dan salt. **Reset data demo** tidak menghapusnya; hapus data browser untuk membersihkannya.
 * **Lupa password:** Link reset muncul di "kotak masuk demo" pada halaman, bukan di email sungguhan. Link berlaku 15 menit dan sekali pakai; link baru membatalkan yang lama. Token disimpan bersama akunnya di browser.
 * **Sesi:** Peran dan nama disimpan di `sessionStorage` (kunci `vera-session`), jadi berlaku per tab dan bertahan saat refresh. Membuka `login.html`, termasuk lewat **Keluar**, mengakhiri sesi di tab itu saja.
@@ -87,7 +87,7 @@ npm test
 ```
 
 ### B. Mengelola Produk
-Ubah produk di tab **Produk** pada `admin.html`. Perubahan langsung tampil di toko pada browser yang sama. Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `store.js`, lalu klik **Reset data demo** di Pengaturan.
+Ubah produk di tab **Produk** pada `admin.html`. Perubahan langsung tampil di toko pada browser yang sama. Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `js/store.js`, lalu klik **Reset data demo** di Pengaturan.
 
 ### C. Mengaktifkan API Ongkir
 Ikuti `panduan_api_ongkir.md`. Environment variable yang dibutuhkan adalah `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE`.

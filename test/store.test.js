@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import "../store.js";
+import "../js/store.js";
 
 const V = globalThis.VeraStore;
 const KEY = "vera-demo-v1";
