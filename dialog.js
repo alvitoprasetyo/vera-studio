@@ -4,7 +4,7 @@
 
     function selectorOf(el) {
         const data = el ? [...el.attributes].filter(a => a.name.startsWith("data-")) : [];
-        return data.map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join("");
+        return data.length ? el.localName + data.map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join("") : "";
     }
 
     function refocus(el, selector) {

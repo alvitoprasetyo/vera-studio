@@ -46,7 +46,7 @@
             date.setDate(date.getDate() - daysAgo);
             date.setMinutes(date.getMinutes() - 20 * (i + 1));
             return {
-                id, createdAt: date.toISOString(), customer, phone,
+                id, sample: true, createdAt: date.toISOString(), customer, phone,
                 email: customer.toLowerCase().replace(" ", ".") + "@example.com",
                 address, city, postalCode,
                 courier: SEED_COURIERS[rate][0], eta: SEED_COURIERS[rate][1], shipping: SEED_SETTINGS.rates[rate],
@@ -57,7 +57,22 @@
                 })
             };
         });
-        return { products: SEED_PRODUCTS, orders, settings: SEED_SETTINGS };
+        return { products: SEED_PRODUCTS, orders, settings: SEED_SETTINGS, sampledAt: now.toISOString() };
+    }
+
+    // Menggeser tanggal pesanan contoh supaya grafik tetap terisi saat pengunjung kembali.
+    function shiftSamples(state, now) {
+        const midnight = date => new Date(date).setHours(0, 0, 0, 0);
+        const days = Math.round((midnight(now) - midnight(state.sampledAt)) / 86400000);
+        if (!(days > 0)) return false;
+        state.orders.filter(o => o.sample).forEach(o => {
+            const date = new Date(o.createdAt);
+            date.setDate(date.getDate() + days);
+            o.createdAt = date.toISOString();
+        });
+        state.orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        state.sampledAt = now.toISOString();
+        return true;
     }
 
     function isValid(state) {
@@ -99,7 +114,7 @@
             }
             used[p.id] = (used[p.id] || 0) + qty;
             if (qty < item.qty) notices.push(`Jumlah ${p.name} (${item.size}) disesuaikan dengan stok.`);
-            else if (p.price !== item.price) notices.push(`Harga ${p.name} berubah menjadi ${formatRp(p.price)}.`);
+            if (p.price !== item.price) notices.push(`Harga ${p.name} berubah menjadi ${formatRp(p.price)}.`);
             result.push({ id: p.id, name: p.name, price: p.price, image: p.image, size: item.size, qty });
         });
         return { cart: result, notices };
@@ -163,6 +178,9 @@
             write(seed(now()));
             return JSON.parse(memory);
         }
+
+        const initial = read();
+        if (shiftSamples(initial, now())) write(initial);
 
         function update(change) {
             const state = read();

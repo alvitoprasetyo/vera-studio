@@ -104,3 +104,22 @@ test("format tampilan", () => {
   assert.equal(V.sizeLabel(["S", "M", "L"]), "S–L");
   assert.equal(V.sizeLabel(["One Size"]), "One Size");
 });
+
+test("harga dan stok yang berubah bersamaan sama-sama diberitahukan", () => {
+  const p = { id: 1, name: "A", price: 20, image: "", stock: 1, sizes: ["S"] };
+  const { cart, notices } = V.reconcileCart([{ ...line(p, "S", 2), price: 10 }], [p]);
+  assert.deepEqual([cart[0].qty, cart[0].price], [1, 20]);
+  assert.match(notices.join(" "), /disesuaikan dengan stok/);
+  assert.match(notices.join(" "), /Harga A berubah/);
+});
+
+test("grafik tetap terisi untuk pengunjung yang kembali, pesanan asli tidak bergeser", () => {
+  const storage = memory();
+  const first = V.createStore(storage, now);
+  const { order } = first.placeOrder({ customer, cart: [line(byId(first, 3), "M", 1)], shipping, payment: "COD" });
+  const later = () => new Date(2027, 0, 20, 12);
+  const state = V.createStore(storage, later).getState();
+  assert.ok(V.summarize(state, later()).daily.filter(d => d.total > 0).length >= 5);
+  assert.equal(state.orders.find(o => o.id === order.id).createdAt, order.createdAt);
+  assert.deepEqual(state.orders.map(o => o.createdAt), state.orders.map(o => o.createdAt).sort().reverse());
+});

@@ -279,6 +279,7 @@
         <div id="cart-items-list" class="flex-1 overflow-y-auto px-6 py-6 space-y-5"></div>
 
         <div class="p-6 border-t border-vera-line bg-[#faf9f7]">
+            <p id="cart-notice" data-notice role="status" class="hidden mb-4 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-sm px-3.5 py-2.5"></p>
             <div class="flex justify-between items-center mb-5">
                 <span class="text-xs uppercase tracking-[0.2em] font-semibold">Subtotal</span>
                 <span id="cart-subtotal" class="font-serif text-xl font-medium">Rp 0</span>
@@ -391,6 +392,7 @@
                         </div>
                     </div>
 
+                    <p id="checkout-notice" data-notice role="status" class="hidden flex-shrink-0 mt-4 max-h-24 overflow-y-auto text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-sm px-3.5 py-2.5"></p>
                     <button id="checkout-submit-btn" type="submit" class="flex-shrink-0 mt-6 w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
                         Konfirmasi &amp; Bayar
                     </button>
@@ -469,6 +471,8 @@
             let currentQVId = null;
             let shippingOptions = [];
             let selectedShipping = 0;
+            let chosenCourier = null;
+            let notices = [];
             let shippingKey = null;
             let shippingRequest = null;
             let usingFallback = false;
@@ -484,7 +488,7 @@
             }
 
             let toastTimer = null;
-            function showToast(msg, duration = 2600) {
+            function showToast(msg) {
                 const toast = $("toast");
                 $("toast-message").textContent = msg;
                 toast.classList.remove("opacity-0", "pointer-events-none");
@@ -493,7 +497,16 @@
                 toastTimer = setTimeout(() => {
                     toast.classList.add("opacity-0", "pointer-events-none");
                     toast.classList.remove("opacity-100");
-                }, duration);
+                }, 2600);
+            }
+
+            // Tetap tampil sampai pengunjung bertindak; perubahan biasanya datang saat tab ini di belakang.
+            function setNotices(list) {
+                notices = [...new Set(list)];
+                document.querySelectorAll("[data-notice]").forEach(el => {
+                    el.textContent = notices.join(" ");
+                    el.classList.toggle("hidden", notices.length === 0);
+                });
             }
 
             function renderStoreName() {
@@ -686,6 +699,7 @@
                 const existing = cart.find(item => item.id === p.id && item.size === size);
                 if (existing) existing.qty += 1;
                 else cart.push({ id: p.id, name: p.name, price: p.price, image: p.image, size, qty: 1 });
+                setNotices([]);
                 updateCartUI();
                 showToast(`${p.name} (${size}) ditambahkan ke keranjang`);
                 return true;
@@ -753,6 +767,7 @@
                 } else {
                     currentItem.size = newSize;
                 }
+                setNotices([]);
                 updateCartUI();
                 showToast(`Ukuran diubah ke ${newSize}`);
             });
@@ -773,6 +788,7 @@
                 } else {
                     return;
                 }
+                setNotices([]);
                 updateCartUI();
             });
 
@@ -812,13 +828,17 @@
 
             function renderShipping(options, message) {
                 shippingOptions = options;
-                selectedShipping = 0;
+                selectedShipping = Math.max(0, options.findIndex(o => o.courier === chosenCourier));
+                if (options.length && chosenCourier && options[selectedShipping].courier !== chosenCourier) {
+                    setNotices([...notices, `Kurir ${chosenCourier} tidak tersedia, pilihan diganti ke ${options[0].courier}.`]);
+                    chosenCourier = null;
+                }
                 $("shipping-status").textContent = message;
                 $("shipping-options").innerHTML = options.map((o, i) => `
                     <label class="border border-vera-line rounded-sm p-3.5 cursor-pointer hover:border-vera-ink transition flex flex-col justify-between has-[:checked]:border-vera-ink has-[:checked]:bg-vera-stone">
                         <span class="flex items-start justify-between gap-2 mb-2">
                             <span class="text-xs font-semibold">${escapeHtml(o.courier)}</span>
-                            <input type="radio" name="courier" value="${i}" ${i === 0 ? "checked" : ""} class="accent-[#1a1a1a]">
+                            <input type="radio" name="courier" value="${i}" ${i === selectedShipping ? "checked" : ""} class="accent-[#1a1a1a]">
                         </span>
                         <span class="text-[11px] text-vera-muted">${escapeHtml(o.eta)}</span>
                         <span class="text-xs font-medium mt-1">${formatRp(o.price)}</span>
@@ -873,6 +893,8 @@
 
             $("shipping-options").addEventListener("change", (e) => {
                 selectedShipping = Number(e.target.value);
+                chosenCourier = shippingOptions[selectedShipping].courier;
+                setNotices([]);
                 updateCheckoutSummary();
             });
 
@@ -933,6 +955,8 @@
                     return;
                 }
                 cart = [];
+                chosenCourier = null;
+                setNotices([]);
                 showSuccess(result.order);
                 state = store.getState();
                 renderProducts();
@@ -975,6 +999,7 @@
                 state = store.getState();
                 const checked = reconcileCart(cart, state.products);
                 cart = checked.cart;
+                if (checked.notices.length) setNotices([...notices, ...checked.notices]);
                 renderStoreName();
                 renderProducts();
                 updateCartUI();
@@ -983,10 +1008,15 @@
                     else closeQuickView();
                 }
                 if (isCheckingOut()) {
-                    if (cart.length === 0) closeCheckoutModal();
-                    else loadShipping();
+                    if (cart.length === 0) {
+                        closeCheckoutModal();
+                        openCart();
+                    } else {
+                        const before = shippingOptions;
+                        loadShipping();
+                        if (before.length && before !== shippingOptions) setNotices([...notices, "Ongkir dihitung ulang."]);
+                    }
                 }
-                if (checked.notices.length) showToast(checked.notices.join(" "), 6000);
             }
 
             // key null berarti seluruh storage dikosongkan.
