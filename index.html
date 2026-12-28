@@ -221,7 +221,7 @@
                     <h5 class="text-[11px] uppercase tracking-[0.25em] font-semibold mb-3">Newsletter</h5>
                     <p class="text-xs text-vera-muted mb-3">Dapatkan informasi rilis koleksi terbaru dan akses privat.</p>
                     <form id="newsletter-form" class="flex gap-2">
-                        <input id="newsletter-email" aria-label="Email untuk newsletter" type="email" required placeholder="Email Anda" class="flex-1 bg-white border border-vera-line px-4 py-2.5 text-xs rounded-sm focus:outline-none focus:border-vera-ink">
+                        <input id="newsletter-email" aria-label="Email untuk newsletter" type="email" required placeholder="Email Anda" class="flex-1 min-w-0 bg-white border border-vera-line px-4 py-2.5 text-xs rounded-sm focus:outline-none focus:border-vera-ink">
                         <button type="submit" class="px-5 py-2.5 bg-vera-ink text-white text-xs uppercase tracking-[0.15em] rounded-sm hover:opacity-85 transition">Daftar</button>
                     </form>
                 </div>
@@ -469,6 +469,9 @@
             let currentQVId = null;
             let shippingOptions = [];
             let selectedShipping = 0;
+            let shippingKey = null;
+            let shippingRequest = null;
+            let usingFallback = false;
             const selectedSizes = {};
 
             function findProduct(id) {
@@ -824,6 +827,50 @@
                 updateCheckoutSummary();
             }
 
+            function showFallback() {
+                usingFallback = true;
+                renderShipping(fallbackOptions(), "Tarif perkiraan");
+            }
+
+            // shippingKey menandai permintaan terbaru; jawaban untuk key lain diabaikan.
+            async function loadShipping() {
+                const postalCode = $("co-postal").value.trim();
+                const key = /^\d{5}$/.test(postalCode) ? JSON.stringify({
+                    destination_postal_code: postalCode,
+                    weight: cart.reduce((sum, item) => sum + findProduct(item.id).weight * item.qty, 0),
+                    value: getSubtotal()
+                }) : null;
+
+                if (key && key === shippingKey) {
+                    if (usingFallback && JSON.stringify(shippingOptions) !== JSON.stringify(fallbackOptions())) showFallback();
+                    else updateCheckoutSummary();
+                    return;
+                }
+                if (shippingRequest) shippingRequest.abort();
+                shippingKey = key;
+                usingFallback = false;
+                renderShipping([], key ? "Menghitung ongkir…" : "Isi kode pos untuk melihat ongkir.");
+                if (!key) return;
+
+                shippingRequest = new AbortController();
+                let rates = [];
+                try {
+                    const response = await fetch("/api/cek-ongkir", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: key,
+                        signal: AbortSignal.any([shippingRequest.signal, AbortSignal.timeout(8000)])
+                    });
+                    if (response.ok) rates = (await response.json()).rates;
+                } catch {
+                    // Gagal atau timeout: tarif cadangan dipakai di bawah.
+                }
+                if (key !== shippingKey) return;
+                if (Array.isArray(rates) && rates.length) renderShipping(rates, "Tarif langsung dari kurir");
+                else showFallback();
+            }
+            $("co-postal").addEventListener("input", loadShipping);
+
             $("shipping-options").addEventListener("change", (e) => {
                 selectedShipping = Number(e.target.value);
                 updateCheckoutSummary();
@@ -855,7 +902,8 @@
                 successView.classList.add("hidden");
                 checkoutModal.classList.replace("hidden", "flex");
                 VeraDialog.open(checkoutModal, closeCheckoutModal);
-                renderShipping(fallbackOptions(), "Tarif perkiraan");
+                if (usingFallback) shippingKey = null;
+                loadShipping();
             });
 
             function closeCheckoutModal() {
@@ -936,7 +984,7 @@
                 }
                 if (isCheckingOut()) {
                     if (cart.length === 0) closeCheckoutModal();
-                    else updateCheckoutSummary();
+                    else loadShipping();
                 }
                 if (checked.notices.length) showToast(checked.notices.join(" "), 6000);
             }
