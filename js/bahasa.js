@@ -58,7 +58,7 @@
         "Siapa pun yang memakainya bisa melihat data di pesananmu.": "Anyone who uses it can see the details in your orders.",
         "Alamat di Profil hanya bisa dibuka lewat akunmu.": "The address in Profile can only be opened from your account.",
         "Layanan yang dipakai": "Services we use",
-        "Database dan akun memakai Supabase.": "The database and accounts run on Supabase.",
+        "Situs ini berjalan di Vercel. Database dan akun memakai Supabase.": "This site is hosted on Vercel. The database and accounts run on Supabase.",
         "Kode pos, berat, dan nilai belanja dikirim ke Biteship untuk menghitung ongkir.": "The postal code, weight, and order value are sent to Biteship to calculate shipping.",
         "Font, gambar, dan skrip dimuat dari Google Fonts, Unsplash, placehold.co, dan jsDelivr, yang menerima alamat IP-mu.": "Fonts, images, and scripts load from Google Fonts, Unsplash, placehold.co, and jsDelivr, which receive your IP address.",
         "Menghapus data": "Deleting data",

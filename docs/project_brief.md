@@ -18,11 +18,11 @@
 
 * Menampilkan koleksi musiman dengan estetika *editorial minimalist* yang memperkuat citra brand.
 
-* Memberikan pengalaman belanja yang mulus mulai dari memilih ukuran di katalog, melihat detail produk (*Quick View*), mengelola keranjang belanja, hingga proses *checkout* dengan **kalkulasi ongkos kirim real-time ke seluruh Indonesia**.
+* Memberikan pengalaman belanja yang mulus mulai dari mencari produk di katalog, memilih varian dan ukuran di *Quick View*, mengelola keranjang belanja, hingga proses *checkout* dengan **kalkulasi ongkos kirim real-time ke seluruh Indonesia**.
 
-* Menyediakan **Dashboard Admin terpisah (`admin.html`)** agar pemilik toko dapat mengelola katalog produk, stok, harga, dan status pesanan secara mandiri.
+* Menyediakan **Dashboard Admin terpisah (`admin.html`)** agar pemilik toko dapat mengelola katalog produk, stok, harga, voucher, dan status pesanan secara mandiri.
 
-* Menyiapkan fondasi yang ringan, responsif di semua perangkat, dan siap diintegrasikan ke backend/serverless untuk menjaga keamanan API Key.
+* Menyiapkan fondasi yang ringan, responsif di semua perangkat, dan terhubung ke Supabase dan endpoint serverless agar API Key tetap aman.
 
 ## 2. Target Audiens
 
@@ -50,23 +50,23 @@ Karena klien belum memiliki *brand guideline* resmi, arah visual berikut digunak
 
 1. **Navigasi Sticky & Pencarian:** Navbar tetap di atas saat halaman di-scroll, dilengkapi tombol toggle pencarian produk dan badge jumlah item di tas belanja.
 
-2. **Hero Banner Editorial:** Banner pembuka musiman dengan ajakan aksi (*Call-to-Action*) menuju katalog.
+2. **Hero Banner Editorial:** Banner pembuka musiman dengan ajakan aksi (*Call-to-Action*) menuju katalog. Beranda juga menampilkan 8 produk terlaris.
 
-3. **Katalog Produk Responsif (4 Kolom):**
+3. **Katalog Produk Responsif (`katalog.html`, 4 kolom di desktop dan 2 di HP):**
 
-   * Filter kategori (`Semua`, `Outer`, `Atasan`, `Bawahan`, `Aksesori`).
+   * Filter gender (`Pria`, `Wanita`, `Anak`) dan kategori (`Outer`, `Atasan`, `Bawahan`, `Dress`, `Aksesori`).
 
    * Pengurutan produk (Terbaru, Harga Terendah, Harga Tertinggi).
 
-   * Pemilihan ukuran (*size pills*) langsung di setiap kartu produk.
+   * Tombol **Pilih Varian** di setiap kartu produk yang membuka *Quick View*.
 
-4. **Quick View Modal:** Pratinjau detail produk, deskripsi material, pilihan ukuran yang tersinkronisasi dengan kartu produk, dan tombol tambah ke keranjang.
+4. **Quick View Modal:** Pratinjau detail produk, deskripsi material, pilihan varian lalu ukuran dengan stok masing-masing, dan tombol tambah ke keranjang.
 
-5. **Slide-over Keranjang Belanja:** Ubah ukuran langsung lewat dropdown, atur kuantitas (`+`/`-`), hapus item, dan hitung subtotal otomatis.
+5. **Slide-over Keranjang Belanja:** Ubah varian dan ukuran langsung lewat dropdown, atur kuantitas (`+`/`-`), hapus item, dan hitung subtotal otomatis.
 
 6. **Modal Checkout 2 Kolom Interaktif:**
 
-   * **Kolom Kiri:** Form data penerima, input kota/kode pos untuk **cek ongkos kirim real-time (API Biteship)** berbagai kurir di Indonesia (`JNE`, `J&T`, `SiCepat`, `AnterAja`, dll.), dan pilihan metode pembayaran (`Transfer Bank/VA`, `E-Wallet`, `COD`).
+   * **Kolom Kiri:** Form data penerima, input kota/kode pos untuk **cek ongkos kirim real-time (API Biteship)** untuk `JNE`, `J&T`, `SiCepat`, dan `AnterAja`, kode voucher, dan pilihan metode pembayaran (`Transfer Bank/VA`, `E-Wallet`, `COD`).
 
    * **Kolom Kanan (Ringkasan Pesanan):** Tetap diam (*sticky*) di layar desktop sehingga subtotal, ongkir, total pembayaran, dan tombol **Konfirmasi & Bayar** selalu terlihat—hanya daftar barangnya saja yang bisa di-scroll.
 
@@ -74,15 +74,21 @@ Karena klien belum memiliki *brand guideline* resmi, arah visual berikut digunak
 
 8. **Footer:** Tautan ke katalog, pelacakan pesanan, serta halaman Privasi dan Syarat.
 
+9. **Akun & Pantau Pesanan:** Daftar dan masuk (`login.html`), alamat tersimpan (`profil.html`), serta Pesanan Saya atau pelacakan tanpa akun (`pesanan.html`).
+
+10. **Dua Bahasa:** Tombol ID | EN di semua halaman, termasuk admin.
+
 ### B. Dashboard Admin Terpisah
 
-1. **Ringkasan Toko (Overview):** KPI total pendapatan, total pesanan, produk aktif, peringatan stok menipis, grafik penjualan 7 hari, dan daftar pesanan terbaru.
+1. **Ringkasan Toko (Overview):** KPI total pendapatan, total pesanan, produk aktif dengan peringatan stok menipis dan habis, rata-rata keranjang, grafik penjualan 7 hari, dan daftar pesanan terbaru.
 
-2. **Kelola Produk:** Pencarian, filter kategori, **tambah/edit/hapus produk**, atur stok & ukuran, serta tombol **Salin JSON Produk**.
+2. **Kelola Produk:** Pencarian, filter gender, kategori, dan stok, **tambah/edit/hapus produk**, upload foto, serta atur varian, ukuran, dan stok. Stok juga bisa diubah cepat di tab **Stok**.
 
 3. **Kelola Pesanan:** Filter status (`Menunggu Bayar`, `Diproses`, `Dikirim`, `Selesai`), pencarian, ubah status langsung dari tabel, nomor resi, dan modal detail dengan riwayat status. Pembeli memantau pesanannya di `pesanan.html`.
 
-4. **Pengaturan Toko:** Konfigurasi nama toko, nomor WhatsApp admin, email notifikasi, dan tarif ongkir cadangan.
+4. **Voucher:** Buat, aktifkan atau nonaktifkan, dan hapus kode promo.
+
+5. **Pengaturan Toko:** Konfigurasi nama toko, nomor WhatsApp admin, email notifikasi, dan tarif ongkir cadangan.
 
 ### C. Integrasi API Ongkir Real-Time
 
@@ -94,7 +100,7 @@ Agar ekspektasi tetap selaras, hal-hal berikut **tidak termasuk** dalam fase ini
 
 * Integrasi *payment gateway* asli (Midtrans/Xendit) untuk verifikasi pembayaran otomatis.
 
-* Verifikasi email dan pengiriman email otomatis. Database dan login sudah memakai Supabase sejak 28 Desember 2026.
+* Verifikasi email dan pengiriman email otomatis.
 
 * Pemotretan produk asli serta pembelian domain, hosting, dan biaya langganan/saldo API ongkir berbayar.
 
@@ -103,7 +109,7 @@ Agar ekspektasi tetap selaras, hal-hal berikut **tidak termasuk** dalam fase ini
 | Hari | Aktivitas Utama | Output | 
 | :--- | :--- | :--- | 
 | **Hari 1** | Finalisasi Brief, riset visual, & penyiapan struktur layout | Wireframe & Design Direction | 
-| **Hari 2** | Pembuatan `index.html`: Navbar, Hero, Katalog, filter, & pilihan ukuran | Katalog interaktif penuh | 
+| **Hari 2** | Pembuatan `index.html` & `katalog.html`: Navbar, Hero, Katalog, & filter | Katalog interaktif penuh | 
 | **Hari 3** | Pembuatan Quick View Modal & Slide-over Keranjang Belanja | Alur pilih & kelola item | 
 | **Hari 4** | Pengembangan Modal Checkout 2 kolom (sticky summary) & Order Success | Alur checkout lengkap | 
 | **Hari 5** | Pembuatan Dashboard Admin terpisah (`admin.html`) | Panel kelola produk & pesanan | 
@@ -114,17 +120,17 @@ Agar ekspektasi tetap selaras, hal-hal berikut **tidak termasuk** dalam fase ini
 
 * **Deliverables:**
 
-  1. `index.html` — Website toko utama VÉRA Studio.
+  1. `index.html` & `katalog.html` — Website toko VÉRA Studio, beserta halaman akun, pesanan, serta Privasi dan Syarat.
 
   2. `admin.html` — Dashboard Admin terpisah VÉRA Studio.
 
-  3. Panduan & contoh endpoint serverless integrasi API Ongkir (Biteship).
+  3. `api/cek-ongkir.js` — Endpoint serverless API Ongkir (Biteship), dengan panduan di `docs/teknis.md` bagian 5C.
 
-  4. `dokumentasi_teknis_vera_studio.md` & `uat_vera_studio.md` — Dokumentasi teknis dan checklist pengujian.
+  4. `docs/teknis.md` & `docs/uat_check.md` — Dokumentasi teknis dan checklist pengujian.
 
 * **Kriteria Keberhasilan:**
 
-  * Seluruh tombol, filter, pilihan ukuran, keranjang, dan checkout di `index.html` berjalan tanpa error.
+  * Seluruh tombol, filter, pilihan varian dan ukuran, keranjang, dan checkout di `index.html` dan `katalog.html` berjalan tanpa error.
 
   * Bagian **Ringkasan Pesanan** pada modal checkout tidak perlu di-scroll secara keseluruhan—cukup daftar barangnya saja.
 

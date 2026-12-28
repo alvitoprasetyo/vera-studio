@@ -2,7 +2,7 @@
 
 **Nama Proyek:** Website E-Commerce Fashion Store & Admin Panel — **VÉRA Studio**
 
-**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html` dan `katalog.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), Profil (`profil.html`), Pesanan (`pesanan.html`), & Serverless API Route (`/api/cek-ongkir`)
+**Tipe Aplikasi:** Demo portfolio: Storefront (`index.html` dan `katalog.html`), Admin Dashboard (`admin.html`), Login Demo (`login.html`), Profil (`profil.html`), Pesanan (`pesanan.html`), Privasi dan Syarat (`privasi.html`), & Serverless API Route (`/api/cek-ongkir`)
 
 **Versi:** `3.0.0`
 
@@ -53,8 +53,8 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 * `supabase/tests/access.sql` — Uji aturan akses dan checkout.
 * `js/dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
 * `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
-* `test/` — Test otomatis untuk `js/store.js`, `js/auth.js`, dan endpoint.
-* `docs/` — Dokumen ini, `project_brief.md` (brief awal), `uat_check.md` (checklist pengujian), serta gambar untuk `README.md`.
+* `test/` — Test otomatis untuk `js/store.js`, `js/auth.js`, `js/bahasa.js`, dan endpoint.
+* `docs/` — Dokumen ini, `project_brief.md` (brief dan cakupan), `uat_check.md` (checklist pengujian), serta gambar untuk `README.md`.
 
 ## 4. Manajemen Data
 
@@ -114,14 +114,14 @@ Foto produk dikecilkan ke maksimal 800 px, lalu disimpan di Supabase Storage (`p
 Pesanan contoh (`#VR-DEMO…`) mengisi tab **Ringkasan**. Grafiknya hanya memuat 7 hari terakhir, jadi jalankan ulang isi file `supabase/migrations/20261228082734_demo_orders.sql` lewat SQL Editor untuk memajukan tanggalnya.
 
 ### C. Mengaktifkan API Ongkir
-Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang. Untuk demo, pakai key **sandbox** (Mode Testing di dashboard Biteship): tarifnya asli dan tidak memakai kuota bulanan.
+Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang. Untuk demo, pakai key **sandbox** (Mode Testing di dashboard Biteship): tarifnya asli dan, menurut panduan Biteship, tidak memakai kuota bulanan. Apakah saldo tetap terpakai belum dipastikan.
 
 Jika toko tetap menampilkan "Tarif perkiraan", buka jawaban `/api/cek-ongkir` di tab Network. `503` berarti environment variable belum lengkap. `502` berarti permintaan ke Biteship gagal; jika ada, `code` berisi [kode error Biteship](https://biteship.com/id/docs/api/rates/error):
 
 * `40000001` — API key salah.
 * `40001001` — kode pos tidak dikenal, termasuk `ORIGIN_POSTAL_CODE`.
 * `40001070` — ada kurir di `COURIERS` yang belum diaktifkan di dashboard.
-* `42200000` atau `40200000` — kuota bulanan atau saldo habis.
+* `42200000` atau `40200000` — kuota bulanan atau saldo habis. Situs online menjawab `40200000` saat dicek 28 Desember 2026, jadi toko memakai tarif perkiraan.
 
 ### D. Menyiapkan Akun di Supabase
 1. Di **Authentication → Sign In / Providers → Email**, matikan **Confirm email** supaya pengunjung bisa langsung masuk setelah mendaftar.

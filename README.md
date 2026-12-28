@@ -2,6 +2,8 @@
 
 Demo toko fashion dan panel admin yang berbagi satu database: pesanan dari toko langsung muncul di admin, dan pembeli bisa memantau statusnya dari perangkat mana pun. Dibuat dengan HTML, Tailwind CSS, JavaScript biasa, dan Supabase, tanpa dependency npm. CSS-nya sudah jadi di `css/vera.css`; setelah mengubah kelas Tailwind, jalankan `npm run css`.
 
+**[Buka demo](https://vera-studio-phi.vercel.app)**
+
 ![Halaman toko VÉRA Studio](docs/images/toko.png)
 
 | Admin | Login |
@@ -22,7 +24,7 @@ Demo toko fashion dan panel admin yang berbagi satu database: pesanan dari toko 
 
 ## Mencoba
 
-Jalankan lewat server lokal, misalnya *Live Server* di VS Code, lalu buka `index.html`. Belanja bisa tanpa akun. Untuk panel admin dan akun pembeli, pakai akun contoh yang tertulis di halaman login.
+Buka [demo online](https://vera-studio-phi.vercel.app), atau jalankan lewat server lokal, misalnya *Live Server* di VS Code, lalu buka `index.html`. Belanja bisa tanpa akun. Untuk panel admin dan akun pembeli, pakai akun contoh yang tertulis di halaman login.
 
 Test otomatis:
 
@@ -39,6 +41,8 @@ admin.html       Panel admin
 login.html       Masuk, daftar, dan lupa password
 profil.html      Profil akun dan alamat
 pesanan.html     Pesanan Saya dan lacak pesanan
+privasi.html     Privasi dan Syarat
+css/             Sumber gaya dan hasil jadinya
 js/              Sambungan database, perilaku toko, akun, bahasa, dan modal
 supabase/        Tabel, aturan akses, data awal, dan uji akses
 api/             Endpoint ongkir (Vercel Function)
