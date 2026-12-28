@@ -47,4 +47,3 @@ Ini demo portfolio. Data hanya tersimpan di browser pengunjung, sedangkan pembay
 - [Dokumentasi teknis](docs/teknis.md)
 - [Project brief](docs/project_brief.md)
 - [Checklist pengujian (UAT)](docs/uat_check.md)
-- [Panduan API ongkir](docs/panduan_api_ongkir.md)

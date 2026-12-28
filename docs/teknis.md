@@ -43,7 +43,7 @@ Jika API ongkir gagal, toko memakai tarif cadangan dari Pengaturan admin.
 * `js/dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
 * `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
 * `test/` — Test otomatis untuk `js/store.js`, `js/auth.js`, dan endpoint.
-* `docs/` — Dokumen ini, `project_brief.md` (brief awal), `uat_check.md` (checklist pengujian), `panduan_api_ongkir.md` (panduan ongkir), serta gambar untuk `README.md`.
+* `docs/` — Dokumen ini, `project_brief.md` (brief awal), `uat_check.md` (checklist pengujian), serta gambar untuk `README.md`.
 
 ## 4. Manajemen Data
 
@@ -90,7 +90,7 @@ npm test
 Ubah produk di tab **Produk** pada `admin.html`. Perubahan langsung tampil di toko pada browser yang sama. Untuk mengubah data awal bagi semua pengunjung, edit `SEED_PRODUCTS` di `js/store.js`, lalu klik **Reset data demo** di Pengaturan.
 
 ### C. Mengaktifkan API Ongkir
-Ikuti `panduan_api_ongkir.md`. Environment variable yang dibutuhkan adalah `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE`.
+Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang.
 
 ### D. Mengubah Warna & Font Brand
 Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `admin.html`, dan `login.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.

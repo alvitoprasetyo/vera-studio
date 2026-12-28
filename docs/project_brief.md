@@ -118,7 +118,7 @@ Agar ekspektasi tetap selaras, hal-hal berikut **tidak termasuk** dalam fase ini
 
   2. `admin.html` — Dashboard Admin terpisah VÉRA Studio.
 
-  3. `panduan_api_ongkir.md` — Panduan & contoh endpoint serverless integrasi API Ongkir (Biteship).
+  3. Panduan & contoh endpoint serverless integrasi API Ongkir (Biteship).
 
   4. `dokumentasi_teknis_vera_studio.md` & `uat_vera_studio.md` — Dokumentasi teknis dan checklist pengujian.
 
