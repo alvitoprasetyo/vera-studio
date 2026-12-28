@@ -75,7 +75,7 @@
             </nav>
 
             <!-- Actions: Search Toggle & Shopping Bag -->
-            <div class="flex items-center gap-4 sm:gap-6">
+            <div class="flex items-center gap-0.5 min-[375px]:gap-3 sm:gap-6">
                 <button id="search-toggle-btn" class="p-2 text-vera-ink hover:opacity-60 transition" aria-label="Cari Produk">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="7"></circle>
@@ -92,7 +92,9 @@
                     <span id="cart-badge" class="bg-vera-ink text-white text-[10px] font-medium w-5 h-5 rounded-full flex items-center justify-center">0</span>
                 </button>
 
-                <a id="account-link" href="login.html" class="py-2 text-xs uppercase tracking-[0.18em] text-vera-ink hover:opacity-60 transition whitespace-nowrap">Masuk</a>
+                <div data-lang-switch class="flex shrink-0"></div>
+
+                <a id="account-link" href="login.html" class="py-2 text-xs uppercase tracking-[0.1em] min-[375px]:tracking-[0.18em] text-vera-ink hover:opacity-60 transition whitespace-nowrap">Masuk</a>
             </div>
         </div>
 
@@ -192,6 +194,7 @@
         </div>
     </footer>
 
+    <script src="js/bahasa.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
     <script src="js/config.js"></script>
     <script src="js/store.js"></script>

@@ -2,8 +2,8 @@
 (function () {
     const { escapeHtml, formatRp, orderSteps, orderTotal } = VeraStore;
 
-    const formatDate = iso => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-    const formatTime = iso => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const formatDate = iso => new Date(iso).toLocaleDateString(VeraLang.locale, { day: "numeric", month: "short", year: "numeric" });
+    const formatTime = iso => new Date(iso).toLocaleString(VeraLang.locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
     const BADGES = {
         "Menunggu Bayar": "bg-amber-50 text-amber-800 border-amber-200",

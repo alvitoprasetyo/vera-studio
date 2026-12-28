@@ -42,6 +42,7 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 * `login.html` — Masuk, daftar, dan lupa password.
 * `pesanan.html` — Pesanan Saya untuk yang sudah masuk, atau form lacak pesanan untuk tamu.
 * `profil.html` — Nama, email, jenis akun, dan alamat akun yang sedang masuk, serta tombol keluar.
+* `js/bahasa.js` — Kamus Inggris dan tombol ID | EN untuk semua halaman.
 * `js/config.js` — Alamat proyek Supabase dan kunci publiknya.
 * `js/auth.js` — Pendaftaran, masuk, peran, dan alamat akun.
 * `js/pesanan.js` — Tampilan tahapan dan rincian pesanan, dipakai admin dan `pesanan.html`.
@@ -108,6 +109,8 @@ Ubah produk di tab **Produk** pada `admin.html`. Klik varian di form produk untu
 
 Foto produk dikecilkan ke maksimal 800 px, lalu disimpan di Supabase Storage (`product-photos`). Foto lama tidak ikut terhapus saat diganti.
 
+Pesanan contoh (`#VR-DEMO…`) mengisi tab **Ringkasan**. Grafiknya hanya memuat 7 hari terakhir, jadi jalankan ulang isi file `supabase/migrations/20261228082734_demo_orders.sql` lewat SQL Editor untuk memajukan tanggalnya.
+
 ### C. Mengaktifkan API Ongkir
 Isi environment variable `BITESHIP_API_KEY` dan `ORIGIN_POSTAL_CODE` di pengaturan proyek Vercel, lalu deploy ulang. Untuk demo, pakai key **sandbox** (Mode Testing di dashboard Biteship): tarifnya asli dan tidak memakai kuota bulanan.
 
@@ -132,8 +135,14 @@ Untuk mengaktifkan lupa password, pasang SMTP di Supabase, isi **Site URL** dan 
 ### E. Mengubah Warna & Font Brand
 Ubah konfigurasi pada blok `tailwind.config` di dalam tag `<head>` pada `index.html`, `katalog.html`, `admin.html`, `login.html`, `profil.html`, dan `pesanan.html` untuk mengganti kode warna (`vera.bg`, `vera.ink`, `vera.muted`, `vera.line`, `vera.stone`) maupun font.
 
+### F. Menambah Terjemahan
+Tulis teks di halaman dalam bahasa Indonesia seperti biasa, lalu tambahkan pasangannya di `WORDS` pada `js/bahasa.js`. Teks yang berisi angka atau nama masuk ke `PATTERNS`. Teks tanpa pasangan tetap tampil dalam bahasa Indonesia, termasuk nama dan deskripsi produk yang baru dibuat atau diubah di admin.
+
+Yang diterjemahkan hanya tampilan; database tetap menyimpan bahasa Indonesia. Karena itu `<option>` harus selalu punya `value`, dan jangan membaca data dari teks yang tampil. Untuk teks di luar halaman seperti `confirm()`, panggil `VeraLang.t("...")`.
+
 ## 6. Keterbatasan & Catatan Keamanan
 
+* **Akun admin terbuka untuk umum:** Email dan password-nya tertulis di `login.html`. Siapa pun bisa mengubah produk, melihat data pemesan, dan mengganti password akun itu. Jangan dipakai untuk toko sungguhan.
 * **Data pengunjung tersimpan sungguhan:** Checkout menampilkan catatan ini. Hapus pesanan uji secara berkala lewat dashboard Supabase.
 * **Ongkir dikirim dari browser:** Database hanya membatasi rentangnya. Hitung ongkir di server sebelum menerima pembayaran sungguhan.
 * **Checkout tanpa pembatasan jumlah:** Orang iseng bisa menghabiskan stok demo; admin bisa mengisinya lagi.

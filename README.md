@@ -17,11 +17,12 @@ Demo toko fashion dan panel admin yang berbagi satu database: pesanan dari toko 
 - **Checkout aman dari rebutan stok:** harga, stok, dan voucher diperiksa ulang di database, jadi barang terakhir hanya terjual sekali.
 - **Voucher:** penjual membuat dan mengatur kode di admin, pembeli memakainya saat checkout. Contoh yang aktif: `HUTRI81` (diskon 17%).
 - **Ongkir:** endpoint serverless ke API Biteship. Jika API gagal, tarif dihitung dari wilayah kode pos dan berat.
-- **Akun:** daftar dan masuk dengan Supabase Auth. Pembeli hanya bisa membaca pesanannya sendiri; admin hanya untuk pemilik.
+- **Dua bahasa:** tombol ID | EN di semua halaman, termasuk admin. Pilihannya diingat di browser.
+- **Akun:** daftar dan masuk dengan Supabase Auth. Pembeli hanya bisa membaca pesanannya sendiri.
 
 ## Mencoba
 
-Jalankan lewat server lokal, misalnya *Live Server* di VS Code, lalu buka `index.html`. Belanja bisa tanpa akun. Panel admin tidak dibuka untuk umum; tampilannya ada di gambar di atas.
+Jalankan lewat server lokal, misalnya *Live Server* di VS Code, lalu buka `index.html`. Belanja bisa tanpa akun. Untuk panel admin dan akun pembeli, pakai akun contoh yang tertulis di halaman login.
 
 Test otomatis:
 
@@ -38,7 +39,7 @@ admin.html       Panel admin
 login.html       Masuk, daftar, dan lupa password
 profil.html      Profil akun dan alamat
 pesanan.html     Pesanan Saya dan lacak pesanan
-js/              Sambungan database, perilaku toko, akun, dan modal
+js/              Sambungan database, perilaku toko, akun, bahasa, dan modal
 supabase/        Tabel, aturan akses, data awal, dan uji akses
 api/             Endpoint ongkir (Vercel Function)
 test/            Test otomatis

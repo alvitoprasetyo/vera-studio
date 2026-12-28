@@ -129,6 +129,7 @@
 | **UAT-69** | Pesanan Saya | Buka `pesanan.html` sebagai Buyer, lalu admin mengisi resi | Status, waktu, dan resi berubah tanpa refresh | `[x]` | PASS (database tiruan) |
 | **UAT-70** | Pesanan Orang Lain | Jalankan `supabase/tests/access.sql` | `semua lolos` | `[x]` | PASS |
 | **UAT-71** | Alur Lengkap Antarperangkat | Buyer checkout di HP, admin mengisi resi di laptop | Kedua perangkat menampilkan data yang sama | `[ ]` | Menunggu akun admin |
+| **UAT-72** | Pilihan Bahasa | Klik `EN`, lalu buka semua halaman, checkout, dan ubah status pesanan di admin | Teks berbahasa Inggris, pilihan diingat, dan status tersimpan tetap dalam bahasa Indonesia | `[x]` | PASS (database tiruan) |
 
 ## 11. Catatan Temuan / Revisi
 

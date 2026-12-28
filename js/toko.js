@@ -185,7 +185,7 @@
                     </div>
 
                     <p id="checkout-notice" data-notice role="status" class="hidden flex-shrink-0 mt-4 max-h-24 overflow-y-auto text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-sm px-3.5 py-2.5"></p>
-                    <p class="flex-shrink-0 mt-4 text-[11px] text-vera-muted">Toko ini demo: tidak ada barang yang dikirim atau uang yang ditagih. Data yang kamu isi tersimpan di server, jadi pakai data contoh saja.</p>
+                    <p class="flex-shrink-0 mt-4 text-[11px] text-vera-muted">Toko ini demo: tidak ada barang yang dikirim atau uang yang ditagih. Data yang kamu isi tersimpan di server dan bisa dilihat pengunjung lain lewat akun admin contoh, jadi jangan pakai data asli.</p>
                     <button id="checkout-submit-btn" type="submit" class="flex-shrink-0 mt-6 w-full py-4 bg-vera-ink text-white text-xs uppercase tracking-[0.2em] font-medium rounded-sm hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed">
                         Konfirmasi &amp; Bayar
                     </button>
@@ -361,11 +361,13 @@
         const list = state.products.filter(p =>
             (filters.gender === "Semua" || p.gender === filters.gender) &&
             (filters.category === "Semua" || p.category === filters.category) &&
-            [p.name, p.category, p.gender].some(text => text.toLowerCase().includes(query)));
+            [p.name, p.category, p.gender, VeraLang.en(p.name), VeraLang.en(p.category)].some(text => text.toLowerCase().includes(query)));
 
         if (sortOrder === "newest") list.sort((a, b) => b.id - a.id);
         if (sortOrder === "price-asc") list.sort((a, b) => a.price - b.price);
         if (sortOrder === "price-desc") list.sort((a, b) => b.price - a.price);
+        // Stok habis selalu paling bawah; urutan di atas tetap berlaku di tiap kelompok.
+        list.sort((a, b) => (totalStock(a) <= 0) - (totalStock(b) <= 0));
 
         $("product-count").textContent = `Menampilkan ${list.length} produk`;
         $("empty-state").classList.toggle("hidden", list.length > 0);
@@ -388,7 +390,7 @@
                     <h3 class="font-serif text-base mb-1 cursor-pointer hover:underline break-words" data-qv="${p.id}">${escapeHtml(p.name)}</h3>
                     <p class="text-sm font-medium mb-1">${formatRp(p.price)}</p>
                     <p class="text-[11px] text-vera-muted mb-3">${p.variants.length} varian &middot; ${escapeHtml(sizeLabel(sizesOf(p)))}</p>
-                    <button type="button" data-qv="${p.id}" aria-label="Pilih varian ${escapeHtml(p.name)}" class="mt-auto min-h-[2.75rem] border border-vera-ink text-[10px] uppercase tracking-[0.15em] hover:bg-vera-ink hover:text-white transition rounded-sm">Pilih Varian</button>
+                    <button type="button" data-qv="${p.id}" ${soldOut ? "disabled" : ""} aria-label="${soldOut ? "Stok habis," : "Pilih varian"} ${escapeHtml(p.name)}" class="disabled:opacity-40 disabled:pointer-events-none mt-auto min-h-[2.75rem] border border-vera-ink text-[10px] uppercase tracking-[0.15em] hover:bg-vera-ink hover:text-white transition rounded-sm">${soldOut ? "Stok Habis" : "Pilih Varian"}</button>
                 </article>
                 `;
             }).join("");
