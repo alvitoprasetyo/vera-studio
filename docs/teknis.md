@@ -54,7 +54,7 @@ Jika API ongkir gagal, toko menghitung tarif perkiraan (`estimateShipping` di `j
 * `js/dialog.js` — Perilaku modal: Escape, fokus keyboard, dan mengunci halaman di belakangnya.
 * `api/cek-ongkir.js` — Endpoint yang memanggil Biteship.
 * `test/` — Test otomatis untuk `js/store.js`, `js/auth.js`, `js/bahasa.js`, dan endpoint.
-* `docs/` — Dokumen ini, `project_brief.md` (brief dan cakupan), `uat_check.md` (checklist pengujian), serta gambar untuk `README.md`.
+* `docs/` — Dokumen ini, `project_brief.md` (brief dan cakupan), `uat_check.md` (checklist pengujian), `use_case.md`, `activity_diagram.md`, `sitemap.md`, `schema_database.md`, serta gambar untuk `README.md`.
 
 ## 4. Manajemen Data
 
